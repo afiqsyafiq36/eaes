@@ -9,7 +9,7 @@ require_once __DIR__ . '/sambung.php';
 require_once __DIR__ . '/presence.php';
 $id = (int) $_SESSION['id'];
 session_write_close();
-presence_beat($hubung, $role, $id, ($_GET['active'] ?? '') === '1');
+presence_beat($hubung, $role, $id, ($_GET['active'] ?? '') === '1', room_for(basename((string) ($_GET['page'] ?? ''))));
 if ($role !== 'admin') {
     mysqli_query($hubung, "UPDATE user SET last_activity = NOW() WHERE id = $id");
 }

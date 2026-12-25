@@ -22,17 +22,17 @@ $db_ms = (microtime(true) - $ping) * 1000;
 $now = time();
 $people = ['online' => [], 'idle' => [], 'offline' => []];
 $list = rows($hubung, "
-    SELECT u.fullname AS name, IF(u.level = '1', 'Pelajar', 'Pensyarah') AS role, p.last_seen, p.last_active
+    SELECT CONCAT('u', u.id) AS id, p.room, u.fullname AS name, IF(u.level = '1', 'Pelajar', 'Pensyarah') AS role, p.last_seen, p.last_active
     FROM user u LEFT JOIN presence p ON p.user_id = u.id AND p.role = IF(u.level = '1', 'pelajar', 'pensyarah')
     UNION ALL
-    SELECT a.username, 'Admin', p.last_seen, p.last_active
+    SELECT CONCAT('a', a.id), p.room, a.username, 'Admin', p.last_seen, p.last_active
     FROM admin a LEFT JOIN presence p ON p.user_id = a.id AND p.role = 'admin'");
 foreach ($list as $row) {
     $state = 'offline';
     if ($row['last_seen'] !== null && $now - $row['last_seen'] <= PRESENCE_GONE) {
         $state = $now - $row['last_active'] <= PRESENCE_IDLE ? 'online' : 'idle';
     }
-    $people[$state][] = ['name' => (string) $row['name'], 'role' => $row['role']];
+    $people[$state][] = ['name' => (string) $row['name'], 'role' => $row['role'], 'id' => $row['id'], 'room' => $row['room'] ?? 'lobby'];
 }
 
 // Survey

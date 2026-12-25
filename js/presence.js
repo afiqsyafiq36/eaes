@@ -7,8 +7,9 @@
     };
     ["mousemove", "mousedown", "keydown", "scroll", "touchstart"].forEach((name) => window.addEventListener(name, touch, { passive: true }));
     const beat = () => {
+        var _a;
         const active = !document.hidden && Date.now() - lastInput < 60000;
-        fetch(`update_last_activity.php?active=${active ? 1 : 0}`, { credentials: "same-origin" }).catch(() => undefined);
+        fetch(`update_last_activity.php?active=${active ? 1 : 0}&page=${encodeURIComponent((_a = location.pathname.split("/").pop()) !== null && _a !== void 0 ? _a : "")}`, { credentials: "same-origin" }).catch(() => undefined);
     };
     beat();
     window.setInterval(beat, 30000);

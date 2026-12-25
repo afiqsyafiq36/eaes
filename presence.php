@@ -8,8 +8,13 @@ function presence_tables($db)
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS presence (
         role VARCHAR(10) NOT NULL, user_id INT NOT NULL,
         last_seen INT NOT NULL, last_active INT NOT NULL,
+        room VARCHAR(10) NOT NULL DEFAULT 'lobby',
         PRIMARY KEY (role, user_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $column = mysqli_query($db, "SHOW COLUMNS FROM presence LIKE 'room'");
+    if ($column && mysqli_num_rows($column) === 0) {
+        mysqli_query($db, "ALTER TABLE presence ADD COLUMN room VARCHAR(10) NOT NULL DEFAULT 'lobby'");
+    }
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS login_log (
         id INT AUTO_INCREMENT PRIMARY KEY, role VARCHAR(10) NOT NULL,
         browser VARCHAR(20) NOT NULL, device VARCHAR(10) NOT NULL, logged_at INT NOT NULL,
@@ -17,18 +22,35 @@ function presence_tables($db)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
-function presence_beat($db, $role, $user_id, $active)
+// Nama page -> bilik dalam pejabat maya
+function room_for($page)
+{
+    $rooms = [
+        'survey' => '/^borang(ent|exit)\.php$/',
+        'rekod' => '/^(rekod\w*|ent|ext|entext\w*|entpensyarah|extpensyarah|total2?)\.php$/',
+        'profil' => '/^(profile\w+|editprofileadmin)\.php$/',
+        'urus' => '/^(add\w+|detail\w+|overview|office)\.php$/',
+    ];
+    foreach ($rooms as $room => $pattern) {
+        if (preg_match($pattern, $page)) {
+            return $room;
+        }
+    }
+    return 'lobby';
+}
+
+function presence_beat($db, $role, $user_id, $active, $room = 'lobby')
 {
     $now = time();
-    $sql = 'INSERT INTO presence (role, user_id, last_seen, last_active) VALUES (?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE last_seen = VALUES(last_seen)' . ($active ? ', last_active = VALUES(last_active)' : '');
+    $sql = 'INSERT INTO presence (role, user_id, last_seen, last_active, room) VALUES (?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE last_seen = VALUES(last_seen), room = VALUES(room)' . ($active ? ', last_active = VALUES(last_active)' : '');
     $stmt = mysqli_prepare($db, $sql);
     if (!$stmt) {
         presence_tables($db);
         $stmt = mysqli_prepare($db, $sql);
     }
     if ($stmt) {
-        mysqli_stmt_bind_param($stmt, 'siii', $role, $user_id, $now, $now);
+        mysqli_stmt_bind_param($stmt, 'siiis', $role, $user_id, $now, $now, $room);
         mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
     }

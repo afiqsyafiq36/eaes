@@ -10,7 +10,7 @@
 
   const beat = (): void => {
     const active = !document.hidden && Date.now() - lastInput < 60000;
-    fetch(`update_last_activity.php?active=${active ? 1 : 0}`, { credentials: "same-origin" }).catch(() => undefined);
+    fetch(`update_last_activity.php?active=${active ? 1 : 0}&page=${encodeURIComponent(location.pathname.split("/").pop() ?? "")}`, { credentials: "same-origin" }).catch(() => undefined);
   };
 
   beat();

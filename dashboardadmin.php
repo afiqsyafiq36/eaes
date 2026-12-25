@@ -187,6 +187,7 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
           </a>
         </li>
         <li><a href="overview.php"><i class="fa fa-trophy"></i> <span>Overview</span></a></li>
+        <li><a href="office.php"><i class="fa fa-building"></i> <span>Pejabat Maya</span></a></li>
 
         
         <li class="treeview">

@@ -179,6 +179,7 @@ if(isset($_POST['kodkursus'])) {
           </a>
         </li>
         <li><a href="overview.php"><i class="fa fa-trophy"></i> <span>Overview</span></a></li>
+        <li><a href="office.php"><i class="fa fa-building"></i> <span>Pejabat Maya</span></a></li>
 
         
         <li class="treeview">
