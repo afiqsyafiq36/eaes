@@ -3,7 +3,8 @@ include "sambung.php";
 //umpukan nilai variable bagi input daripada login pengguna
 
 
-$username = $_POST['uname'];
+require_once __DIR__ . '/auth.php';
+$username = mysqli_real_escape_string($hubung, $_POST['uname'] ?? '');
 $password = $_POST['pass'];
 
 $query = mysqli_query($hubung,"SELECT * FROM user WHERE username = '$username'");
@@ -19,7 +20,9 @@ $cek = mysqli_num_rows($query);
 
 		if(password_verify($password, $password_hash_db))
 		{
-			session_start();
+			session_regenerate_id(true);
+			$_SESSION = array();
+			$_SESSION['role'] = $data['level'] == '1' ? 'pelajar' : ($data['level'] == '2' ? 'pensyarah' : '');
 			$_SESSION['uname'] = $data['username'];
 			$_SESSION['id'] = $data['id'];
 			$_SESSION['fullname'] = $data['fullname'];
@@ -44,7 +47,7 @@ $cek = mysqli_num_rows($query);
 				{
 					//setcookie for remember function
 					setcookie("user_login", $username, time() + (10 * 365 * 24 * 60 * 60));
-					setcookie("user_password", $password, time() + (10 * 365 * 24 * 60 * 60));
+					setcookie("user_password", "", time() - 3600);
 				} 
 				else 
 				{
@@ -70,7 +73,7 @@ $cek = mysqli_num_rows($query);
 				{
 					//setcookie for remember function
 					setcookie("user_login", $username, time() + (10 * 365 * 24 * 60 * 60));
-					setcookie("user_password", $password, time() + (10 * 365 * 24 * 60 * 60));
+					setcookie("user_password", "", time() - 3600);
 				} 
 				else 
 				{

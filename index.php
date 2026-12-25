@@ -26,6 +26,7 @@
         <a href="#portal">Log Masuk</a>
         <a href="#tentang">Tentang</a>
         <a href="#panduan">Panduan</a>
+        <a href="#pembangun">Pembangun</a>
         <a href="#hubungi">Hubungi</a>
       </nav>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Tukar tema cerah atau gelap">&#9681;</button>
@@ -41,7 +42,7 @@
           <h1>Entrance &amp; Exit Survey</h1>
           <p>Sistem Pengurusan Pangkalan Data dan Aplikasi Web, Diploma IPD. Satu portal untuk pelajar, pensyarah dan pentadbir.</p>
         </div>
-        <img src="./img/desktop.gif" alt="">
+        <img src="./images/hero-survey.svg" alt="">
       </div>
     </div>
 
@@ -88,6 +89,24 @@
           <li class="card"><h3>Isi borang</h3><p>Pilih Entrance atau Exit Survey dan jawab semua soalan.</p></li>
           <li class="card"><h3>Semak rekod</h3><p>Lihat semula rekod melalui dashboard.</p></li>
         </ol>
+      </section>
+
+      <section class="block" id="pembangun">
+        <h2>Pembangun</h2>
+        <div class="card dev">
+          <img src="./images/avatar-dev.svg" alt="Avatar Afiq Syafiq" width="120" height="120">
+          <div>
+            <h3>Afiq Syafiq</h3>
+            <p>Pembangun sistem EAES sebagai Projek Tahun Akhir di KV Datuk Seri Abu Zahar Isnin.</p>
+            <p><em>&ldquo;My Life, Opportunity and Learning&rdquo;</em></p>
+            <ul class="dev-links">
+              <li><a href="https://github.com/afiqsyafiq36" target="_blank" rel="noopener">GitHub</a></li>
+              <li><a href="https://linkedin.com/in/afiqsyafiq36" target="_blank" rel="noopener">LinkedIn</a></li>
+              <li><a href="https://instagram.com/afiqsyafiq36" target="_blank" rel="noopener">Instagram</a></li>
+              <li><a href="https://zaap.bio/afiqsyafiq36" target="_blank" rel="noopener">Semua pautan</a></li>
+            </ul>
+          </div>
+        </div>
       </section>
 
       <section class="block" id="hubungi">

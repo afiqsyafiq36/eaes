@@ -1,20 +1,22 @@
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('admin');
 include "sambung.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 $_SESSION['status'] = "Pendaftaran pensyarah baru berjaya ditambah!";
 $_SESSION['status_code'] = "success";
 
 if(isset($_POST['fname'])) {
 
   // variable
-     $fullname = $_POST['fname'];
-     $nomatrik = $_POST['matrik'];
-     $email = $_POST['email'];
-     $sesi = $_POST['sesi'];
-     $username = $_POST['uname'];
+     $fullname = mysqli_real_escape_string($hubung, $_POST['fname'] ?? '');
+     $nomatrik = mysqli_real_escape_string($hubung, $_POST['matrik'] ?? '');
+     $email = mysqli_real_escape_string($hubung, $_POST['email'] ?? '');
+     $sesi = mysqli_real_escape_string($hubung, $_POST['sesi'] ?? '');
+     $username = mysqli_real_escape_string($hubung, $_POST['uname'] ?? '');
      $password = $_POST['pass'];
      $password_hash = password_hash($password, PASSWORD_DEFAULT);
-     $level = $_POST['level'];
+     $level = mysqli_real_escape_string($hubung, $_POST['level'] ?? '');
 
      $tambah = "INSERT INTO user (username,password,level,fullname,nomatrik,email,sesi,status) VALUES 
      ('$username','$password_hash','$level','$fullname','$nomatrik','$email','$sesi','2')";

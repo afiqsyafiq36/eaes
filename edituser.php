@@ -1,10 +1,12 @@
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('admin');
 
 include "sambung.php";
 include "importfungsi.php";
 include "importdesign.php";
 
-$id = $_GET['id_edit'];
+$id = (int) ($_GET['id_edit'] ?? 0);
 ?>
 <!--modal start-->
 <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;" data-backdrop="static">

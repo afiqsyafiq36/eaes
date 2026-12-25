@@ -1,10 +1,9 @@
 <?php
 //include
 include "sambung.php";
-//start session
-session_start();
+require_once __DIR__ . '/auth.php';
 
-$username = $_POST['uname'];
+$username = mysqli_real_escape_string($hubung, $_POST['uname'] ?? '');
 $password = $_POST['pass'];
 
 //semakan data
@@ -21,6 +20,9 @@ $cek = mysqli_num_rows($query);
 		if(password_verify($password, $password_hash_db))
 		{
 			//admin detail
+			session_regenerate_id(true);
+			$_SESSION = array();
+			$_SESSION['role'] = 'admin';
 			$_SESSION['uname'] = $data['username'];
 			$_SESSION['email'] = $data['email'];
 			$_SESSION['id'] = $data['id'];
@@ -29,7 +31,7 @@ $cek = mysqli_num_rows($query);
 			{
 				//setcookie for remember function
 				setcookie("admin_login",$username,time()+ (10 * 365 * 24 * 60 * 60));  
-				setcookie("admin_password",$password,time()+ (10 * 365 * 24 * 60 * 60));
+				setcookie("admin_password", "", time() - 3600);
 			}
 			else
 			{

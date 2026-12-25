@@ -1,9 +1,11 @@
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('pelajar');
 
 
 include "sambung.php";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 if (!$_SESSION['uname']) {
   header("location:userlogin.php");
 }
@@ -12,23 +14,23 @@ $icx = $_SESSION['fullname'];
 
 if(isset($_POST['kursus'])) {
 // variable
-     $kursus = $_POST['kursus'];
-     $nama = $_SESSION['fullname'];
-     $c1s1 =$_POST['c1s1'];
-     $c1s2 =$_POST['c1s2'];
-     $c1s3 =$_POST['c1s3'];
+     $kursus = mysqli_real_escape_string($hubung, $_POST['kursus'] ?? '');
+     $nama = mysqli_real_escape_string($hubung, $_SESSION['fullname']);
+     $c1s1 =mysqli_real_escape_string($hubung, $_POST['c1s1'] ?? '');
+     $c1s2 =mysqli_real_escape_string($hubung, $_POST['c1s2'] ?? '');
+     $c1s3 =mysqli_real_escape_string($hubung, $_POST['c1s3'] ?? '');
 
-     $c2s1 =$_POST['c2s1'];
-     $c2s2 =$_POST['c2s2'];
-     $c2s3 =$_POST['c2s3'];
+     $c2s1 =mysqli_real_escape_string($hubung, $_POST['c2s1'] ?? '');
+     $c2s2 =mysqli_real_escape_string($hubung, $_POST['c2s2'] ?? '');
+     $c2s3 =mysqli_real_escape_string($hubung, $_POST['c2s3'] ?? '');
 
-     $c3s1 =$_POST['c3s1'];
-     $c3s2 =$_POST['c3s2'];
-     $c3s3 =$_POST['c3s3'];
+     $c3s1 =mysqli_real_escape_string($hubung, $_POST['c3s1'] ?? '');
+     $c3s2 =mysqli_real_escape_string($hubung, $_POST['c3s2'] ?? '');
+     $c3s3 =mysqli_real_escape_string($hubung, $_POST['c3s3'] ?? '');
 
      $tarikh = date("d/m/Y");
 
-     $aji = mysqli_query($hubung,"SELECT * FROM ext WHERE fullname = '$icx' AND kodkursus = '$kursus'");
+     $aji = mysqli_query($hubung,"SELECT * FROM ext WHERE fullname = '".mysqli_real_escape_string($hubung, $icx)."' AND kodkursus = '$kursus'");
      $apit = mysqli_fetch_array($aji);
      $G1 = $apit['kodkursus'];
      $G2 = $apit['fullname'];

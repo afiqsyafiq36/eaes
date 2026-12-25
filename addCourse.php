@@ -1,9 +1,11 @@
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('admin');
 
 
 include "sambung.php";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 if (!$_SESSION['uname']) {
 	header("location:adminlogin.php");
 }
@@ -17,24 +19,24 @@ while($detail = mysqli_fetch_array($query_admin) ) {
 if(isset($_POST['kodkursus'])) {
 
   // variable
-     $kodkursus = $_POST['kodkursus'];
-     $namakursus = $_POST['namakursus'];
-     $semester = $_POST['semester'];
-     $keterangan = $_POST['keterangan'];
-     $clo1 = $_POST['clo1'];
-     $c1s1 = $_POST['c1s1'];
-     $c1s2 = $_POST['c1s2'];
-     $c1s3 = $_POST['c1s3'];
+     $kodkursus = mysqli_real_escape_string($hubung, $_POST['kodkursus'] ?? '');
+     $namakursus = mysqli_real_escape_string($hubung, $_POST['namakursus'] ?? '');
+     $semester = mysqli_real_escape_string($hubung, $_POST['semester'] ?? '');
+     $keterangan = mysqli_real_escape_string($hubung, $_POST['keterangan'] ?? '');
+     $clo1 = mysqli_real_escape_string($hubung, $_POST['clo1'] ?? '');
+     $c1s1 = mysqli_real_escape_string($hubung, $_POST['c1s1'] ?? '');
+     $c1s2 = mysqli_real_escape_string($hubung, $_POST['c1s2'] ?? '');
+     $c1s3 = mysqli_real_escape_string($hubung, $_POST['c1s3'] ?? '');
 
-     $clo2 = $_POST['clo2'];
-     $c2s1 = $_POST['c2s1'];
-     $c2s2 = $_POST['c2s2'];
-     $c2s3 = $_POST['c2s3'];
+     $clo2 = mysqli_real_escape_string($hubung, $_POST['clo2'] ?? '');
+     $c2s1 = mysqli_real_escape_string($hubung, $_POST['c2s1'] ?? '');
+     $c2s2 = mysqli_real_escape_string($hubung, $_POST['c2s2'] ?? '');
+     $c2s3 = mysqli_real_escape_string($hubung, $_POST['c2s3'] ?? '');
 
-     $clo3 = $_POST['clo3'];
-     $c3s1 = $_POST['c3s1'];
-     $c3s2 = $_POST['c3s2'];
-     $c3s3 = $_POST['c3s3'];
+     $clo3 = mysqli_real_escape_string($hubung, $_POST['clo3'] ?? '');
+     $c3s1 = mysqli_real_escape_string($hubung, $_POST['c3s1'] ?? '');
+     $c3s2 = mysqli_real_escape_string($hubung, $_POST['c3s2'] ?? '');
+     $c3s3 = mysqli_real_escape_string($hubung, $_POST['c3s3'] ?? '');
 
 
      //insert table kursus

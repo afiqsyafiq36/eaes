@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/auth.php';
+eaes_require('admin');
+?>
 <html>
     <head>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>

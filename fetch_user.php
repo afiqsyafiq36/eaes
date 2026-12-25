@@ -1,9 +1,10 @@
-
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('admin');
 
 include "sambung.php";
 // include "importfungsi.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
    $no = 1; //untuk bilangan data dalam DB
    $kpd = mysqli_query($hubung,"SELECT * FROM user");

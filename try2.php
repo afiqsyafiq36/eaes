@@ -1,5 +1,6 @@
-
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('admin');
 
 
 include "sambung.php";

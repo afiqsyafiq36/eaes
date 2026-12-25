@@ -1,8 +1,10 @@
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('admin');
 include "sambung.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
-$id = $_GET['id_delete'];
+$id = (int) ($_GET['id_delete'] ?? 0);
 
 if ($id != null) {
 

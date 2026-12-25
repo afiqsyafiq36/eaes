@@ -1,9 +1,11 @@
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('pelajar');
 
 
 include "sambung.php";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 if (!$_SESSION['uname']) {
 	header("location:userlogin.php");
 }
@@ -12,10 +14,10 @@ $id = $_SESSION['id'];
 $namapenuh = $_SESSION['fullname'];
 
 //fungsi ent/ext
-$entE = mysqli_query($hubung,"SELECT * FROM entrance WHERE fullname = '$namapenuh' ");
+$entE = mysqli_query($hubung,"SELECT * FROM entrance WHERE fullname = '".mysqli_real_escape_string($hubung, $namapenuh)."' ");
 $kiraS = mysqli_num_rows($entE);
 
-$extF = mysqli_query($hubung,"SELECT * FROM ext WHERE fullname = '$namapenuh' ");
+$extF = mysqli_query($hubung,"SELECT * FROM ext WHERE fullname = '".mysqli_real_escape_string($hubung, $namapenuh)."' ");
 $kiraD = mysqli_num_rows($extF);
 
 //status online /offline

@@ -1,23 +1,25 @@
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('pelajar', 'pensyarah');
 include "sambung.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 	$old_password = $_POST['opw'];
 	$confirm_password = $_POST['cpw'];
 
-	$namapenuh = $_POST['fname'];
-	$nomatrik = $_POST['matrik'];
-	$email = $_POST['email'];
-	$id = $_POST['idk'];
+	$namapenuh = mysqli_real_escape_string($hubung, $_POST['fname'] ?? '');
+	$nomatrik = mysqli_real_escape_string($hubung, $_POST['matrik'] ?? '');
+	$email = mysqli_real_escape_string($hubung, $_POST['email'] ?? '');
+	$id = (int) $_SESSION['id'];
 
-	$query = mysqli_query($hubung,"SELECT * FROM user WHERE email = '$email'");
+	$query = mysqli_query($hubung,"SELECT * FROM user WHERE id = '$id'");
 	$data = mysqli_fetch_array($query);
 	$password_hash_db = $data['password']; 
 
 	if(password_verify($old_password, $password_hash_db))
 	{
 		$password_hash = password_hash($confirm_password, PASSWORD_DEFAULT);
-		$kemaskini = mysqli_query($hubung, "UPDATE user SET password = '$password_hash',fullname = '$namapenuh',nomatrik = '$nomatrik',email = '$email' WHERE id = '$id' ");
+		$kemaskini = mysqli_query($hubung, "UPDATE user SET password = '$password_hash',fullname = '".mysqli_real_escape_string($hubung, $namapenuh)."',nomatrik = '$nomatrik',email = '$email' WHERE id = '$id' ");
 
 		//record user activity
 		$activity = "INSERT INTO activity_history (activity,created_date) VALUES ('Pengguna $namapenuh telah mengemaskini maklumat akaun', NOW())";

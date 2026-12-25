@@ -1,21 +1,23 @@
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('admin');
 include "sambung.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 	$old_password = $_POST['opw'];
-	// $new_password = $_POST['npw'];
+	// $new_password = mysqli_real_escape_string($hubung, $_POST['npw'] ?? '');
 	$confirm_password = $_POST['cpw'];
-	$email = $_POST['email'];
-	$notel = $_POST['notel'];
+	$email = mysqli_real_escape_string($hubung, $_POST['email'] ?? '');
+	$notel = mysqli_real_escape_string($hubung, $_POST['notel'] ?? '');
 
-	$query = mysqli_query($hubung,"SELECT * FROM admin WHERE email = '$email'");
+	$query = mysqli_query($hubung,"SELECT * FROM admin WHERE id = ".(int) $_SESSION['id']."");
 	$data = mysqli_fetch_array($query);
 	$password_hash_db = $data['password'];
 
 	if(password_verify($old_password, $password_hash_db)) 
 	{
 		$password_hash = password_hash($confirm_password, PASSWORD_DEFAULT);
-		$kemaskini = mysqli_query($hubung, "UPDATE admin SET password = '$password_hash',email = '$email',notel = '$notel' ");
+		$kemaskini = mysqli_query($hubung, "UPDATE admin SET password = '$password_hash',email = '$email',notel = '$notel' WHERE id = ".(int) $_SESSION['id']);
 
 		$_SESSION['status'] = "Maklumat anda telah berjaya dikemaskini!";
 		$_SESSION['status_code'] = "success";

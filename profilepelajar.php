@@ -1,8 +1,9 @@
-
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('pelajar');
 include "sambung.php";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 if (!$_SESSION['uname']) {
   header("location:userlogin.php");
@@ -23,11 +24,11 @@ while($editData = mysqli_fetch_array($kemaskini) ) {
 }
 
 //total ent ext
-$ags = mysqli_query($hubung,"SELECT idEnt FROM entrance WHERE fullname = '$fname' ");
+$ags = mysqli_query($hubung,"SELECT idEnt FROM entrance WHERE fullname = '".mysqli_real_escape_string($hubung, $fname)."' ");
 $Gent = mysqli_num_rows($ags);
 
 //total ext ent
-$agz = mysqli_query($hubung,"SELECT idExt FROM ext WHERE fullname = '$fname' ");
+$agz = mysqli_query($hubung,"SELECT idExt FROM ext WHERE fullname = '".mysqli_real_escape_string($hubung, $fname)."' ");
 $Gext = mysqli_num_rows($agz);
 
 $totalKira = $Gent + $Gext;

@@ -1,9 +1,11 @@
 <?php
+require_once __DIR__ . '/auth.php';
+eaes_require('pelajar');
 
 
 include "sambung.php";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 if (!$_SESSION['uname']) {
   header("location:userlogin.php");
 }
@@ -188,7 +190,7 @@ include "Quser.php";
   $namapenuh = $_SESSION['fullname'];
     //Buat paparan Entrance yang telah disubmit
   $no = 1; //untuk bilangan data dalam DB
-   $entE = mysqli_query($hubung,"SELECT kodkursus,fullname,ent_tarikh FROM entrance WHERE fullname = '$namapenuh' ");
+   $entE = mysqli_query($hubung,"SELECT kodkursus,fullname,ent_tarikh FROM entrance WHERE fullname = '".mysqli_real_escape_string($hubung, $namapenuh)."' ");
    $kiraS = mysqli_num_rows($entE);
     /* $kodkursus = $kira['kodkursus'];
      $fullname = $kira['fullname'];

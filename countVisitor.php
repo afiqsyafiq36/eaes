@@ -1,5 +1,6 @@
 <?php
 function visitor($record) {
+  global $hubung;
   include "sambung.php";
   $db_table = "visitor";
   $counter_page = "access_page";
@@ -13,7 +14,6 @@ $sql_result = mysqli_query($hubung, $sql_call) or die("SQL request failed ");
 $row = mysqli_fetch_assoc($sql_result);
 $x = $row[$counter_field];
 
-mysqli_close($hubung);
 return $x;
   }
 ?>
