@@ -41,8 +41,8 @@ if(isset($_POST['kodkursus'])) {
 
      //insert table kursus
 
-     $tambah = "INSERT INTO kursus (kodkursus,namakursus,semester,keterangan,CLO1,CLO2,CLO3,C1S1,C1S2,C1S3,C2S1,C2S2,C2S3,C3S1,C3S2,C3S3) VALUES 
-     ('$kodkursus','$namakursus','$semester','$keterangan','$clo1','$clo2','$clo3','$c1s1','$c1s2','$c1s3','$c2s1','$c2s2','$c2s3','$c3s1','$c3s2','$c3s3')";
+     $tambah = "INSERT INTO kursus (kodkursus,namakursus,semester,keterangan,CLO1,CLO2,CLO3,C1S1,C1S2,C1S3,C2S1,C2S2,C2S3,C3S1,C3S2,C3S3,site_id) VALUES 
+     ('$kodkursus','$namakursus','$semester','$keterangan','$clo1','$clo2','$clo3','$c1s1','$c1s2','$c1s3','$c2s1','$c2s2','$c2s3','$c3s1','$c3s2','$c3s3'," . course_site_for_new($hubung, $_POST['site_id'] ?? 0) . ")";
       //kursus
      $hasil = mysqli_query($hubung,$tambah);
      
@@ -274,6 +274,7 @@ if(isset($_POST['kodkursus'])) {
 <!-- START CUSTOM TABS -->
 
     <form action="addCourse.php" method="POST"><?php echo csrf_field(); ?>
+      <?php site_field($hubung, true); ?>
       <fieldset>
 
          <!-- START CUSTOM TABS -->

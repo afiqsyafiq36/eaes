@@ -42,7 +42,7 @@ $score = function ($p) {
     return "AVG(({$p}_C1S1+{$p}_C1S2+{$p}_C1S3+{$p}_C2S1+{$p}_C2S2+{$p}_c2S3+{$p}_C3S1+{$p}_C3S2+{$p}_C3S3)/9)";
 };
 $courses = [];
-foreach (rows($hubung, 'SELECT kodkursus, namakursus FROM kursus ORDER BY kodkursus') as $c) {
+foreach (rows($hubung, "SELECT kodkursus, namakursus FROM kursus WHERE " . course_where() . " ORDER BY kodkursus") as $c) {
     $courses[$c['kodkursus']] = ['code' => $c['kodkursus'], 'name' => $c['namakursus'], 'entrance' => 0, 'exit' => 0, 'entranceScore' => 0, 'exitScore' => 0];
 }
 foreach (['entrance' => ['entrance', 'ent'], 'exit' => ['ext', 'ext']] as $key => [$table, $prefix]) {
@@ -59,8 +59,8 @@ $students = (int) (rows($hubung, "SELECT COUNT(*) AS n FROM user WHERE level = '
 
 // Browser (30 hari)
 $since = $now - 30 * 86400;
-$browsers = rows($hubung, "SELECT browser AS label, COUNT(*) AS n FROM login_log WHERE logged_at > $since GROUP BY browser ORDER BY n DESC");
-$devices = rows($hubung, "SELECT device AS label, COUNT(*) AS n FROM login_log WHERE logged_at > $since GROUP BY device ORDER BY n DESC");
+$browsers = rows($hubung, "SELECT browser AS label, COUNT(*) AS n FROM login_log WHERE logged_at > $since AND " . site_where('site_id') . " GROUP BY browser ORDER BY n DESC");
+$devices = rows($hubung, "SELECT device AS label, COUNT(*) AS n FROM login_log WHERE logged_at > $since AND " . site_where('site_id') . " GROUP BY device ORDER BY n DESC");
 
 // Server: hanya nilai yang benar-benar boleh diukur
 $size = rows($hubung, 'SELECT SUM(data_length + index_length) AS b FROM information_schema.tables WHERE table_schema = DATABASE()');

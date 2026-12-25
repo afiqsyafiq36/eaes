@@ -22,7 +22,7 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 		$kemaskini = mysqli_query($hubung, "UPDATE user SET password = '$password_hash',fullname = '".mysqli_real_escape_string($hubung, $namapenuh)."',nomatrik = '$nomatrik',email = '$email' WHERE id = '$id' ");
 
 		//record user activity
-		$activity = "INSERT INTO activity_history (activity,created_date) VALUES ('Pengguna $namapenuh telah mengemaskini maklumat akaun', NOW())";
+		$activity = "INSERT INTO activity_history (activity,created_date,site_id) VALUES ('Pengguna $namapenuh telah mengemaskini maklumat akaun', NOW()," . site_of_user($hubung, $_SESSION['id']) . ")";
 		$added_activity = mysqli_query($hubung,$activity);
 
 		$_SESSION['status'] = "Data anda telah berjaya dikemaskini!";

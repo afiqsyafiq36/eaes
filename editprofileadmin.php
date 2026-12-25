@@ -27,7 +27,7 @@ while($editDetail = mysqli_fetch_array($tukar) ) {
 
 $ag1 = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1' AND " . site_where('site_id') . "");
 $ag2 = mysqli_query($hubung, "SELECT * FROM user WHERE level = '2' AND " . site_where('site_id') . "");
-$ag3 = mysqli_query($hubung, "SELECT * FROM kursus");
+$ag3 = mysqli_query($hubung, "SELECT * FROM kursus WHERE " . course_where());
 
 $pelajar = mysqli_num_rows($ag1);
 $pensyarah = mysqli_num_rows($ag2);
@@ -437,7 +437,7 @@ $kursus = mysqli_num_rows($ag3);
               <!-- /.tab-pane -->
               <div class="active tab-pane" id="profile">
               <?php
-                $query = mysqli_query($hubung,"SELECT * FROM activity_history WHERE DATE(created_date) = CURRENT_DATE() ORDER BY created_date DESC");
+                $query = mysqli_query($hubung,"SELECT * FROM activity_history WHERE DATE(created_date) = CURRENT_DATE() AND " . site_where('site_id') . " ORDER BY created_date DESC");
                 $activity_count = ($query) ? mysqli_num_rows($query) : 0;
                 if ($activity_count > 0) {
                   while($data = mysqli_fetch_array($query)) {

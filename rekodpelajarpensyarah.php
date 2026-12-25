@@ -218,7 +218,7 @@ include "Quser.php";
 
 <?php
    $no = 1; //untuk bilangan data dalam DB
-   $kvw = mysqli_query($hubung,"SELECT * FROM kursus");
+   $kvw = mysqli_query($hubung,"SELECT * FROM kursus WHERE " . course_where());
    $jumpa = mysqli_num_rows($kvw);
 while($perlu = mysqli_fetch_array($kvw)) {
       

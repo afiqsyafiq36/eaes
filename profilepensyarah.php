@@ -41,7 +41,7 @@ $tPelajar = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1' AND " . s
 $jumPelajar = mysqli_num_rows($tPelajar);
 
 //jumlah kursus
-$pKursus = mysqli_query($hubung,"SELECT * FROM kursus");
+$pKursus = mysqli_query($hubung,"SELECT * FROM kursus WHERE " . course_where());
 $jumKursus = mysqli_num_rows($pKursus);
 
 //include user query for image path
@@ -295,7 +295,7 @@ include "Quser.php";
               <strong><i class="fa fa-folder-open margin-r-5"></i> Senarai Kursus</strong>
 <?php
    $no = 1;
-   $kpd = mysqli_query($hubung,"SELECT * FROM kursus");
+   $kpd = mysqli_query($hubung,"SELECT * FROM kursus WHERE " . course_where());
 
 while($dataCourse = mysqli_fetch_array($kpd)) {
      $kodkursus = $dataCourse['kodkursus'];

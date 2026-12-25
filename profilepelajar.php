@@ -292,7 +292,7 @@ include "Quser.php";
               <strong><i class="fa fa-folder-open margin-r-5"></i> Senarai Kursus</strong>
 <?php
    $no = 1;
-   $kpd = mysqli_query($hubung,"SELECT * FROM kursus");
+   $kpd = mysqli_query($hubung,"SELECT * FROM kursus WHERE " . course_where());
 
 while($dataCourse = mysqli_fetch_array($kpd)) {
      $kodkursus = $dataCourse['kodkursus'];

@@ -290,7 +290,7 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
 <?php
    $no = 1; //untuk bilangan data dalam DB
-   $kursuskita = mysqli_query($hubung,"SELECT * FROM kursus");
+   $kursuskita = mysqli_query($hubung,"SELECT * FROM kursus WHERE " . course_where());
 
 while($dataGuna = mysqli_fetch_array($kursuskita)) {
      

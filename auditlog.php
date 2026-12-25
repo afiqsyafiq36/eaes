@@ -23,7 +23,10 @@ if (eaes_can('system.view')) {
     echo '</p>';
 }
 echo '<div class="table-responsive"><table class="table table-condensed table-striped"><tr><th>Masa</th><th>Oleh</th><th>Tindakan</th><th>Sasaran</th><th>IP</th></tr>';
-foreach (rbac_query($hubung, 'SELECT * FROM audit_log ORDER BY id DESC LIMIT 200') as $row) {
+// Admin terhad hanya nampak tindakan admin dalam sitenya
+$mine = site_allowed($hubung);
+$only = $mine === null ? '' : ' WHERE actor IN (SELECT a.username FROM admin a JOIN admin_sites s ON s.admin_id = a.id WHERE s.site_id IN (' . implode(',', $mine) . '))';
+foreach (rbac_query($hubung, "SELECT * FROM audit_log$only ORDER BY id DESC LIMIT 200") as $row) {
     echo '<tr><td style="white-space:nowrap">' . eh(date('d/m H:i', (int) $row['at'])) . '</td><td>' . eh($row['actor']) . '</td><td>' . eh($row['action']) . '</td><td>' . eh($row['target']) . '</td><td>' . eh($row['ip']) . '</td></tr>';
 }
 echo '</table></div>';

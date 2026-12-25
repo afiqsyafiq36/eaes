@@ -13,7 +13,12 @@ function site_setup($db)
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS sites (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(80) NOT NULL UNIQUE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     mysqli_query($db, "INSERT IGNORE INTO sites (id, name) VALUES (1, 'KV DSAZI')");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS admin_sites (admin_id INT NOT NULL, site_id INT NOT NULL, PRIMARY KEY (admin_id, site_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-    foreach (['user', 'entrance', 'ext'] as $table) {
+    // Kursus: 0 = dikongsi semua site
+    $column = mysqli_query($db, "SHOW COLUMNS FROM kursus LIKE 'site_id'");
+    if ($column && mysqli_num_rows($column) === 0) {
+        mysqli_query($db, "ALTER TABLE kursus ADD COLUMN site_id INT NOT NULL DEFAULT 0");
+    }
+    foreach (['user', 'entrance', 'ext', 'activity_history'] as $table) {
         $column = mysqli_query($db, "SHOW COLUMNS FROM `$table` LIKE 'site_id'");
         if ($column && mysqli_num_rows($column) === 0) {
             mysqli_query($db, "ALTER TABLE `$table` ADD COLUMN site_id INT NOT NULL DEFAULT 1");
@@ -81,12 +86,35 @@ function site_for_new($db, $posted)
     return in_array($posted, $allowed, true) ? $posted : (int) reset($allowed);
 }
 
+// Syarat SQL untuk senarai kursus: kursus dikongsi + site sendiri
+function course_where()
+{
+    global $hubung;
+    site_setup($hubung);
+    if (($_SESSION['role'] ?? '') === 'pelajar') {
+        return 'site_id IN (0,' . site_of_user($hubung, $_SESSION['id']) . ')';
+    }
+    $sites = site_where('site_id');
+    return $sites === '1=1' ? $sites : "(site_id = 0 OR $sites)";
+}
+
+function course_site_for_new($db, $posted)
+{
+    if (site_allowed($db) !== null) {
+        return site_for_new($db, $posted);
+    }
+    return isset(site_names($db)[(int) $posted]) ? (int) $posted : 0;
+}
+
 // Medan pilihan site untuk borang tambah pengguna
-function site_field($db)
+function site_field($db, $shared = false)
 {
     $names = site_names($db);
     $allowed = site_allowed($db);
     $names = $allowed === null ? $names : array_intersect_key($names, array_flip($allowed));
+    if ($shared && $allowed === null) {
+        $names = [0 => 'Semua site'] + $names;
+    }
     if (count($names) < 2) {
         return;
     }
@@ -104,6 +132,7 @@ function site_guard($db)
         'resetuser' => ['id_reset', 'user', 'id'], 'deleteuser' => ['id_del', 'user', 'id'],
         'simpaneditadmin2' => ['papa2', 'user', 'id'], 'edituser' => ['id_edit', 'user', 'id'],
         'deletesurvey1' => ['id_delete', 'entrance', 'idEnt'], 'deletesurvey2' => ['id_delete', 'ext', 'idExt'],
+        'deleteadmin' => ['id_del', 'kursus', 'idkursus'], 'simpaneditadmin' => ['idpat', 'kursus', 'idkursus'],
     ];
     $script = rbac_script();
     $allowed = isset($targets[$script]) ? site_allowed($db) : null;

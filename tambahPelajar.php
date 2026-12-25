@@ -23,7 +23,7 @@ if(isset($_POST['fname'])) {
      $tambah = "INSERT INTO user (username,password,level,fullname,nomatrik,email,sesi,status,site_id) VALUES 
      ('$username','$password_hash','$level','$fullname','$nomatrik','$email','$sesi','2',$site)";
 
-     $activity = "INSERT INTO activity_history (activity,created_date) VALUES ('Pelajar baru telah ditambah $fullname', NOW())";
+     $activity = "INSERT INTO activity_history (activity,created_date,site_id) VALUES ('Pelajar baru telah ditambah $fullname', NOW()," . $site . ")";
 
      $hasil = mysqli_query($hubung,$tambah);
      $added_activity = mysqli_query($hubung,$activity);

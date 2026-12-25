@@ -30,6 +30,12 @@ if(isset($_POST['kursus'])) {
 
      $tarikh = date("d/m/Y");
 
+     $sah = mysqli_query($hubung, "SELECT 1 FROM kursus WHERE kodkursus = '$kursus' AND " . course_where());
+     if (!$sah || mysqli_num_rows($sah) === 0) {
+         http_response_code(403);
+         exit('Kursus ini bukan untuk site anda.');
+     }
+
      $aji = mysqli_query($hubung,"SELECT * FROM ext WHERE fullname = '".mysqli_real_escape_string($hubung, $icx)."' AND kodkursus = '$kursus'");
      $apit = mysqli_fetch_array($aji);
      $G1 = $apit['kodkursus'];
@@ -42,7 +48,7 @@ if(isset($_POST['kursus'])) {
 
            $tambah = "INSERT INTO ext (kodkursus,fullname,ext_C1S1,ext_C1S2,ext_C1S3,ext_C2S1,ext_C2S2,ext_c2S3,ext_C3S1,ext_C3S2,ext_C3S3,ext_tarikh,site_id) VALUES 
            ('$kursus','$nama','$c1s1','$c1s2','$c1s3','$c2s1','$c2s2','$c2s3','$c3s1','$c3s2','$c3s3','$tarikh'," . site_of_user($hubung, $_SESSION['id']) . ")";
-            $added_history = "INSERT INTO activity_history (activity,created_date) VALUES ('$nama telah melengkapkan Exit Survey bagi Kod Kursus $kursus .', NOW())";
+            $added_history = "INSERT INTO activity_history (activity,created_date,site_id) VALUES ('$nama telah melengkapkan Exit Survey bagi Kod Kursus $kursus .', NOW()," . site_of_user($hubung, $_SESSION['id']) . ")";
             //kursus
             $activity = mysqli_query($hubung,$added_history);
            $hasil = mysqli_query($hubung,$tambah);
@@ -276,7 +282,7 @@ include "Quser.php";
                             <?php
                               include "sambung.php";
                                //query
-                              $sql = mysqli_query($hubung,"SELECT * FROM kursus");
+                              $sql = mysqli_query($hubung,"SELECT * FROM kursus WHERE " . course_where());
                               if(mysqli_num_rows($sql)){
                               $select = 
                               '<select  name="kursus" id="mySelect" onchange="showCourse()" required>

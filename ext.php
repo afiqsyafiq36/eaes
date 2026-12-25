@@ -368,7 +368,7 @@ $tigabelas = mysqli_fetch_array($nilai5);
                             <?php
                               include "sambung.php";
                                //query
-                              $sql = mysqli_query($hubung,"SELECT * FROM kursus");
+                              $sql = mysqli_query($hubung,"SELECT * FROM kursus WHERE " . course_where());
                               if(mysqli_num_rows($sql)){
                               $select = 
                               '<select class="form-control select2" style="width: 100%;" name="kursus" id="mySelect" onchange="showCourse()">

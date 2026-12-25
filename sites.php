@@ -30,7 +30,7 @@ if ($action === 'create' || $action === 'rename') {
     }
 } elseif ($action === 'delete' && $id !== 1 && isset($names[$id])) {
     $used = 0;
-    foreach (['user', 'entrance', 'ext', 'admin_sites'] as $table) {
+    foreach (['user', 'entrance', 'ext', 'admin_sites', 'kursus'] as $table) {
         $used += (int) rbac_query($hubung, "SELECT COUNT(*) AS n FROM $table WHERE site_id = ?", 'i', $id)[0]['n'];
     }
     if ($used) {
@@ -67,6 +67,16 @@ if ($action === 'create' || $action === 'rename') {
     audit_write($hubung, 'Pindah site pengguna', "$moved pengguna");
     $message = "$moved pengguna dipindahkan.";
 }
+if ($action === 'courses') {
+    foreach (rbac_query($hubung, 'SELECT idkursus FROM kursus') as $course) {
+        $site = (int) ($_POST['k_' . $course['idkursus']] ?? -1);
+        if ($site === 0 || isset($names[$site])) {
+            rbac_query($hubung, 'UPDATE kursus SET site_id = ? WHERE idkursus = ?', 'ii', $site, (int) $course['idkursus']);
+        }
+    }
+    audit_write($hubung, 'Ubah site kursus');
+    $message = 'Site kursus disimpan.';
+}
 $names = site_names($hubung);
 
 rbac_start('Site', $message, $type);
@@ -93,6 +103,16 @@ foreach (rbac_query($hubung, 'SELECT id, username FROM admin ORDER BY id') as $a
     echo '</div></div>';
 }
 echo '<button class="btn btn-primary" name="action" value="admins">Simpan akses admin</button></form>';
+
+echo '<h3>Site kursus</h3><form method="post">' . csrf_field() . '<table class="table table-condensed">';
+foreach (rbac_query($hubung, 'SELECT idkursus, kodkursus, namakursus, site_id FROM kursus ORDER BY kodkursus') as $course) {
+    echo '<tr><td>' . eh($course['kodkursus']) . '<br><small class="text-muted">' . eh($course['namakursus']) . '</small></td><td><select class="form-control input-sm" name="k_' . (int) $course['idkursus'] . '">';
+    foreach ([0 => 'Semua site'] + $names as $site => $label) {
+        echo '<option value="' . $site . '"' . ($site === (int) $course['site_id'] ? ' selected' : '') . '>' . eh($label) . '</option>';
+    }
+    echo '</select></td></tr>';
+}
+echo '</table><button class="btn btn-primary" name="action" value="courses">Simpan site kursus</button></form>';
 
 echo '<h3>Site pengguna</h3><form method="post">' . csrf_field() . '<table class="table table-condensed">';
 foreach (rbac_query($hubung, 'SELECT id, fullname, level, site_id FROM user ORDER BY fullname') as $user) {

@@ -20,7 +20,7 @@ while($detail = mysqli_fetch_array($query_admin) ) {
 $ciri = mysqli_query($hubung,"SELECT * FROM entrance WHERE " . site_where('site_id') . "");
 $ciri2 = mysqli_query($hubung,"SELECT * FROM ext WHERE " . site_where('site_id') . "");
 $ciri3 = mysqli_query($hubung,"SELECT * FROM user WHERE " . site_where('site_id') . "");
-$ciri4 = mysqli_query($hubung,"SELECT * FROM kursus");
+$ciri4 = mysqli_query($hubung,"SELECT * FROM kursus WHERE " . course_where());
 
 $entrance = mysqli_num_rows($ciri);
 $exit = mysqli_num_rows($ciri2);

@@ -20,6 +20,10 @@ function presence_tables($db)
         browser VARCHAR(20) NOT NULL, device VARCHAR(10) NOT NULL, logged_at INT NOT NULL,
         INDEX idx_time (logged_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $column = mysqli_query($db, "SHOW COLUMNS FROM login_log LIKE 'site_id'");
+    if ($column && mysqli_num_rows($column) === 0) {
+        mysqli_query($db, "ALTER TABLE login_log ADD COLUMN site_id INT NOT NULL DEFAULT 1");
+    }
 }
 
 // Nama page -> bilik dalam pejabat maya
@@ -85,9 +89,12 @@ function record_login($db, $role, $user_id)
     presence_tables($db);
     [$browser, $device] = client_info($_SERVER['HTTP_USER_AGENT'] ?? '');
     $now = time();
-    $stmt = mysqli_prepare($db, 'INSERT INTO login_log (role, browser, device, logged_at) VALUES (?, ?, ?, ?)');
+    require_once __DIR__ . '/site.php';
+    // Admin tanpa had site direkod sebagai 0
+    $site = $role === 'admin' ? (site_of_admin($db, $user_id)[0] ?? 0) : site_of_user($db, $user_id);
+    $stmt = mysqli_prepare($db, 'INSERT INTO login_log (role, browser, device, logged_at, site_id) VALUES (?, ?, ?, ?, ?)');
     if ($stmt) {
-        mysqli_stmt_bind_param($stmt, 'sssi', $role, $browser, $device, $now);
+        mysqli_stmt_bind_param($stmt, 'sssii', $role, $browser, $device, $now, $site);
         mysqli_stmt_execute($stmt);
     }
     presence_beat($db, $role, (int) $user_id, true);
