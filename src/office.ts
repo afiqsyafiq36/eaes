@@ -1,155 +1,370 @@
-// Pejabat maya: setiap pengguna ialah watak yang berjalan antara bilik melalui koridor.
+// Pejabat maya 3D (gaya model BIM): bangunan dipotong atas, boleh dipusing, watak berjalan antara bilik.
+declare const THREE: any;
+
 (() => {
   type State = "online" | "idle" | "offline";
   interface Person { id: string; name: string; role: string; room: string }
-  type Box = [number, number, number, number]; // x, y, lebar, tinggi (%)
+  type People = Record<State, Person[]>;
+  interface Room { key: string; title: string; x: number; z: number; w: number; d: number; color: number }
+  interface Actor { group: any; label: HTMLElement; person: Person; state: State; room: string; home: [number, number]; path: [number, number][]; spin: number }
 
-  const floor = document.getElementById("ofFloor");
-  if (!floor) return;
+  const stage = document.getElementById("ofStage");
+  const info = document.getElementById("ofInfo");
+  if (!stage || !info) return;
+  if (typeof THREE === "undefined") {
+    stage.textContent = "Library 3D gagal dimuatkan.";
+    return;
+  }
 
-  const rooms: [string, string, string][] = [
-    ["lobby", "Lobi · Dashboard", "🪴"],
-    ["survey", "Bilik Survey", "📝"],
-    ["rekod", "Bilik Rekod", "🗄️"],
-    ["profil", "Sudut Profil", "🪞"],
-    ["urus", "Bilik Pentadbir", "🖥️"],
-    ["kafe", "Kafe · Offline", "☕"],
+  // Unit ialah meter; koridor berada di z = 0
+  const rooms: Room[] = [
+    { key: "lobby", title: "Lobi · Dashboard", x: -12, z: -6.5, w: 12, d: 9, color: 0xe8dcc2 },
+    { key: "survey", title: "Bilik Survey", x: 0, z: -6.5, w: 12, d: 9, color: 0xcfdcf7 },
+    { key: "rekod", title: "Bilik Rekod", x: 12, z: -6.5, w: 12, d: 9, color: 0xdcd3f5 },
+    { key: "profil", title: "Sudut Profil", x: -13.5, z: 6.5, w: 9, d: 9, color: 0xcdebdd },
+    { key: "urus", title: "Bilik Pentadbir", x: -4.5, z: 6.5, w: 9, d: 9, color: 0xf6d5d5 },
+    { key: "kafe", title: "Kafe · Offline", x: 9, z: 6.5, w: 18, d: 9, color: 0xe9d3b4 },
   ];
-  const deco: Record<string, string> = {
-    lobby: "🛋️ 🪴", survey: "🖥️ 📋 🖥️", rekod: "📚 🗂️", profil: "🪑 🖼️", urus: "🖨️ 🗄️", kafe: "🫖 🍪 🛋️ 🪴",
-  };
-  const wide: Record<string, Box> = {
-    lobby: [0, 0, 33, 40], survey: [33.5, 0, 33, 40], rekod: [67, 0, 33, 40],
-    profil: [0, 52, 24, 48], urus: [24.5, 52, 25, 48], kafe: [50, 52, 50, 48],
-  };
-  const narrow: Record<string, Box> = {
-    lobby: [0, 0, 49.5, 27], survey: [50.5, 0, 49.5, 27],
-    rekod: [0, 34, 49.5, 27], profil: [50.5, 34, 49.5, 27],
-    urus: [0, 62, 39, 38], kafe: [40, 62, 60, 38],
-  };
-  const isNarrow = window.matchMedia("(max-width: 767px)");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const layout = (): Record<string, Box> => (isNarrow.matches ? narrow : wide);
-  const corridorY = (): number => (isNarrow.matches ? 30.5 : 46);
 
-  const make = (className: string, text = ""): HTMLElement => {
+  let renderer: any;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch {
+    stage.textContent = "Browser ini tidak menyokong paparan 3D (WebGL).";
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  stage.append(renderer.domElement);
+  const labels = document.createElement("div");
+  labels.className = "of-labels";
+  stage.append(labels);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xeef1f8);
+  const camera = new THREE.PerspectiveCamera(40, 1, 1, 300);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8890aa, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+  sun.position.set(12, 30, 18);
+  scene.add(sun);
+  const grid = new THREE.GridHelper(70, 35, 0xc3cbe4, 0xdde2f0);
+  grid.position.y = -0.55;
+  scene.add(grid);
+
+  const walls = new THREE.Group();
+  const furniture = new THREE.Group();
+  const floors: any[] = [];
+  scene.add(walls, furniture);
+
+  const material = (color: number, opacity = 1): any =>
+    new THREE.MeshLambertMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
+  const boxAt = (parent: any, w: number, h: number, d: number, x: number, y: number, z: number, color: number, opacity = 1, edges = true): any => {
+    const geometry = new THREE.BoxGeometry(w, h, d);
+    const mesh = new THREE.Mesh(geometry, material(color, opacity));
+    mesh.position.set(x, y, z);
+    if (edges) {
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: 0x39446b, transparent: true, opacity: 0.55 })));
+    }
+    parent.add(mesh);
+    return mesh;
+  };
+
+  const tags: { node: HTMLElement; at: any }[] = [];
+  const addTag = (className: string, text: string): HTMLElement => {
     const node = document.createElement("div");
     node.className = className;
     node.textContent = text;
+    labels.append(node);
     return node;
   };
 
-  const roomNodes = new Map<string, HTMLElement>();
-  rooms.forEach(([key, title, icon]) => {
-    const node = make(`of-room of-${key}`);
-    node.append(make("of-title", `${icon} ${title}`), make("of-deco", deco[key]), make("of-more"));
-    floor.append(node);
-    roomNodes.set(key, node);
+  // Struktur: papak asas, lantai bilik, dinding dengan bukaan pintu
+  boxAt(scene, 37, 0.4, 23, 0, -0.3, 0, 0xb9c0d4);
+  const WALL = 2.2;
+  const wall = (w: number, d: number, x: number, z: number): void => {
+    boxAt(walls, w, WALL, d, x, WALL / 2, z, 0x8d9ac4, 0.28);
+  };
+  rooms.forEach((room) => {
+    const floor = boxAt(scene, room.w - 0.15, 0.1, room.d - 0.15, room.x, -0.05, room.z, room.color);
+    floor.userData.room = room.key;
+    floors.push(floor);
+    const front = room.z < 0 ? room.z + room.d / 2 : room.z - room.d / 2; // sisi menghadap koridor
+    const back = room.z < 0 ? room.z - room.d / 2 : room.z + room.d / 2;
+    wall(room.w, 0.2, room.x, back);
+    wall(0.2, room.d, room.x - room.w / 2, room.z);
+    wall(0.2, room.d, room.x + room.w / 2, room.z);
+    const side = (room.w - 2.6) / 2;
+    wall(side, 0.2, room.x - 1.3 - side / 2, front);
+    wall(side, 0.2, room.x + 1.3 + side / 2, front);
+    const tag = addTag("of-room-tag", room.title);
+    tags.push({ node: tag, at: new THREE.Vector3(room.x, WALL + 0.6, back) });
   });
-  floor.append(make("of-corridor", "koridor"));
 
-  const placeRooms = (): void => {
-    floor.classList.toggle("is-narrow", isNarrow.matches);
-    roomNodes.forEach((node, key) => {
-      const [x, y, w, h] = layout()[key];
-      Object.assign(node.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
-    });
+  // Perabot ringkas
+  const desk = (x: number, z: number): void => {
+    boxAt(furniture, 2.2, 0.12, 1.1, x, 0.85, z, 0xb98a5a);
+    [-0.95, 0.95].forEach((dx) => boxAt(furniture, 0.12, 0.8, 0.9, x + dx, 0.4, z, 0x6b7390, 1, false));
+    boxAt(furniture, 0.9, 0.55, 0.08, x, 1.25, z - 0.3, 0x222b45);
   };
-
-  interface Actor { node: HTMLElement; room: string; home: [number, number]; timer?: number }
-  const actors = new Map<string, Actor>();
-  let latest: Record<State, Person[]> | null = null;
-
-  const moveTo = (actor: Actor, x: number, y: number): void => {
-    actor.node.style.left = `${x}%`;
-    actor.node.style.top = `${y}%`;
+  const sofa = (x: number, z: number): void => {
+    boxAt(furniture, 3, 0.5, 1.1, x, 0.3, z, 0x4b63b8);
+    boxAt(furniture, 3, 0.7, 0.3, x, 0.85, z - 0.45, 0x3d5199);
   };
-
-  const walk = (actor: Actor, to: [number, number], viaCorridor: boolean): void => {
-    window.clearTimeout(actor.timer);
-    actor.node.classList.add("is-walking");
-    const stop = (): void => actor.node.classList.remove("is-walking");
-    if (viaCorridor && !calm) {
-      moveTo(actor, parseFloat(actor.node.style.left), corridorY());
-      actor.timer = window.setTimeout(() => {
-        moveTo(actor, to[0], corridorY());
-        actor.timer = window.setTimeout(() => {
-          moveTo(actor, to[0], to[1]);
-          actor.timer = window.setTimeout(stop, 1200);
-        }, 1200);
-      }, 1200);
-    } else {
-      moveTo(actor, to[0], to[1]);
-      actor.timer = window.setTimeout(stop, 1200);
-    }
+  const plant = (x: number, z: number): void => {
+    boxAt(furniture, 0.6, 0.6, 0.6, x, 0.3, z, 0xa9633f);
+    const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), material(0x2f9e68));
+    leaves.position.set(x, 1.05, z);
+    furniture.add(leaves);
   };
+  const shelf = (x: number, z: number): void => {
+    boxAt(furniture, 3, 1.8, 0.6, x, 0.9, z, 0x8a6a4a);
+    [0.55, 1.15].forEach((y) => boxAt(furniture, 2.8, 0.12, 0.66, x, y, z, 0xd9c2a0, 1, false));
+  };
+  const table = (x: number, z: number): void => {
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.12, 20), material(0xc99a63));
+    top.position.set(x, 0.85, z);
+    furniture.add(top);
+    boxAt(furniture, 0.2, 0.8, 0.2, x, 0.4, z, 0x6b7390, 1, false);
+  };
+  sofa(-15, -10); plant(-7.2, -10);
+  desk(-3, -9.8); desk(3, -9.8);
+  shelf(9, -10.4); shelf(15, -10.4);
+  desk(-16, 10); plant(-10, 10.2);
+  desk(-6, 10); shelf(-1.8, 10.5);
+  table(5, 8.8); table(11, 8.8); sofa(15.5, 10.2); plant(1.2, 10.2);
 
+  // Watak
+  const shirt: Record<string, number> = { Pelajar: 0x2446c7, Pensyarah: 0x0e8f6a, Admin: 0xb92d3c };
+  const part = (group: any, geometry: any, color: number, y: number, x = 0): any => {
+    const mesh = new THREE.Mesh(geometry, material(color));
+    mesh.position.set(x, y, 0);
+    group.add(mesh);
+    return mesh;
+  };
   const createActor = (person: Person): Actor => {
-    const node = make("of-actor");
-    const body = make("of-body");
-    body.append(make("of-head"), make("of-torso"), make("of-zz", "💤"));
-    node.append(body, make("of-name", person.name.split(/\s+/)[0]));
-    node.title = `${person.name} (${person.role})`;
-    floor.append(node);
-    // Watak baru masuk melalui koridor
-    node.style.left = "2%";
-    node.style.top = `${corridorY()}%`;
-    return { node, room: "", home: [2, corridorY()] };
+    const group = new THREE.Group();
+    const legs = [-0.18, 0.18].map((x) => part(group, new THREE.BoxGeometry(0.24, 0.6, 0.28), 0x222b45, 0.3, x));
+    part(group, new THREE.CylinderGeometry(0.34, 0.42, 0.85, 12), shirt[person.role] ?? 0x2446c7, 1.02);
+    part(group, new THREE.SphereGeometry(0.33, 16, 12), 0xd08b5b, 1.76);
+    part(group, new THREE.SphereGeometry(0.35, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.2), 0x2c1b18, 1.8);
+    group.userData.legs = legs;
+    group.userData.id = person.id;
+    group.position.set(-17.5, 0, 0); // masuk melalui pintu koridor
+    scene.add(group);
+    const label = addTag("of-person-tag", "");
+    return { group, label, person, state: "online", room: "", home: [-17.5, 0], path: [], spin: 0 };
   };
 
-  const render = (people: Record<State, Person[]>): void => {
-    const groups = new Map<string, [Person, State][]>();
-    (["online", "idle", "offline"] as State[]).forEach((state) => {
-      people[state].forEach((person) => {
-        const room = state === "offline" ? "kafe" : person.room in wide ? person.room : "lobby";
-        groups.set(room, [...(groups.get(room) ?? []), [person, state]]);
-      });
-    });
+  const actors = new Map<string, Actor>();
+  let latest: People = { online: [], idle: [], offline: [] };
+  let selected: { type: "room" | "person"; key: string } | null = null;
+  const roomOf = (key: string): Room => rooms.find((r) => r.key === key) ?? rooms[0];
+  const doorOf = (room: Room): [number, number] => [room.x, room.z < 0 ? room.z + room.d / 2 : room.z - room.d / 2];
+  const stateText: Record<State, string> = { online: "Online", idle: "Idle", offline: "Offline" };
+  const members = (key: string): [Person, State][] =>
+    (["online", "idle", "offline"] as State[]).flatMap((state) =>
+      latest[state]
+        .filter((p) => (state === "offline" ? "kafe" : rooms.some((r) => r.key === p.room) ? p.room : "lobby") === key)
+        .map((p): [Person, State] => [p, state]),
+    );
 
+  // Panel "properties" seperti pemilih elemen dalam BIM
+  const showInfo = (): void => {
+    const heading = document.createElement("h4");
+    const list = document.createElement("ul");
+    const item = (text: string): void => {
+      const li = document.createElement("li");
+      li.textContent = text;
+      list.append(li);
+    };
+    const actor = selected?.type === "person" ? actors.get(selected.key) : undefined;
+    if (actor) {
+      heading.textContent = actor.person.name;
+      item(`Peranan: ${actor.person.role}`);
+      item(`Status: ${stateText[actor.state]}`);
+      item(`Lokasi: ${roomOf(actor.room).title}`);
+    } else if (selected?.type === "room") {
+      const inside = members(selected.key);
+      heading.textContent = `${roomOf(selected.key).title} (${inside.length})`;
+      inside.slice(0, 30).forEach(([p, s]) => item(`${p.name} · ${p.role} · ${stateText[s]}`));
+      if (!inside.length) item("Tiada sesiapa");
+    } else {
+      heading.textContent = "Maklumat";
+      item("Klik bilik atau watak untuk lihat butiran.");
+    }
+    info.replaceChildren(heading, list);
+  };
+
+  const update = (): void => {
     const seen = new Set<string>();
-    roomNodes.forEach((roomNode, key) => {
-      const members = (groups.get(key) ?? []).sort((a, b) => a[0].id.localeCompare(b[0].id));
-      const [x, y, w, h] = layout()[key];
-      const px = floor.clientWidth / 100;
-      const py = floor.clientHeight / 100;
-      const columns = Math.max(1, Math.floor((w * px) / 52));
-      const rowsFit = Math.max(1, Math.floor((h * py - 34) / 58));
-      const capacity = columns * rowsFit;
-      const shown = members.slice(0, capacity);
-      (roomNode.querySelector(".of-more") as HTMLElement).textContent =
-        members.length > shown.length ? `+${members.length - shown.length}` : "";
-
-      shown.forEach(([person, state], i) => {
+    rooms.forEach((room) => {
+      const list = members(room.key).sort((a, b) => a[0].id.localeCompare(b[0].id));
+      const columns = Math.max(1, Math.floor((room.w - 1.5) / 2.5));
+      list.slice(0, columns * 3).forEach(([person, state], i) => {
         seen.add(person.id);
         let actor = actors.get(person.id);
         if (!actor) {
           actor = createActor(person);
           actors.set(person.id, actor);
         }
-        const home: [number, number] = [
-          x + ((i % columns) + 0.5) * (w / columns),
-          y + (34 + Math.floor(i / columns) * 58 + 24) / py,
-        ];
-        actor.node.dataset.state = state;
-        actor.node.dataset.role = person.role;
-        const changed = actor.room !== key;
-        const shifted = Math.abs(actor.home[0] - home[0]) + Math.abs(actor.home[1] - home[1]) > 0.5;
-        const viaCorridor = changed && actor.room !== "";
-        actor.room = key;
-        actor.home = home;
-        if (changed || shifted) {
-          const target = actor;
-          requestAnimationFrame(() => requestAnimationFrame(() => walk(target, home, viaCorridor)));
+        const home: [number, number] = [room.x - ((columns - 1) * 2.5) / 2 + (i % columns) * 2.5, room.z - 1.8 + Math.floor(i / columns) * 2.1];
+        actor.person = person;
+        actor.state = state;
+        actor.label.textContent = `${state === "idle" ? "💤 " : ""}${person.name.split(/\s+/)[0]}`;
+        actor.label.dataset.state = state;
+        actor.group.traverse((node: any) => {
+          if (node.material) {
+            node.material.transparent = state === "offline";
+            node.material.opacity = state === "offline" ? 0.45 : 1;
+          }
+        });
+        const moved = actor.room !== room.key;
+        if (moved || actor.home[0] !== home[0] || actor.home[1] !== home[1]) {
+          // Laluan: pintu bilik lama -> koridor -> pintu bilik baru -> tempat
+          const path: [number, number][] = [];
+          if (moved) {
+            if (actor.room) {
+              const from = doorOf(roomOf(actor.room));
+              path.push(from, [from[0], 0]);
+            }
+            const to = doorOf(room);
+            path.push([to[0], 0], to);
+          }
+          path.push(home);
+          actor.path = path;
+          actor.room = room.key;
+          actor.home = home;
+          if (calm) {
+            actor.group.position.set(home[0], 0, home[1]);
+            actor.path = [];
+          }
         }
       });
     });
-
     actors.forEach((actor, id) => {
       if (seen.has(id)) return;
-      window.clearTimeout(actor.timer);
-      actor.node.remove();
+      scene.remove(actor.group);
+      actor.label.remove();
       actors.delete(id);
     });
+    showInfo();
+  };
+
+  // Kamera orbit: seret untuk pusing, roda / cubit untuk zoom
+  const view = { theta: 0.55, phi: 0.82, zoom: 1 };
+  const placeCamera = (): void => {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const radius = (aspect < 1 ? 66 / Math.max(aspect, 0.55) : 48) * view.zoom;
+    camera.position.set(radius * Math.sin(view.phi) * Math.sin(view.theta), radius * Math.cos(view.phi), radius * Math.sin(view.phi) * Math.cos(view.theta));
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+  };
+  const resize = (): void => {
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+  };
+  const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
+
+  const pointers = new Map<number, PointerEvent>();
+  let dragged = 0;
+  const canvas: HTMLCanvasElement = renderer.domElement;
+  const spread = (): number => {
+    const [a, b] = [...pointers.values()];
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  };
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, e);
+    if (pointers.size === 1) dragged = 0;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const last = pointers.get(e.pointerId);
+    if (!last) return;
+    const before = pointers.size === 2 ? spread() : 0;
+    pointers.set(e.pointerId, e);
+    dragged += Math.abs(e.clientX - last.clientX) + Math.abs(e.clientY - last.clientY);
+    if (pointers.size === 2) {
+      view.zoom = clamp((view.zoom * before) / Math.max(spread(), 1), 0.4, 1.7);
+    } else {
+      view.theta -= (e.clientX - last.clientX) * 0.006;
+      view.phi = clamp(view.phi - (e.clientY - last.clientY) * 0.005, 0.02, 1.35);
+    }
+  });
+  const release = (e: PointerEvent): void => {
+    pointers.delete(e.pointerId);
+  };
+  canvas.addEventListener("pointercancel", release);
+  canvas.addEventListener("pointerup", (e) => {
+    release(e);
+    if (dragged > 8) return;
+    const rect = canvas.getBoundingClientRect();
+    const point = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(point, camera);
+    const groups = [...actors.values()].map((a) => a.group);
+    const person = ray.intersectObjects(groups, true)[0];
+    const floor = ray.intersectObjects(floors, false)[0];
+    let node = person?.object;
+    while (node && !node.userData.id) node = node.parent;
+    selected = node ? { type: "person", key: node.userData.id } : floor ? { type: "room", key: floor.object.userData.room } : null;
+    showInfo();
+  });
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    view.zoom = clamp(view.zoom * (e.deltaY > 0 ? 1.08 : 0.92), 0.4, 1.7);
+  }, { passive: false });
+
+  // Butang pandangan dan lapisan
+  document.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const top = button.dataset.view === "top";
+      Object.assign(view, { theta: top ? 0 : 0.55, phi: top ? 0.02 : 0.82, zoom: 1 });
+    });
+  });
+  document.querySelectorAll<HTMLInputElement>("[data-layer]").forEach((box) => {
+    box.addEventListener("change", () => {
+      if (box.dataset.layer === "walls") walls.visible = box.checked;
+      if (box.dataset.layer === "furniture") furniture.visible = box.checked;
+      if (box.dataset.layer === "names") labels.hidden = !box.checked;
+    });
+  });
+
+  const project = (node: HTMLElement, at: any): void => {
+    const p = at.clone().project(camera);
+    node.style.transform = `translate(-50%,-100%) translate(${((p.x + 1) / 2) * stage.clientWidth}px,${((1 - p.y) / 2) * stage.clientHeight}px)`;
+  };
+  const clock = new THREE.Clock();
+  const above = new THREE.Vector3();
+  const frame = (): void => {
+    const delta = Math.min(clock.getDelta(), 0.1);
+    const time = clock.elapsedTime;
+    actors.forEach((actor) => {
+      const { group } = actor;
+      const next = actor.path[0];
+      let walking = false;
+      if (next) {
+        const dx = next[0] - group.position.x;
+        const dz = next[1] - group.position.z;
+        const distance = Math.hypot(dx, dz);
+        const step = 4.5 * delta;
+        if (distance <= step) {
+          group.position.set(next[0], 0, next[1]);
+          actor.path.shift();
+        } else {
+          group.position.x += (dx / distance) * step;
+          group.position.z += (dz / distance) * step;
+          group.rotation.y = Math.atan2(dx, dz);
+          walking = true;
+        }
+      }
+      group.position.y = walking ? Math.abs(Math.sin(time * 9)) * 0.14 : 0;
+      group.userData.legs.forEach((leg: any, i: number) => (leg.rotation.x = walking ? Math.sin(time * 9 + i * Math.PI) * 0.6 : 0));
+    });
+    placeCamera();
+    renderer.render(scene, camera);
+    tags.forEach((tag) => project(tag.node, tag.at));
+    actors.forEach((actor) => project(actor.label, above.set(actor.group.position.x, 2.35, actor.group.position.z)));
   };
 
   const set = (id: string, text: string): void => {
@@ -160,32 +375,19 @@
     if (document.hidden) return;
     try {
       const response = await fetch("overview_data.php", { credentials: "same-origin", cache: "no-store" });
-      latest = ((await response.json()) as { people: Record<State, Person[]> }).people;
-      (["online", "idle", "offline"] as State[]).forEach((state) => set(`of-${state}`, String(latest?.[state].length ?? 0)));
+      latest = ((await response.json()) as { people: People }).people;
+      (["online", "idle", "offline"] as State[]).forEach((state) => set(`of-${state}`, String(latest[state].length)));
       set("ofUpdated", `Dikemas kini ${new Date().toLocaleTimeString("ms-MY")}`);
-      render(latest);
+      update();
     } catch {
       set("ofUpdated", "Gagal ambil data. Muat semula page.");
     }
   };
-  // ResizeObserver: saiz lantai berubah juga bila sidebar dibuka atau ditutup
-  let pending = 0;
-  new ResizeObserver(() => {
-    window.clearTimeout(pending);
-    pending = window.setTimeout(() => {
-      placeRooms();
-      if (latest) render(latest);
-    }, 200);
-  }).observe(floor);
-  // Yang online bergerak sikit di sekitar meja
-  if (!calm) {
-    window.setInterval(() => {
-      const free = [...actors.values()].filter((a) => a.node.dataset.state === "online" && !a.node.classList.contains("is-walking"));
-      const actor = free[Math.floor(Math.random() * free.length)];
-      if (actor) walk(actor, [actor.home[0] + (Math.random() - 0.5) * 3, actor.home[1] + (Math.random() - 0.5) * 2], false);
-    }, 2500);
-  }
-  placeRooms();
+
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  showInfo();
+  renderer.setAnimationLoop(frame);
   void refresh();
   window.setInterval(() => void refresh(), 10000);
 })();
