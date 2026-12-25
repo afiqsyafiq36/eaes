@@ -115,29 +115,44 @@ function send_password_reset_email($to_email, $username, $reset_url, $account_la
 
 	$subject = 'EAES - Pautan Set Semula Kata Laluan';
 
-	$body = '
-	<html>
-	<body style="font-family: Arial, sans-serif; color: #333; line-height: 1.5;">
-		<div style="max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #eee; border-radius: 8px;">
-			<h2 style="margin-top: 0; color: #06d995;">Set Semula Kata Laluan</h2>
-			<p>Assalamualaikum / Salam sejahtera, <strong>' . htmlspecialchars($username, ENT_QUOTES, 'UTF-8') . '</strong>.</p>
-			<p>Kami menerima permintaan untuk set semula kata laluan akaun <strong>' . htmlspecialchars($account_label, ENT_QUOTES, 'UTF-8') . '</strong> anda di sistem EAES.</p>
-			<p>Sila klik butang di bawah. Pautan ini sah selama <strong>1 jam</strong>.</p>
-			<p style="text-align: center; margin: 28px 0;">
-				<a href="' . htmlspecialchars($reset_url, ENT_QUOTES, 'UTF-8') . '"
-				   style="background: #06d995; color: #fff; padding: 12px 22px; text-decoration: none; border-radius: 4px; display: inline-block;">
-					Set Semula Kata Laluan
-				</a>
-			</p>
-			<p style="font-size: 13px; color: #666;">Jika butang tidak berfungsi, salin pautan ini ke pelayar:<br>
-				' . htmlspecialchars($reset_url, ENT_QUOTES, 'UTF-8') . '
-			</p>
-			<p style="font-size: 13px; color: #666;">Jika anda tidak membuat permintaan ini, abaikan e-mel ini. Kata laluan anda tidak akan berubah.</p>
-			<hr style="border: none; border-top: 1px solid #eee;">
-			<p style="font-size: 12px; color: #999;">Sistem EAES — Kolej Vokasional Datuk Seri Abu Zahar Isnin</p>
-		</div>
-	</body>
-	</html>';
+	$name = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
+	$label = htmlspecialchars($account_label, ENT_QUOTES, 'UTF-8');
+	$url = htmlspecialchars($reset_url, ENT_QUOTES, 'UTF-8');
+	$font = "font-family:'Plus Jakarta Sans',Segoe UI,Arial,sans-serif;";
+
+	// Jadual dan inline style supaya paparan konsisten dalam Gmail / Outlook.
+	$body = '<!DOCTYPE html>
+<html lang="ms">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f6fb;">
+<div style="display:none;max-height:0;overflow:hidden;">Pautan set semula kata laluan EAES, sah selama 1 jam.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6fb;">
+<tr><td align="center" style="padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e3e7f0;border-radius:16px;overflow:hidden;' . $font . '">
+    <tr><td style="background:#2446c7;background-image:linear-gradient(125deg,#172a86,#2446c7 55%,#0e8f9e);padding:28px 32px;color:#ffffff;">
+      <div style="font-size:22px;font-weight:800;">EAES</div>
+      <div style="font-size:13px;">Entrance &amp; Exit Survey</div>
+    </td></tr>
+    <tr><td style="padding:32px;color:#152036;font-size:15px;line-height:1.6;">
+      <h1 style="margin:0 0 16px;font-size:22px;">Set semula kata laluan</h1>
+      <p style="margin:0 0 12px;">Assalamualaikum / Salam sejahtera, <strong>' . $name . '</strong>.</p>
+      <p style="margin:0 0 24px;">Kami terima permintaan untuk set semula kata laluan akaun <strong>' . $label . '</strong> anda.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 24px;">
+        <tr><td style="background:#2446c7;border-radius:12px;">
+          <a href="' . $url . '" style="display:inline-block;padding:14px 32px;color:#ffffff;font-weight:700;text-decoration:none;">Set kata laluan baharu</a>
+        </td></tr>
+      </table>
+      <p style="margin:0 0 20px;padding:12px 16px;background:#f4f6fb;border-left:4px solid #0e8f9e;border-radius:8px;font-size:13px;">Pautan ini sah selama <strong>1 jam</strong> dan boleh digunakan sekali sahaja.</p>
+      <p style="margin:0 0 6px;font-size:13px;color:#5c6780;">Butang tak berfungsi? Salin pautan ini ke pelayar:</p>
+      <p style="margin:0 0 20px;font-size:12px;word-break:break-all;"><a href="' . $url . '" style="color:#2446c7;">' . $url . '</a></p>
+      <p style="margin:0;font-size:13px;color:#5c6780;">Bukan anda yang minta? Abaikan e-mel ini. Kata laluan anda tidak akan berubah.</p>
+    </td></tr>
+    <tr><td style="padding:18px 32px;border-top:1px solid #e3e7f0;color:#5c6780;font-size:12px;">Sistem EAES · Kolej Vokasional Datuk Seri Abu Zahar Isnin</td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>';
 
 	$alt_body = "Set semula kata laluan EAES.\nBuka pautan ini (sah 1 jam):\n" . $reset_url;
 
