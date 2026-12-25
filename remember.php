@@ -38,8 +38,8 @@ function remember_query($db, $sql, $types, ...$values)
 
 function remember_account($db, $role, $id)
 {
-    $table = $role === 'admin' ? 'admin' : 'user';
-    return remember_query($db, "SELECT * FROM $table WHERE id = ?", 'i', (int) $id);
+    $levels = $role === 'admin' ? 'level = 3' : 'level IN (1,2)';
+    return remember_query($db, "SELECT * FROM akaun WHERE id = ? AND $levels", 'i', (int) $id);
 }
 
 function remember_cookie($value, $expires)

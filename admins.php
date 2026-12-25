@@ -23,7 +23,7 @@ $type = 'success';
 $action = (string) ($_POST['action'] ?? '');
 $roles = ['1' => 'pelajar', '2' => 'pensyarah'];
 $uid = (int) ($_GET['uid'] ?? 0);
-$user = $uid && eaes_can('user.view') ? (rbac_query($hubung, 'SELECT id, username, fullname, email, level, site_id FROM user WHERE id = ?', 'i', $uid)[0] ?? null) : null;
+$user = $uid && eaes_can('user.view') ? (rbac_query($hubung, 'SELECT id, username, fullname, email, level, site_id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = ?', 'i', $uid)[0] ?? null) : null;
 if ($user && (!isset($roles[$user['level']]) || ($mySites !== null && !in_array((int) $user['site_id'], $mySites, true)))) {
     $user = null;
 }
@@ -43,7 +43,7 @@ $manageable = function ($adminId) use ($hubung, $mySites, $mine) {
     $theirs = site_of_admin($hubung, $adminId);
     return $theirs && !array_diff($theirs, $mySites);
 };
-$target = $id ? (rbac_query($hubung, 'SELECT id, username, email FROM admin WHERE id = ?', 'i', $id)[0] ?? null) : null;
+$target = $id ? (rbac_query($hubung, 'SELECT id, username, email FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE id = ?', 'i', $id)[0] ?? null) : null;
 
 if (in_array($action, ['uaccess', 'ureset'], true)) {
     if (!$user || !eaes_can($action === 'ureset' ? 'user.reset' : 'user.manage')) {
@@ -58,13 +58,13 @@ if (in_array($action, ['uaccess', 'ureset'], true)) {
         if (count($granted) < count($all)) {
             rbac_query($hubung, 'INSERT INTO user_access (user_id, permissions) VALUES (?, ?)', 'is', $uid, implode(',', $granted));
         }
-        rbac_query($hubung, 'UPDATE user SET site_id = ? WHERE id = ?', 'ii', $site, $uid);
+        rbac_query($hubung, 'UPDATE akaun SET site_id = ? WHERE level IN (1,2) AND id = ?', 'ii', $site, $uid);
         $user['site_id'] = $site;
         audit_write($hubung, 'Ubah akses pengguna', $user['username'] . ': ' . implode(',', $granted));
         $message = 'Akses ' . $user['username'] . ' disimpan.';
     } else {
         $temp = temp_password(12);
-        rbac_query($hubung, 'UPDATE user SET password = ? WHERE id = ?', 'si', password_hash($temp, PASSWORD_DEFAULT), $uid);
+        rbac_query($hubung, 'UPDATE akaun SET password = ? WHERE level IN (1,2) AND id = ?', 'si', password_hash($temp, PASSWORD_DEFAULT), $uid);
         audit_write($hubung, 'Reset kata laluan pengguna', $user['username']);
         $message = "Kata laluan sementara {$user['username']}: $temp (dipaparkan sekali sahaja)";
     }
@@ -74,13 +74,13 @@ if (in_array($action, ['uaccess', 'ureset'], true)) {
     if (!preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $username) || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$chosen || !rbac_covers($hubung, $chosen)) {
         $message = 'Isi username (3-50 huruf/nombor), email yang sah dan position.';
         $type = 'danger';
-    } elseif (rbac_query($hubung, 'SELECT 1 FROM admin WHERE username = ?', 's', $username)) {
+    } elseif (rbac_query($hubung, 'SELECT 1 FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE username = ?', 's', $username)) {
         $message = 'Username sudah digunakan.';
         $type = 'danger';
     } else {
         $temp = temp_password(12);
-        rbac_query($hubung, "INSERT INTO admin (username, password, email, notel) VALUES (?, ?, ?, '')", 'sss', $username, password_hash($temp, PASSWORD_DEFAULT), $email);
-        $id = (int) rbac_query($hubung, 'SELECT id FROM admin WHERE username = ?', 's', $username)[0]['id'];
+        rbac_query($hubung, "INSERT INTO akaun (username, password, email, notel, level) VALUES (?, ?, ?, '', '3')", 'sss', $username, password_hash($temp, PASSWORD_DEFAULT), $email);
+        $id = (int) rbac_query($hubung, 'SELECT id FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE username = ?', 's', $username)[0]['id'];
         rbac_query($hubung, 'REPLACE INTO admin_positions (admin_id, position_id) VALUES (?, ?)', 'ii', $id, (int) $chosen['id']);
         foreach ($mySites ?? [] as $site) {
             rbac_query($hubung, 'INSERT IGNORE INTO admin_sites (admin_id, site_id) VALUES (?, ?)', 'ii', $id, $site);
@@ -116,11 +116,11 @@ if (in_array($action, ['uaccess', 'ureset'], true)) {
         }
     } elseif ($action === 'reset') {
         $temp = temp_password(12);
-        rbac_query($hubung, 'UPDATE admin SET password = ? WHERE id = ?', 'si', password_hash($temp, PASSWORD_DEFAULT), $id);
+        rbac_query($hubung, 'UPDATE akaun SET password = ? WHERE level = 3 AND id = ?', 'si', password_hash($temp, PASSWORD_DEFAULT), $id);
         audit_write($hubung, 'Reset kata laluan admin', $target['username']);
         $message = "Kata laluan sementara {$target['username']}: $temp (dipaparkan sekali sahaja)";
     } else {
-        foreach (['admin' => 'id', 'admin_positions' => 'admin_id', 'admin_access' => 'admin_id', 'admin_sites' => 'admin_id'] as $table => $column) {
+        foreach (['akaun' => 'id', 'admin_positions' => 'admin_id', 'admin_access' => 'admin_id', 'admin_sites' => 'admin_id'] as $table => $column) {
             rbac_query($hubung, "DELETE FROM $table WHERE $column = ?", 'i', $id);
         }
         audit_write($hubung, 'Padam admin', $target['username']);
@@ -279,7 +279,7 @@ echo '</select></div><p class="hint">Kata laluan sementara dipaparkan sekali sel
 if (eaes_can('user.manage')) {
     echo '<div class="actions" style="margin-bottom:12px"><a class="btn btn-default" href="addPensyarah.php"><i class="fa fa-user-plus"></i> Tambah pensyarah</a><a class="btn btn-default" href="addPelajar.php"><i class="fa fa-user-plus"></i> Tambah pelajar</a></div>';
 }
-$users = eaes_can('user.view') ? rbac_query($hubung, "SELECT id, username, fullname, email, level, site_id FROM user WHERE level IN ('1','2') ORDER BY level DESC, fullname") : [];
+$users = eaes_can('user.view') ? rbac_query($hubung, "SELECT id, username, fullname, email, level, site_id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE level IN ('1','2') ORDER BY level DESC, fullname") : [];
 if ($mySites !== null) {
     $users = array_filter($users, function ($row) use ($mySites) {
         return in_array((int) $row['site_id'], $mySites, true);
@@ -294,7 +294,7 @@ if ($users) {
     echo '</div>';
 }
 echo '<div id="people" data-show="">';
-foreach (rbac_query($hubung, 'SELECT id, username, email FROM admin ORDER BY id') as $admin) {
+foreach (rbac_query($hubung, 'SELECT id, username, email FROM (SELECT * FROM akaun WHERE level = 3) admin ORDER BY id') as $admin) {
     $position = rbac_position($hubung, $admin['id']);
     echo '<a class="card person person-row admin-card" data-r="admin" href="admins.php?id=' . (int) $admin['id'] . '"><span class="dot">' . eh(mb_substr($admin['username'], 0, 1)) . '</span><span class="who"><strong>' . eh($admin['username']) . '</strong>' . ((int) $admin['id'] === $me ? ' (anda)' : '') . '<small>' . eh($admin['email']) . '</small><span class="chip">' . eh($position['name']) . '</span> <span class="chip"><i class="fa fa-map-marker"></i> ' . eh($siteLabel($admin['id'], $position['code'])) . '</span></span><i class="fa fa-angle-right"></i></a>';
 }

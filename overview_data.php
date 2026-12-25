@@ -24,11 +24,11 @@ $now = time();
 $people = ['online' => [], 'idle' => [], 'offline' => []];
 $list = rows($hubung, "
     SELECT CONCAT('u', u.id) AS id, p.room, u.fullname AS name, IF(u.level = '1', 'Pelajar', 'Pensyarah') AS role, p.last_seen, p.last_active
-    FROM user u LEFT JOIN presence p ON p.user_id = u.id AND p.role = IF(u.level = '1', 'pelajar', 'pensyarah')
+    FROM (SELECT * FROM akaun WHERE level IN (1,2)) u LEFT JOIN presence p ON p.user_id = u.id AND p.role = IF(u.level = '1', 'pelajar', 'pensyarah')
     WHERE " . site_where('u.site_id') . "
     UNION ALL
     SELECT CONCAT('a', a.id), p.room, a.username, 'Admin', p.last_seen, p.last_active
-    FROM admin a LEFT JOIN presence p ON p.user_id = a.id AND p.role = 'admin'");
+    FROM (SELECT * FROM akaun WHERE level = 3) a LEFT JOIN presence p ON p.user_id = a.id AND p.role = 'admin'");
 foreach ($list as $row) {
     $state = 'offline';
     if ($row['last_seen'] !== null && $now - $row['last_seen'] <= PRESENCE_GONE) {
@@ -55,7 +55,7 @@ foreach (['entrance' => ['entrance', 'ent'], 'exit' => ['ext', 'ext']] as $key =
         $courses[$code][$key . 'Score'] = round((float) $r['s'], 2);
     }
 }
-$students = (int) (rows($hubung, "SELECT COUNT(*) AS n FROM user WHERE level = '1' AND " . site_where('site_id'))[0]['n'] ?? 0);
+$students = (int) (rows($hubung, "SELECT COUNT(*) AS n FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE level = '1' AND " . site_where('site_id'))[0]['n'] ?? 0);
 
 // Browser (30 hari)
 $since = $now - 30 * 86400;

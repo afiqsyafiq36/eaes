@@ -21,13 +21,13 @@ if ($role === 'admin') {
         $tiles[] = ['Exit Survey', $count('SELECT COUNT(*) FROM ext WHERE ' . site_where('site_id')), 'total2.php'];
     }
     if (eaes_can('user.view')) {
-        $tiles[] = ['Pengguna', $count('SELECT COUNT(*) FROM user WHERE ' . site_where('site_id')), 'detailuser.php'];
+        $tiles[] = ['Pengguna', $count('SELECT COUNT(*) FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE ' . site_where('site_id')), 'detailuser.php'];
     }
     if (eaes_can('course.view')) {
         $tiles[] = ['Kursus', $count('SELECT COUNT(*) FROM kursus WHERE ' . course_where()), 'detailcourse.php'];
     }
 } else {
-    mysqli_query($hubung, "UPDATE user SET status = '1' WHERE id = $id");
+    mysqli_query($hubung, "UPDATE akaun SET status = '1' WHERE level IN (1,2) AND id = $id");
     $mine = rbac_user_permissions($hubung, $id, $role);
     $can = function ($permission) use ($mine) {
         return in_array($permission, $mine, true);
@@ -48,8 +48,8 @@ if ($role === 'admin') {
         $tiles[] = ['Exit Survey', $count('SELECT COUNT(*) FROM ext WHERE ' . site_where('site_id')), 'analisis.php?jenis=exit'];
     }
     if ($can('lecturer.students')) {
-        $tiles[] = ['Jumlah pelajar', $count("SELECT COUNT(*) FROM user WHERE level = '1' AND " . site_where('site_id')), 'rekodpelajarpensyarah.php'];
-        $tiles[] = ['Pelajar online', $count("SELECT COUNT(*) FROM user WHERE level = '1' AND status = '1' AND " . site_where('site_id')), 'rekodpelajarpensyarah.php'];
+        $tiles[] = ['Jumlah pelajar', $count("SELECT COUNT(*) FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE level = '1' AND " . site_where('site_id')), 'rekodpelajarpensyarah.php'];
+        $tiles[] = ['Pelajar online', $count("SELECT COUNT(*) FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE level = '1' AND status = '1' AND " . site_where('site_id')), 'rekodpelajarpensyarah.php'];
     }
 }
 

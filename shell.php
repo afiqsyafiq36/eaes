@@ -64,7 +64,7 @@ function shell_menu()
 function shell_avatar($db)
 {
     $role = $_SESSION['role'];
-    $table = $role === 'admin' ? 'admin' : 'user';
+    $table = 'akaun';
     $row = mysqli_fetch_assoc(mysqli_query($db, "SELECT image FROM $table WHERE id = " . (int) $_SESSION['id']));
     if (!empty($row['image'])) {
         return $row['image'];

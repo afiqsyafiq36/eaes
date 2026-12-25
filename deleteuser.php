@@ -10,7 +10,7 @@ $_SESSION['status_code'] = "success";
 
 $id = (int) ($_POST['id_del'] ?? 0);
 
-$padam = mysqli_query($hubung, "DELETE FROM user WHERE id = '$id'"); 
+$padam = mysqli_query($hubung, "DELETE FROM akaun WHERE level IN (1,2) AND id = '$id'"); 
 	echo "<script>
 	      window.location = 'detailuser.php'</script>";
 ?>

@@ -1,6 +1,6 @@
 <?php
 
-$query_user = mysqli_query($hubung,"SELECT * FROM user WHERE id = '$id'");
+$query_user = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = '$id'");
 while($detail = mysqli_fetch_array($query_user)) {
 
     $level = $detail['level'];

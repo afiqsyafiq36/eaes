@@ -11,7 +11,7 @@ if (!$_SESSION['uname']) {
 
 $id = $_SESSION['id'];
 
-$kemaskini = mysqli_query($hubung,"SELECT * FROM user WHERE id = '$id'");
+$kemaskini = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = '$id'");
 
 while($editData = mysqli_fetch_array($kemaskini) ) {
 
@@ -25,7 +25,7 @@ while($editData = mysqli_fetch_array($kemaskini) ) {
 
 //update
 $id = $_SESSION['id'];
-$gapo = mysqli_query($hubung,"SELECT * FROM user WHERE id = '$id'");
+$gapo = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = '$id'");
 
 $gapoA = mysqli_fetch_array($gapo);
 

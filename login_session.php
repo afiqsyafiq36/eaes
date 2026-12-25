@@ -2,12 +2,12 @@
 // Satu tempat untuk mulakan session selepas identiti disahkan (kata laluan atau Google)
 function login_admin_account($db, $username)
 {
-    return remember_query($db, 'SELECT * FROM admin WHERE username = ?', 's', $username);
+    return remember_query($db, 'SELECT * FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE username = ?', 's', $username);
 }
 
 function login_user_account($db, $username)
 {
-    return remember_query($db, "SELECT * FROM user WHERE username = ? AND level IN ('1','2')", 's', $username);
+    return remember_query($db, "SELECT * FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE username = ? AND level IN ('1','2')", 's', $username);
 }
 
 // Jenis akaun ditentukan oleh sistem, bukan dipilih pengguna

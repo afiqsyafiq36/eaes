@@ -55,7 +55,7 @@ function profile_save($db, $role, $table, $me)
     }
 
     if ($role === 'admin') {
-        remember_query($db, 'UPDATE admin SET email = ?, notel = ? WHERE id = ?', 'ssi', $email, trim((string) ($_POST['notel'] ?? '')), $id);
+        remember_query($db, 'UPDATE akaun SET email = ?, notel = ? WHERE level = 3 AND id = ?', 'ssi', $email, trim((string) ($_POST['notel'] ?? '')), $id);
         audit_write($db, 'Kemaskini profil sendiri');
     } else {
         $name = trim((string) ($_POST['fname'] ?? ''));
@@ -64,11 +64,11 @@ function profile_save($db, $role, $table, $me)
             profile_done('Nama penuh tidak boleh kosong.', 'error');
         }
         // Rekod survey dikaitkan ikut nama penuh
-        if ($name !== $old && remember_query($db, 'SELECT 1 FROM user WHERE fullname = ? AND id <> ?', 'si', $name, $id)) {
+        if ($name !== $old && remember_query($db, 'SELECT 1 FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE fullname = ? AND id <> ?', 'si', $name, $id)) {
             profile_done('Nama ini sudah digunakan oleh akaun lain.', 'error');
         }
-        $shared = remember_query($db, 'SELECT 1 FROM user WHERE fullname = ? AND id <> ?', 'si', $old, $id);
-        remember_query($db, 'UPDATE user SET fullname = ?, nomatrik = ?, email = ? WHERE id = ?', 'sssi', $name, trim((string) ($_POST['matrik'] ?? '')), $email, $id);
+        $shared = remember_query($db, 'SELECT 1 FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE fullname = ? AND id <> ?', 'si', $old, $id);
+        remember_query($db, 'UPDATE akaun SET fullname = ?, nomatrik = ?, email = ? WHERE level IN (1,2) AND id = ?', 'sssi', $name, trim((string) ($_POST['matrik'] ?? '')), $email, $id);
         if ($name !== $old && !$shared) {
             remember_query($db, 'UPDATE entrance SET fullname = ? WHERE fullname = ?', 'ss', $name, $old);
             remember_query($db, 'UPDATE ext SET fullname = ? WHERE fullname = ?', 'ss', $name, $old);
@@ -94,7 +94,7 @@ function profile_page($db)
 {
     site_setup($db);
     $role = $_SESSION['role'];
-    $table = $role === 'admin' ? 'admin' : 'user';
+    $table = 'akaun';
     $me = remember_account($db, $role, $_SESSION['id']);
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         profile_save($db, $role, $table, $me);
@@ -103,8 +103,8 @@ function profile_page($db)
     if ($role === 'admin') {
         $title = rbac_position($db, (int) $me['id'])['name'];
         $stats = [
-            'Pelajar' => profile_count($db, "SELECT id FROM user WHERE level = '1' AND " . site_where('site_id')),
-            'Pensyarah' => profile_count($db, "SELECT id FROM user WHERE level = '2' AND " . site_where('site_id')),
+            'Pelajar' => profile_count($db, "SELECT id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE level = '1' AND " . site_where('site_id')),
+            'Pensyarah' => profile_count($db, "SELECT id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE level = '2' AND " . site_where('site_id')),
             'Kursus' => profile_count($db, 'SELECT 1 FROM kursus WHERE ' . course_where()),
         ];
     } elseif ($role === 'pelajar') {
@@ -117,7 +117,7 @@ function profile_page($db)
     } else {
         $title = 'Pensyarah';
         $stats = [
-            'Pelajar' => profile_count($db, "SELECT id FROM user WHERE level = '1' AND " . site_where('site_id')),
+            'Pelajar' => profile_count($db, "SELECT id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE level = '1' AND " . site_where('site_id')),
             'Entrance' => profile_count($db, 'SELECT 1 FROM entrance WHERE ' . site_where('site_id')),
             'Exit' => profile_count($db, 'SELECT 1 FROM ext WHERE ' . site_where('site_id')),
         ];

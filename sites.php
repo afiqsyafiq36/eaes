@@ -43,10 +43,10 @@ if ($action === 'create' || $action === 'rename') {
     }
 } elseif ($action === 'users') {
     $moved = 0;
-    foreach (rbac_query($hubung, 'SELECT id, fullname, site_id FROM user') as $user) {
+    foreach (rbac_query($hubung, 'SELECT id, fullname, site_id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user') as $user) {
         $site = (int) ($_POST['u_' . $user['id']] ?? 0);
         if (isset($names[$site]) && $site !== (int) $user['site_id']) {
-            rbac_query($hubung, 'UPDATE user SET site_id = ? WHERE id = ?', 'ii', $site, (int) $user['id']);
+            rbac_query($hubung, 'UPDATE akaun SET site_id = ? WHERE level IN (1,2) AND id = ?', 'ii', $site, (int) $user['id']);
             // Rekod survey (dikaitkan ikut nama) turut berpindah
             rbac_query($hubung, 'UPDATE entrance SET site_id = ? WHERE fullname = ?', 'is', $site, $user['fullname']);
             rbac_query($hubung, 'UPDATE ext SET site_id = ? WHERE fullname = ?', 'is', $site, $user['fullname']);
@@ -101,7 +101,7 @@ foreach ($courses as $course) {
 }
 echo '<div class="actions"><button class="btn btn-primary" name="action" value="courses">Simpan site kursus</button></div></form></div></details>';
 
-$users = rbac_query($hubung, 'SELECT id, fullname, level, site_id FROM user ORDER BY fullname');
+$users = rbac_query($hubung, 'SELECT id, fullname, level, site_id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user ORDER BY fullname');
 $section('<i class="fa fa-users"></i> Site pengguna', count($users), $action === 'users');
 echo '<input class="form-control" type="search" data-filter=".user-row" placeholder="Cari nama..." aria-label="Cari pengguna"><form method="post">' . csrf_field();
 foreach ($users as $user) {

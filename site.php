@@ -18,7 +18,7 @@ function site_setup($db)
     if ($column && mysqli_num_rows($column) === 0) {
         mysqli_query($db, "ALTER TABLE kursus ADD COLUMN site_id INT NOT NULL DEFAULT 0");
     }
-    foreach (['user', 'entrance', 'ext', 'activity_history'] as $table) {
+    foreach (['akaun', 'entrance', 'ext', 'activity_history'] as $table) {
         $column = mysqli_query($db, "SHOW COLUMNS FROM `$table` LIKE 'site_id'");
         if ($column && mysqli_num_rows($column) === 0) {
             mysqli_query($db, "ALTER TABLE `$table` ADD COLUMN site_id INT NOT NULL DEFAULT 1");
@@ -39,7 +39,7 @@ function site_names($db)
 function site_of_user($db, $id)
 {
     site_setup($db);
-    $row = mysqli_fetch_row(mysqli_query($db, 'SELECT site_id FROM user WHERE id = ' . (int) $id));
+    $row = mysqli_fetch_row(mysqli_query($db, 'SELECT site_id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = ' . (int) $id));
     return $row ? (int) $row[0] : 1;
 }
 
@@ -129,8 +129,8 @@ function site_field($db, $shared = false)
 function site_guard($db)
 {
     $targets = [
-        'resetuser' => ['id_reset', 'user', 'id'], 'deleteuser' => ['id_del', 'user', 'id'],
-        'simpaneditadmin2' => ['papa2', 'user', 'id'], 'edituser' => ['id_edit', 'user', 'id'],
+        'resetuser' => ['id_reset', 'akaun', 'id'], 'deleteuser' => ['id_del', 'akaun', 'id'],
+        'simpaneditadmin2' => ['papa2', 'akaun', 'id'], 'edituser' => ['id_edit', 'akaun', 'id'],
         'deletesurvey1' => ['id_delete', 'entrance', 'idEnt'], 'deletesurvey2' => ['id_delete', 'ext', 'idExt'],
         'deleteadmin' => ['id_del', 'kursus', 'idkursus'], 'simpaneditadmin' => ['idpat', 'kursus', 'idkursus'],
     ];

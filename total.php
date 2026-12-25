@@ -11,7 +11,7 @@ if (!$_SESSION['uname']) {
 }
 
 $admin_id = $_SESSION['id'];
-$query_admin = mysqli_query($hubung,"SELECT * FROM admin WHERE id = '$admin_id'");
+$query_admin = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE id = '$admin_id'");
 while($detail = mysqli_fetch_array($query_admin) ) {
   $imgPath = $detail['image'] ?? '';
 }

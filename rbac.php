@@ -138,7 +138,7 @@ function rbac_position_permissions($db, $position)
 function rbac_position($db, $admin_id)
 {
     rbac_setup($db);
-    $engineers = rbac_query($db, "SELECT 1 FROM admin_positions ap JOIN positions p ON p.id = ap.position_id JOIN admin a ON a.id = ap.admin_id WHERE p.code = 'engineer' LIMIT 1");
+    $engineers = rbac_query($db, "SELECT 1 FROM admin_positions ap JOIN positions p ON p.id = ap.position_id JOIN (SELECT * FROM akaun WHERE level = 3) a ON a.id = ap.admin_id WHERE p.code = 'engineer' LIMIT 1");
     if (!$engineers && (int) ($_SESSION['id'] ?? 0) === (int) $admin_id) {
         rbac_query($db, "REPLACE INTO admin_positions (admin_id, position_id) SELECT ?, id FROM positions WHERE code = 'engineer'", 'i', (int) $admin_id);
     }
@@ -178,7 +178,7 @@ function rbac_user_permissions($db, $user_id, $role)
 // Semakan akses untuk pensyarah dan pelajar
 function rbac_user_guard($db)
 {
-    if (!rbac_query($db, 'SELECT 1 FROM user WHERE id = ?', 'i', (int) $_SESSION['id'])) {
+    if (!rbac_query($db, 'SELECT 1 FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = ?', 'i', (int) $_SESSION['id'])) {
         $_SESSION = [];
         header('Location: userlogin.php');
         exit;
@@ -238,7 +238,7 @@ function audit_request($db)
 function rbac_guard($db)
 {
     // Akaun yang telah dipadam tidak boleh terus guna session lama
-    if (!rbac_query($db, 'SELECT 1 FROM admin WHERE id = ?', 'i', (int) $_SESSION['id'])) {
+    if (!rbac_query($db, 'SELECT 1 FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE id = ?', 'i', (int) $_SESSION['id'])) {
         $_SESSION = [];
         header('Location: userlogin.php');
         exit;

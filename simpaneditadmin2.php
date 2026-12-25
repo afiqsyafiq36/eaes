@@ -13,7 +13,7 @@ $_SESSION['status_code'] = "success";
 	   $sesi = mysqli_real_escape_string($hubung, $_POST['sesi'] ?? '');
 	   $sayaA = mysqli_real_escape_string($hubung, $_POST['papa2'] ?? '');
 
-	   $userUpdate = mysqli_query($hubung, "UPDATE user SET fullname = '$fullname', nomatrik = '$nomatrik',email = '$email', sesi = '$sesi' WHERE id = '$sayaA' ");
+	   $userUpdate = mysqli_query($hubung, "UPDATE akaun SET fullname = '$fullname', nomatrik = '$nomatrik',email = '$email', sesi = '$sesi' WHERE level IN (1,2) AND id = '$sayaA' ");
 	   
 	   echo "<script>
 	         window.location = 'detailuser.php'</script>";

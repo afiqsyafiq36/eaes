@@ -11,7 +11,7 @@ $_SESSION['status_code'] = "success";
 
 $id = (int) ($_POST['id_reset'] ?? 0);
 $password_hash = password_hash($temp, PASSWORD_DEFAULT);
-$reset = mysqli_query($hubung, "UPDATE user SET password = '$password_hash' WHERE id = '$id'"); 
+$reset = mysqli_query($hubung, "UPDATE akaun SET password = '$password_hash' WHERE level IN (1,2) AND id = '$id'"); 
 	echo "<script>
 	      window.location = 'detailuser.php'</script>";
 ?>

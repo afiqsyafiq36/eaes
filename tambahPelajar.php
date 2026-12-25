@@ -20,7 +20,7 @@ if(isset($_POST['fname'])) {
 
      $site = site_for_new($hubung, $_POST['site_id'] ?? 0);
 
-     $tambah = "INSERT INTO user (username,password,level,fullname,nomatrik,email,sesi,status,site_id) VALUES 
+     $tambah = "INSERT INTO akaun (username,password,level,fullname,nomatrik,email,sesi,status,site_id) VALUES 
      ('$username','$password_hash','$level','$fullname','$nomatrik','$email','$sesi','2',$site)";
 
      $activity = "INSERT INTO activity_history (activity,created_date,site_id) VALUES ('Pelajar baru telah ditambah $fullname', NOW()," . $site . ")";

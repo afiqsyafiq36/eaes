@@ -12,14 +12,14 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 	$email = mysqli_real_escape_string($hubung, $_POST['email'] ?? '');
 	$id = (int) $_SESSION['id'];
 
-	$query = mysqli_query($hubung,"SELECT * FROM user WHERE id = '$id'");
+	$query = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = '$id'");
 	$data = mysqli_fetch_array($query);
 	$password_hash_db = $data['password']; 
 
 	if(password_verify($old_password, $password_hash_db))
 	{
 		$password_hash = password_hash($confirm_password, PASSWORD_DEFAULT);
-		$kemaskini = mysqli_query($hubung, "UPDATE user SET password = '$password_hash',fullname = '".mysqli_real_escape_string($hubung, $namapenuh)."',nomatrik = '$nomatrik',email = '$email' WHERE id = '$id' ");
+		$kemaskini = mysqli_query($hubung, "UPDATE akaun SET password = '$password_hash',fullname = '".mysqli_real_escape_string($hubung, $namapenuh)."',nomatrik = '$nomatrik',email = '$email' WHERE level IN (1,2) AND id = '$id' ");
 
 		//record user activity
 		$activity = "INSERT INTO activity_history (activity,created_date,site_id) VALUES ('Pengguna $namapenuh telah mengemaskini maklumat akaun', NOW()," . site_of_user($hubung, $_SESSION['id']) . ")";

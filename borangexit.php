@@ -93,7 +93,7 @@ $infoE = mysqli_fetch_array($data5);
 
 //update
 $id = $_SESSION['id'];
-$gapo = mysqli_query($hubung,"SELECT * FROM user WHERE id = '$id'");
+$gapo = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = '$id'");
 
 $gapoA = mysqli_fetch_array($gapo);
 

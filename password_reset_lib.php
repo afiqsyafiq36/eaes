@@ -39,9 +39,9 @@ function find_account_by_email($hubung, $email, $account_type)
 	$account_type = ($account_type === 'admin') ? 'admin' : 'user';
 
 	if ($account_type === 'admin') {
-		$stmt = mysqli_prepare($hubung, "SELECT id, username, email FROM admin WHERE email = ? LIMIT 1");
+		$stmt = mysqli_prepare($hubung, "SELECT id, username, email FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE email = ? LIMIT 1");
 	} else {
-		$stmt = mysqli_prepare($hubung, "SELECT id, username, email FROM user WHERE email = ? LIMIT 1");
+		$stmt = mysqli_prepare($hubung, "SELECT id, username, email FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE email = ? LIMIT 1");
 	}
 
 	if (!$stmt) {

@@ -11,5 +11,5 @@ $id = (int) $_SESSION['id'];
 session_write_close();
 presence_beat($hubung, $role, $id, ($_GET['active'] ?? '') === '1', room_for(basename((string) ($_GET['page'] ?? ''))));
 if ($role !== 'admin') {
-    mysqli_query($hubung, "UPDATE user SET last_activity = NOW() WHERE id = $id");
+    mysqli_query($hubung, "UPDATE akaun SET last_activity = NOW() WHERE level IN (1,2) AND id = $id");
 }

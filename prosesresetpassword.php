@@ -81,9 +81,9 @@ $user_id = (int) $row['user_id'];
 $update_ok = false;
 
 if ($account_type === 'admin') {
-	$upd = mysqli_prepare($hubung, "UPDATE admin SET password = ? WHERE id = ?");
+	$upd = mysqli_prepare($hubung, "UPDATE akaun SET password = ? WHERE level = 3 AND id = ?");
 } else {
-	$upd = mysqli_prepare($hubung, "UPDATE user SET password = ? WHERE id = ?");
+	$upd = mysqli_prepare($hubung, "UPDATE akaun SET password = ? WHERE level IN (1,2) AND id = ?");
 }
 
 if ($upd) {

@@ -25,7 +25,7 @@ $id = (int) ($_GET['id_edit'] ?? 0);
                                    
                                 //    $papa = $dataUser['id'];
                                     //$pat = "<script>var st= 'id_edit'</script>";
-                                    $rowdata = mysqli_query($hubung,"SELECT * FROM user WHERE id = '$id'");
+                                    $rowdata = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = '$id'");
                                     while($userdetail = mysqli_fetch_array($rowdata) ) {
 
                                       $fnameUser = $userdetail['fullname'];

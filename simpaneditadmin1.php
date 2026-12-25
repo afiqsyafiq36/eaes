@@ -10,14 +10,14 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 	$email = mysqli_real_escape_string($hubung, $_POST['email'] ?? '');
 	$notel = mysqli_real_escape_string($hubung, $_POST['notel'] ?? '');
 
-	$query = mysqli_query($hubung,"SELECT * FROM admin WHERE id = ".(int) $_SESSION['id']."");
+	$query = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE id = ".(int) $_SESSION['id']."");
 	$data = mysqli_fetch_array($query);
 	$password_hash_db = $data['password'];
 
 	if(password_verify($old_password, $password_hash_db)) 
 	{
 		$password_hash = password_hash($confirm_password, PASSWORD_DEFAULT);
-		$kemaskini = mysqli_query($hubung, "UPDATE admin SET password = '$password_hash',email = '$email',notel = '$notel' WHERE id = ".(int) $_SESSION['id']);
+		$kemaskini = mysqli_query($hubung, "UPDATE akaun SET password = '$password_hash',email = '$email',notel = '$notel' WHERE level = 3 AND id = ".(int) $_SESSION['id']);
 
 		$_SESSION['status'] = "Maklumat anda telah berjaya dikemaskini!";
 		$_SESSION['status_code'] = "success";

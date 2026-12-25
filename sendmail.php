@@ -27,7 +27,7 @@ $_SESSION['contact_sent_at'] = time();
 
 $body = "Pengguna \"$username\" ($user_email) meminta set semula kata laluan akaun EAES.";
 $sent = 0;
-$result = mysqli_query($hubung, 'SELECT username, email FROM admin');
+$result = mysqli_query($hubung, 'SELECT username, email FROM (SELECT * FROM akaun WHERE level = 3) admin');
 while ($result && ($row = mysqli_fetch_assoc($result))) {
     if (filter_var($row['email'], FILTER_VALIDATE_EMAIL)
         && eaes_send_mail($row['email'], $row['username'], 'EAES - Permintaan set semula kata laluan', $body, '', $user_email, false)) {

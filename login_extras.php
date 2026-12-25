@@ -153,7 +153,7 @@ function google_account($db, array $claims)
     if ($email === '' || !filter_var($claims['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
         return null;
     }
-    $count = remember_query($db, 'SELECT COUNT(*) AS n, MIN(id) AS id FROM user WHERE LOWER(TRIM(email)) = LOWER(?)', 's', $email);
+    $count = remember_query($db, 'SELECT COUNT(*) AS n, MIN(id) AS id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE LOWER(TRIM(email)) = LOWER(?)', 's', $email);
     if ((int) $count['n'] !== 1) {
         return null;
     }

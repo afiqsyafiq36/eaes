@@ -89,15 +89,8 @@ if (mysqli_connect_errno()) {
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
 	);
 
-	// Online status column used by fetch_user.php / update_last_activity.php
-	$col_check = @mysqli_query($hubung, "SHOW COLUMNS FROM `user` LIKE 'last_activity'");
-	if ($col_check && mysqli_num_rows($col_check) === 0) {
-		@mysqli_query($hubung, "ALTER TABLE `user` ADD COLUMN last_activity DATETIME NULL DEFAULT NULL");
-	}
-
-	$admin_img = @mysqli_query($hubung, "SHOW COLUMNS FROM `admin` LIKE 'image'");
-	if ($admin_img && mysqli_num_rows($admin_img) === 0) {
-		@mysqli_query($hubung, "ALTER TABLE `admin` ADD COLUMN image VARCHAR(255) NULL DEFAULT NULL");
-	}
+	// Satu table akaun untuk admin, pensyarah dan pelajar
+	require_once __DIR__ . '/akaun.php';
+	akaun_migrate($hubung);
 }
 ?>

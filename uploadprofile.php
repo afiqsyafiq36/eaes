@@ -19,7 +19,7 @@ if (isset($_POST['image'])) {
 	file_put_contents($image_name, $data);
 
 	$id = (int) $_SESSION['id'];
-	mysqli_query($hubung, "UPDATE admin SET image = '$image_name' WHERE id = $id");
+	mysqli_query($hubung, "UPDATE akaun SET image = '$image_name' WHERE level = 3 AND id = $id");
 
 	echo eh($image_name);
 }

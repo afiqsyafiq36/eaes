@@ -11,7 +11,7 @@ if (!$_SESSION['uname']) {
 
 $admin_id = $_SESSION['id'] ?? 0;
 $imgPath = '';
-$query_admin = mysqli_query($hubung,"SELECT * FROM admin WHERE id = '$admin_id'");
+$query_admin = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE id = '$admin_id'");
 while($detail = mysqli_fetch_array($query_admin) ) {
   // Why ?? '': local DB may not have an "image" column / value yet (PHP 8+ warning)
   $imgPath = $detail['image'] ?? '';
@@ -19,7 +19,7 @@ while($detail = mysqli_fetch_array($query_admin) ) {
 
 $ciri = mysqli_query($hubung,"SELECT * FROM entrance WHERE " . site_where('site_id') . "");
 $ciri2 = mysqli_query($hubung,"SELECT * FROM ext WHERE " . site_where('site_id') . "");
-$ciri3 = mysqli_query($hubung,"SELECT * FROM user WHERE " . site_where('site_id') . "");
+$ciri3 = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE " . site_where('site_id') . "");
 $ciri4 = mysqli_query($hubung,"SELECT * FROM kursus WHERE " . course_where());
 
 $entrance = mysqli_num_rows($ciri);
