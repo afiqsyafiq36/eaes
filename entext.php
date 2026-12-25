@@ -94,6 +94,7 @@ while($detail = mysqli_fetch_array($query_admin) ) {
 <!-- AdminLTE for demo purposes -->
 <script src="./adminlte/dist/js/demo.js"></script>
 
+  <?php include __DIR__ . '/theme.php'; ?>
 </head>
 <body class="hold-transition skin-blue sidebar-mini">
 <div class="wrapper">

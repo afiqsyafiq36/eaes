@@ -95,6 +95,7 @@ include "Quser.php";
 <!-- AdminLTE for demo purposes -->
 <script src="./adminlte/dist/js/demo.js"></script>
 
+  <?php include __DIR__ . '/theme.php'; ?>
 </head>
 <body class="hold-transition skin-blue sidebar-mini">
 <div class="wrapper">

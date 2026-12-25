@@ -75,6 +75,7 @@ $tigabelas = mysqli_fetch_array($nilai5);
 
   <!-- Google Font -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic">
+  <?php include __DIR__ . '/theme.php'; ?>
 </head>
 <body class="hold-transition skin-blue sidebar-mini">
 <div class="wrapper">
@@ -402,11 +403,11 @@ $tigabelas = mysqli_fetch_array($nilai5);
                                     <option value="">Pilih Kursus Anda</option>';//default menu
 
                               while($rs = mysqli_fetch_array($sql)){
-                                    $select.='<option value="'.$rs['kodkursus'].'">'.$rs['kodkursus'].' '.$rs['namakursus'].'</option>';
+                                    $select.='<option value="'.eh($rs['kodkursus']).'">'.eh($rs['kodkursus']).' '.eh($rs['namakursus']).'</option>';
                                 }
                               }
                               $select.='</select>';
-                              echo eh($select);
+                              echo $select;
 
                               ?>
   </div>

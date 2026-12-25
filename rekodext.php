@@ -23,6 +23,7 @@ include "Quser.php";
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>Rekod Borang Exit</title>
   <?php include "importdesign.php"; ?>
+  <?php include __DIR__ . '/theme.php'; ?>
 </head>
 <body class="hold-transition skin-blue sidebar-mini">
 <div class="wrapper">
@@ -274,7 +275,7 @@ $no++;
 <!-- ./wrapper -->
 <!--search function-->
 <script>
-$(document).ready(function(){
+document.addEventListener("DOMContentLoaded", function(){
   $("#myInput").on("keyup", function() {
     var value = $(this).val().toLowerCase();
     $("#myTable tr").filter(function() {

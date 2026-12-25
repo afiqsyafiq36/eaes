@@ -104,6 +104,7 @@ include "Quser.php";
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>Borang Exit</title>
   <?php include "importdesign.php"; ?>
+  <?php include __DIR__ . '/theme.php'; ?>
 </head>
 <body class="hold-transition skin-blue sidebar-mini">
 <div class="wrapper">
@@ -283,11 +284,11 @@ include "Quser.php";
                                     <option value="">SILA PILIH KURSUS ANDA</option>';//default menu
 
                               while($rs = mysqli_fetch_array($sql)){
-                                    $select.='<option value="'.$rs['kodkursus'].'">'.$rs['kodkursus'].' '.$rs['namakursus'].'</option>';
+                                    $select.='<option value="'.eh($rs['kodkursus']).'">'.eh($rs['kodkursus']).' '.eh($rs['namakursus']).'</option>';
                                 }
                               }
                               $select.='</select>';
-                              echo eh($select);
+                              echo $select;
 
                               ?>
                         </center>

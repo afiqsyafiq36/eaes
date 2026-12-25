@@ -6,7 +6,13 @@ require_post();
 csrf_check();
 
 $username = mysqli_real_escape_string($hubung, $_POST['uname'] ?? '');
-$password = $_POST['pass'];
+$password = (string) ($_POST['pass'] ?? '');
+
+require_once __DIR__ . '/login_guard.php';
+$login_name = (string) ($_POST['uname'] ?? '');
+if (login_blocked($hubung, $login_name)) {
+    login_reject('Terlalu banyak cubaan. Sila cuba lagi selepas 15 minit.', 'adminlogin.php');
+}
 
 //semakan data
 
@@ -22,6 +28,7 @@ $cek = mysqli_num_rows($query);
 		if(password_verify($password, $password_hash_db))
 		{
 			//admin detail
+			login_succeeded($hubung, $login_name);
 			session_regenerate_id(true);
 			$_SESSION = array();
 			$_SESSION['role'] = 'admin';
@@ -51,14 +58,14 @@ $cek = mysqli_num_rows($query);
 		}
 		else 
 		{	
-			echo "<script>alert('Maaf, kata laluan tidak sepadan. Sila cuba semula.')</script>";
-	     	echo "<script>window.location.href='adminlogin.php';</script>";
+			login_failed($hubung, $login_name);
+			login_reject('Username atau kata laluan tidak sah.', 'adminlogin.php');
 		}
     }
     else {
 		 //login gagal
-	     echo "<script>alert('Maaf, akaun anda tiada padanan di dalam rekod')</script>";
-	     echo "<script>window.location.href='adminlogin.php';</script>";
+	     login_failed($hubung, $login_name);
+			login_reject('Username atau kata laluan tidak sah.', 'adminlogin.php');
     }
 
 ?>

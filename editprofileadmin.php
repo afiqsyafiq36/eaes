@@ -47,6 +47,7 @@ $kursus = mysqli_num_rows($ag3);
   <?php include "importdesign.php"; ?>
   <!-- Image Overlay Icon -->
   <link rel="stylesheet" href="./style/overlay-image.css">
+  <?php include __DIR__ . '/theme.php'; ?>
 </head>
 <body class="hold-transition skin-blue sidebar-mini">
 <div class="wrapper">

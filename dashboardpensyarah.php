@@ -57,6 +57,7 @@ include "Quser.php";
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>Dashboard Pensyarah</title>
   <?php include "importdesign.php"; ?>
+  <?php include __DIR__ . '/theme.php'; ?>
 </head>
 <body class="hold-transition skin-blue sidebar-mini">
 <div class="wrapper">

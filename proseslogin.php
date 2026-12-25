@@ -7,7 +7,13 @@ require_once __DIR__ . '/auth.php';
 require_post();
 csrf_check();
 $username = mysqli_real_escape_string($hubung, $_POST['uname'] ?? '');
-$password = $_POST['pass'];
+$password = (string) ($_POST['pass'] ?? '');
+
+require_once __DIR__ . '/login_guard.php';
+$login_name = (string) ($_POST['uname'] ?? '');
+if (login_blocked($hubung, $login_name)) {
+    login_reject('Terlalu banyak cubaan. Sila cuba lagi selepas 15 minit.', 'userlogin.php');
+}
 
 $query = mysqli_query($hubung,"SELECT * FROM user WHERE username = '$username'");
 $cek = mysqli_num_rows($query);
@@ -22,6 +28,7 @@ $cek = mysqli_num_rows($query);
 
 		if(password_verify($password, $password_hash_db))
 		{
+			login_succeeded($hubung, $login_name);
 			session_regenerate_id(true);
 			$_SESSION = array();
 			$_SESSION['role'] = $data['level'] == '1' ? 'pelajar' : ($data['level'] == '2' ? 'pensyarah' : '');
@@ -96,16 +103,16 @@ $cek = mysqli_num_rows($query);
 		}
 		else 
 		{
-			echo "<script>alert('Katalaluan tidak sepadan')</script>";
-			echo "<script>window.location.href='userlogin.php';</script>";
+			login_failed($hubung, $login_name);
+			login_reject('Username atau kata laluan tidak sah.', 'userlogin.php');
 		}
 	     
 	     
     }
     else {
 	     //login gagal
-	     echo "<script>alert('Maaf tiada rekod padanan')</script>";
-	     echo "<script>window.location.href='userlogin.php';</script>";
+	     login_failed($hubung, $login_name);
+			login_reject('Username atau kata laluan tidak sah.', 'userlogin.php');
     }
 
 

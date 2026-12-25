@@ -31,6 +31,7 @@ while($detail = mysqli_fetch_array($query_admin) ) {
   <!--import head-->
   <?php include "importdesign.php"; ?>
 
+  <?php include __DIR__ . '/theme.php'; ?>
 </head>
 <body class="hold-transition skin-blue sidebar-mini">
 <div class="wrapper">

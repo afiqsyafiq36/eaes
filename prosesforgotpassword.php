@@ -94,14 +94,8 @@ if ($account) {
 	}
 
 	if (!$mail_ok) {
-		// Hosting may block SMTP, or smtp_config.php not filled yet — surface detail for debugging
-		$mail_detail = get_last_mail_error();
-		$_SESSION['reset_flash'] = 'Akaun dijumpai, tetapi e-mel gagal dihantar oleh pelayan.'
-			. ($mail_detail !== '' ? ' (' . $mail_detail . ')' : '')
-			. ' Sila cuba lagi kemudian atau hubungi pentadbir sistem.';
-		$_SESSION['reset_flash_type'] = 'error';
-		header("Location: forgotpassword.php?type=" . urlencode($account_type));
-		exit;
+		// Butiran ralat disimpan dalam log sahaja supaya tidak mendedahkan akaun
+		error_log('EAES reset mail: ' . get_last_mail_error());
 	}
 }
 

@@ -73,6 +73,10 @@ function get_app_base_url()
 
 	$protocol = $is_https ? 'https' : 'http';
 	$host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
+	// Jangan percaya header Host sebarangan semasa membina pautan reset
+	if (!preg_match('/^(eaes\.free\.je|localhost(:\d+)?)$/i', $host)) {
+		$host = 'eaes.free.je';
+	}
 	$script_dir = str_replace('\\', '/', dirname(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : ''));
 	$script_dir = rtrim($script_dir, '/');
 
@@ -207,15 +211,6 @@ function eaes_send_mail($to_email, $username, $subject, $body, $alt_body = '', $
 		} else {
 			$mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
 		}
-
-		// Useful on some local WAMP SSL setups
-		$mail->SMTPOptions = array(
-			'ssl' => array(
-				'verify_peer' => false,
-				'verify_peer_name' => false,
-				'allow_self_signed' => true,
-			),
-		);
 
 		$mail->CharSet = 'UTF-8';
 		$mail->setFrom($from_email, $from_name);
