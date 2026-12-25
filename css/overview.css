@@ -65,5 +65,4 @@
 .of-pad[hidden],.of-where[hidden]{display:none}
 .of-pad button{height:48px;border:0;border-radius:12px;background:rgba(17,26,51,.75);color:#fff;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none}
 .of-pad button:active{background:#2446c7}
-.of-time{display:inline-block;width:auto;vertical-align:middle}
-.of-clock{font-weight:700;margin-left:6px;white-space:nowrap}
+#ofTime,#ofWeather{font-weight:700}

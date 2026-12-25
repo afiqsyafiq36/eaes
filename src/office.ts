@@ -138,31 +138,15 @@ declare const THREE: any;
 
   const outdoors = new THREE.Group();
   scene.add(outdoors);
-  const animate: (delta: number) => void = (window as any).eaesDecorate(THREE, scene, furniture, outdoors);
+  const animate: (delta: number, camera: any) => void = (window as any).eaesDecorate(THREE, scene, furniture, outdoors);
   furniture.traverse((node: any) => {
     if (node.isMesh) node.castShadow = node.receiveShadow = true;
   });
   floors.forEach((floor) => (floor.receiveShadow = true));
 
-  // Watak
-  const shirt: Record<string, number> = { Pelajar: 0x2446c7, Pensyarah: 0x0e8f6a, Admin: 0xb92d3c };
-  const part = (group: any, geometry: any, color: number, y: number, x = 0): any => {
-    const mesh = new THREE.Mesh(geometry, material(color));
-    mesh.position.set(x, y, 0);
-    group.add(mesh);
-    return mesh;
-  };
+  // Watak (rupa dibina dalam office-avatar.ts)
   const createActor = (person: Person): Actor => {
-    const group = new THREE.Group();
-    const legs = [-0.18, 0.18].map((x) => part(group, new THREE.BoxGeometry(0.24, 0.6, 0.28), 0x222b45, 0.3, x));
-    part(group, new THREE.CylinderGeometry(0.34, 0.42, 0.85, 12), shirt[person.role] ?? 0x2446c7, 1.02);
-    [-0.46, 0.46].forEach((x) => part(group, new THREE.BoxGeometry(0.15, 0.65, 0.18), shirt[person.role] ?? 0x2446c7, 1.05, x));
-    part(group, new THREE.SphereGeometry(0.33, 16, 12), 0xd08b5b, 1.76);
-    part(group, new THREE.SphereGeometry(0.35, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.2), 0x2c1b18, 1.8);
-    group.traverse((node: any) => {
-      if (node.isMesh) node.castShadow = true;
-    });
-    group.userData.legs = legs;
+    const group = (window as any).eaesAvatar(THREE, person.id, person.role);
     group.userData.id = person.id;
     group.position.set(-17.5, 0, 0); // masuk melalui pintu koridor
     scene.add(group);
@@ -476,8 +460,9 @@ declare const THREE: any;
       }
       group.position.y = walking ? Math.abs(Math.sin(time * 9)) * 0.14 : 0;
       group.userData.legs.forEach((leg: any, i: number) => (leg.rotation.x = walking ? Math.sin(time * 9 + i * Math.PI) * 0.6 : 0));
+      group.userData.arms.forEach((arm: any, i: number) => (arm.rotation.x = walking ? -Math.sin(time * 9 + i * Math.PI) * 0.55 : Math.sin(time * 1.6 + i) * 0.05));
     });
-    if (!calm) animate(delta);
+    if (!calm) animate(delta, camera);
     if (walk.on) {
       step(delta);
       const room = rooms.find((r) => Math.abs(walk.x - r.x) < r.w / 2 && Math.abs(walk.z - r.z) < r.d / 2);
