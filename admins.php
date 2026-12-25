@@ -18,7 +18,13 @@ $action = (string) ($_POST['action'] ?? '');
 $id = (int) ($_POST['id'] ?? 0);
 $chosen = $positions[(int) ($_POST['position'] ?? 0)] ?? null;
 $target = $id ? (rbac_query($hubung, 'SELECT id, username FROM admin WHERE id = ?', 'i', $id)[0] ?? null) : null;
-$denied = ($target && !rbac_covers($hubung, rbac_position($hubung, $id))) || ($chosen && !rbac_covers($hubung, $chosen));
+$mySites = site_allowed($hubung);
+$outside = false;
+if ($target && $mySites !== null) {
+    $theirs = site_of_admin($hubung, $id);
+    $outside = !$theirs || array_diff($theirs, $mySites);
+}
+$denied = $outside || ($target && !rbac_covers($hubung, rbac_position($hubung, $id))) || ($chosen && !rbac_covers($hubung, $chosen));
 
 if ($action !== '' && $denied) {
     $message = 'Anda tidak boleh urus position yang lebih tinggi daripada anda.';
@@ -36,6 +42,10 @@ if ($action !== '' && $denied) {
         $temp = temp_password(12);
         rbac_query($hubung, "INSERT INTO admin (username, password, email, notel) VALUES (?, ?, ?, '')", 'sss', $username, password_hash($temp, PASSWORD_DEFAULT), $email);
         rbac_query($hubung, 'REPLACE INTO admin_positions (admin_id, position_id) VALUES (?, ?)', 'ii', mysqli_insert_id($hubung), (int) $chosen['id']);
+        $newId = (int) rbac_query($hubung, 'SELECT id FROM admin WHERE username = ?', 's', $username)[0]['id'];
+        foreach ($mySites ?? [] as $site) {
+            rbac_query($hubung, 'INSERT IGNORE INTO admin_sites (admin_id, site_id) VALUES (?, ?)', 'ii', $newId, $site);
+        }
         audit_write($hubung, 'Cipta admin', "$username ({$chosen['name']})");
         $message = "Akaun $username dicipta. Kata laluan sementara: $temp (salin sekarang, dipaparkan sekali sahaja)";
     }

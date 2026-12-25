@@ -16,6 +16,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/remember.php';
 require_once __DIR__ . '/rbac.php';
+require_once __DIR__ . '/site.php';
 
 // Session hilang tetapi peranti ini diingati: log masuk semula secara automatik.
 // sambung.php mesti di-require di luar function supaya $hubung kekal global.

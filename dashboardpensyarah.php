@@ -21,14 +21,14 @@ $lapoA = mysqli_fetch_array($lapo);
 $online = mysqli_query($hubung,"UPDATE user SET status = '1' WHERE id = '$id' ");
 
 //fungsi Ent/ext
-$totalEnt1 = mysqli_query($hubung,"SELECT * FROM entrance");
+$totalEnt1 = mysqli_query($hubung,"SELECT * FROM entrance WHERE " . site_where('site_id') . "");
 $Ent1 = mysqli_num_rows($totalEnt1);
 
-$totalExt1 = mysqli_query($hubung,"SELECT * FROM ext");
+$totalExt1 = mysqli_query($hubung,"SELECT * FROM ext WHERE " . site_where('site_id') . "");
 $Ext1 = mysqli_num_rows($totalExt1);
 
 //fungsi user
-$userA = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1' AND status = '1'");
+$userA = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1' AND status = '1' AND " . site_where('site_id') . "");
 $totalStudentOnline = mysqli_num_rows($userA);
 
 //fungsi donut
@@ -40,7 +40,7 @@ $dPensyarah = mysqli_fetch_array($donut2);
 $dPelawat = mysqli_fetch_array($donut3);
 
 //fungsi total student
-$userB = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1'");
+$userB = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1' AND " . site_where('site_id') . "");
 $totalStudent = mysqli_num_rows($userB);
 
 //include user query for image path

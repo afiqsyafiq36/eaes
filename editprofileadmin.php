@@ -25,8 +25,8 @@ while($editDetail = mysqli_fetch_array($tukar) ) {
 
 
 
-$ag1 = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1' ");
-$ag2 = mysqli_query($hubung, "SELECT * FROM user WHERE level = '2' ");
+$ag1 = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1' AND " . site_where('site_id') . "");
+$ag2 = mysqli_query($hubung, "SELECT * FROM user WHERE level = '2' AND " . site_where('site_id') . "");
 $ag3 = mysqli_query($hubung, "SELECT * FROM kursus");
 
 $pelajar = mysqli_num_rows($ag1);

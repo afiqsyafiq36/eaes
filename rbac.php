@@ -17,7 +17,7 @@ const EAES_PERMISSIONS = [
     'log.view' => 'Lihat log tindakan',
 ];
 // Khusus System Engineer, tidak boleh diberi kepada position lain
-const EAES_ENGINEER_ONLY = ['role.manage', 'system.view'];
+const EAES_ENGINEER_ONLY = ['role.manage', 'system.view', 'site.manage'];
 
 // Page admin yang memerlukan permission (page lain terbuka kepada semua admin)
 const EAES_PAGE_PERMISSION = [
@@ -30,7 +30,7 @@ const EAES_PAGE_PERMISSION = [
     'ent' => 'survey.view', 'ext' => 'survey.view', 'entext' => 'survey.view', 'total' => 'survey.view', 'total2' => 'survey.view',
     'deletesurvey1' => 'survey.delete', 'deletesurvey2' => 'survey.delete', 'resetVisitor' => 'survey.delete',
     'office' => 'office.view', 'overview' => 'office.view', 'overview_data' => 'office.view',
-    'admins' => 'admin.manage', 'positions' => 'role.manage', 'auditlog' => 'log.view',
+    'admins' => 'admin.manage', 'positions' => 'role.manage', 'auditlog' => 'log.view', 'sites' => 'site.manage',
 ];
 // POST yang direkod dalam log
 const EAES_LOGGED = [
@@ -169,6 +169,7 @@ function rbac_guard($db)
         http_response_code(403);
         exit('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">Position anda tidak mempunyai akses untuk tindakan ini. <a href="dashboardadmin.php">Kembali ke Dashboard</a></p>');
     }
+    site_guard($db);
     if (!in_array(rbac_script(), EAES_LOG_AFTER_CONFIRM, true)) {
         audit_request($db);
     }

@@ -23,25 +23,25 @@ $mata5 = mysqli_fetch_array($kata5);
 
 //CLO1
 //select avg c1s1 mengikut kursus from db
-$avg1_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C1S1) AS ext_C1S1 FROM ext WHERE kodkursus = 'DKA4213' ");
-$avg1_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C1S1) AS ext_C1S1 FROM ext WHERE kodkursus = 'DKA4223' ");
-$avg1_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C1S1) AS ext_C1S1 FROM ext WHERE kodkursus = 'DKA4033' ");
-$avg1_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C1S1) AS ext_C1S1 FROM ext WHERE kodkursus = 'DKA4043' ");
-$avg1_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C1S1) AS ext_C1S1 FROM ext WHERE kodkursus = 'DKA4054' ");
+$avg1_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C1S1) AS ext_C1S1 FROM ext WHERE kodkursus = 'DKA4213' AND " . site_where('site_id'));
+$avg1_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C1S1) AS ext_C1S1 FROM ext WHERE kodkursus = 'DKA4223' AND " . site_where('site_id'));
+$avg1_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C1S1) AS ext_C1S1 FROM ext WHERE kodkursus = 'DKA4033' AND " . site_where('site_id'));
+$avg1_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C1S1) AS ext_C1S1 FROM ext WHERE kodkursus = 'DKA4043' AND " . site_where('site_id'));
+$avg1_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C1S1) AS ext_C1S1 FROM ext WHERE kodkursus = 'DKA4054' AND " . site_where('site_id'));
 
 //select avg c1s2 mengikut kursus from db
-$avg2_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C1S2) AS ext_C1S2 FROM ext WHERE kodkursus = 'DKA4213' ");
-$avg2_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C1S2) AS ext_C1S2 FROM ext WHERE kodkursus = 'DKA4223' ");
-$avg2_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C1S2) AS ext_C1S2 FROM ext WHERE kodkursus = 'DKA4033' ");
-$avg2_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C1S2) AS ext_C1S2 FROM ext WHERE kodkursus = 'DKA4043' ");
-$avg2_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C1S2) AS ext_C1S2 FROM ext WHERE kodkursus = 'DKA4054' ");
+$avg2_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C1S2) AS ext_C1S2 FROM ext WHERE kodkursus = 'DKA4213' AND " . site_where('site_id'));
+$avg2_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C1S2) AS ext_C1S2 FROM ext WHERE kodkursus = 'DKA4223' AND " . site_where('site_id'));
+$avg2_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C1S2) AS ext_C1S2 FROM ext WHERE kodkursus = 'DKA4033' AND " . site_where('site_id'));
+$avg2_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C1S2) AS ext_C1S2 FROM ext WHERE kodkursus = 'DKA4043' AND " . site_where('site_id'));
+$avg2_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C1S2) AS ext_C1S2 FROM ext WHERE kodkursus = 'DKA4054' AND " . site_where('site_id'));
 
 //select avg c1s3 mengikut kursus from db
-$avg3_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C1S3) AS ext_C1S3 FROM ext WHERE kodkursus = 'DKA4213' ");
-$avg3_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C1S3) AS ext_C1S3 FROM ext WHERE kodkursus = 'DKA4223' ");
-$avg3_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C1S3) AS ext_C1S3 FROM ext WHERE kodkursus = 'DKA4033' ");
-$avg3_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C1S3) AS ext_C1S3 FROM ext WHERE kodkursus = 'DKA4043' ");
-$avg3_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C1S3) AS ext_C1S3 FROM ext WHERE kodkursus = 'DKA4054' ");
+$avg3_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C1S3) AS ext_C1S3 FROM ext WHERE kodkursus = 'DKA4213' AND " . site_where('site_id'));
+$avg3_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C1S3) AS ext_C1S3 FROM ext WHERE kodkursus = 'DKA4223' AND " . site_where('site_id'));
+$avg3_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C1S3) AS ext_C1S3 FROM ext WHERE kodkursus = 'DKA4033' AND " . site_where('site_id'));
+$avg3_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C1S3) AS ext_C1S3 FROM ext WHERE kodkursus = 'DKA4043' AND " . site_where('site_id'));
+$avg3_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C1S3) AS ext_C1S3 FROM ext WHERE kodkursus = 'DKA4054' AND " . site_where('site_id'));
 
 
 //fetch data avg c1 mengikut kursus
@@ -69,25 +69,25 @@ $s3_dka4054 = mysqli_fetch_array($avg3_dka4054);
 
 //CLO2
 //select avg c1s1 mengikut kursus from db
-$a1_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C2S1) AS ext_C2S1 FROM ext WHERE kodkursus = 'DKA4213' ");
-$a1_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C2S1) AS ext_C2S1 FROM ext WHERE kodkursus = 'DKA4223' ");
-$a1_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C2S1) AS ext_C2S1 FROM ext WHERE kodkursus = 'DKA4033' ");
-$a1_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C2S1) AS ext_C2S1 FROM ext WHERE kodkursus = 'DKA4043' ");
-$a1_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C2S1) AS ext_C2S1 FROM ext WHERE kodkursus = 'DKA4054' ");
+$a1_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C2S1) AS ext_C2S1 FROM ext WHERE kodkursus = 'DKA4213' AND " . site_where('site_id'));
+$a1_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C2S1) AS ext_C2S1 FROM ext WHERE kodkursus = 'DKA4223' AND " . site_where('site_id'));
+$a1_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C2S1) AS ext_C2S1 FROM ext WHERE kodkursus = 'DKA4033' AND " . site_where('site_id'));
+$a1_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C2S1) AS ext_C2S1 FROM ext WHERE kodkursus = 'DKA4043' AND " . site_where('site_id'));
+$a1_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C2S1) AS ext_C2S1 FROM ext WHERE kodkursus = 'DKA4054' AND " . site_where('site_id'));
 
 //select avg c1s2 mengikut kursus from db
-$a2_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C2S2) AS ext_C2S2 FROM ext WHERE kodkursus = 'DKA4213' ");
-$a2_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C2S2) AS ext_C2S2 FROM ext WHERE kodkursus = 'DKA4223' ");
-$a2_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C2S2) AS ext_C2S2 FROM ext WHERE kodkursus = 'DKA4033' ");
-$a2_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C2S2) AS ext_C2S2 FROM ext WHERE kodkursus = 'DKA4043' ");
-$a2_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C2S2) AS ext_C2S2 FROM ext WHERE kodkursus = 'DKA4054' ");
+$a2_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C2S2) AS ext_C2S2 FROM ext WHERE kodkursus = 'DKA4213' AND " . site_where('site_id'));
+$a2_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C2S2) AS ext_C2S2 FROM ext WHERE kodkursus = 'DKA4223' AND " . site_where('site_id'));
+$a2_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C2S2) AS ext_C2S2 FROM ext WHERE kodkursus = 'DKA4033' AND " . site_where('site_id'));
+$a2_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C2S2) AS ext_C2S2 FROM ext WHERE kodkursus = 'DKA4043' AND " . site_where('site_id'));
+$a2_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C2S2) AS ext_C2S2 FROM ext WHERE kodkursus = 'DKA4054' AND " . site_where('site_id'));
 
 //select avg c1s3 mengikut kursus from db
-$a3_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C2S3) AS ext_C2S3 FROM ext WHERE kodkursus = 'DKA4213' ");
-$a3_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C2S3) AS ext_C2S3 FROM ext WHERE kodkursus = 'DKA4223' ");
-$a3_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C2S3) AS ext_C2S3 FROM ext WHERE kodkursus = 'DKA4033' ");
-$a3_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C2S3) AS ext_C2S3 FROM ext WHERE kodkursus = 'DKA4043' ");
-$a3_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C2S3) AS ext_C2S3 FROM ext WHERE kodkursus = 'DKA4054' ");
+$a3_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C2S3) AS ext_C2S3 FROM ext WHERE kodkursus = 'DKA4213' AND " . site_where('site_id'));
+$a3_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C2S3) AS ext_C2S3 FROM ext WHERE kodkursus = 'DKA4223' AND " . site_where('site_id'));
+$a3_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C2S3) AS ext_C2S3 FROM ext WHERE kodkursus = 'DKA4033' AND " . site_where('site_id'));
+$a3_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C2S3) AS ext_C2S3 FROM ext WHERE kodkursus = 'DKA4043' AND " . site_where('site_id'));
+$a3_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C2S3) AS ext_C2S3 FROM ext WHERE kodkursus = 'DKA4054' AND " . site_where('site_id'));
 
 
 //fetch data avg c1 mengikut kursus
@@ -115,25 +115,25 @@ $z3_dka4054 = mysqli_fetch_array($a3_dka4054);
 
 //CLO3
 //select avg c1s1 mengikut kursus from db
-$y1_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C3S1) AS ext_C3S1 FROM ext WHERE kodkursus = 'DKA4213' ");
-$y1_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C3S1) AS ext_C3S1 FROM ext WHERE kodkursus = 'DKA4223' ");
-$y1_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C3S1) AS ext_C3S1 FROM ext WHERE kodkursus = 'DKA4033' ");
-$y1_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C3S1) AS ext_C3S1 FROM ext WHERE kodkursus = 'DKA4043' ");
-$y1_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C3S1) AS ext_C3S1 FROM ext WHERE kodkursus = 'DKA4054' ");
+$y1_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C3S1) AS ext_C3S1 FROM ext WHERE kodkursus = 'DKA4213' AND " . site_where('site_id'));
+$y1_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C3S1) AS ext_C3S1 FROM ext WHERE kodkursus = 'DKA4223' AND " . site_where('site_id'));
+$y1_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C3S1) AS ext_C3S1 FROM ext WHERE kodkursus = 'DKA4033' AND " . site_where('site_id'));
+$y1_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C3S1) AS ext_C3S1 FROM ext WHERE kodkursus = 'DKA4043' AND " . site_where('site_id'));
+$y1_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C3S1) AS ext_C3S1 FROM ext WHERE kodkursus = 'DKA4054' AND " . site_where('site_id'));
 
 //select avg c1s2 mengikut kursus from db
-$y2_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C3S2) AS ext_C3S2 FROM ext WHERE kodkursus = 'DKA4213' ");
-$y2_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C3S2) AS ext_C3S2 FROM ext WHERE kodkursus = 'DKA4223' ");
-$y2_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C3S2) AS ext_C3S2 FROM ext WHERE kodkursus = 'DKA4033' ");
-$y2_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C3S2) AS ext_C3S2 FROM ext WHERE kodkursus = 'DKA4043' ");
-$y2_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C3S2) AS ext_C3S2 FROM ext WHERE kodkursus = 'DKA4054' ");
+$y2_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C3S2) AS ext_C3S2 FROM ext WHERE kodkursus = 'DKA4213' AND " . site_where('site_id'));
+$y2_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C3S2) AS ext_C3S2 FROM ext WHERE kodkursus = 'DKA4223' AND " . site_where('site_id'));
+$y2_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C3S2) AS ext_C3S2 FROM ext WHERE kodkursus = 'DKA4033' AND " . site_where('site_id'));
+$y2_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C3S2) AS ext_C3S2 FROM ext WHERE kodkursus = 'DKA4043' AND " . site_where('site_id'));
+$y2_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C3S2) AS ext_C3S2 FROM ext WHERE kodkursus = 'DKA4054' AND " . site_where('site_id'));
 
 //select avg c1s3 mengikut kursus from db
-$y3_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C3S3) AS ext_C3S3 FROM ext WHERE kodkursus = 'DKA4213' ");
-$y3_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C3S3) AS ext_C3S3 FROM ext WHERE kodkursus = 'DKA4223' ");
-$y3_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C3S3) AS ext_C3S3 FROM ext WHERE kodkursus = 'DKA4033' ");
-$y3_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C3S3) AS ext_C3S3 FROM ext WHERE kodkursus = 'DKA4043' ");
-$y3_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C3S3) AS ext_C3S3 FROM ext WHERE kodkursus = 'DKA4054' ");
+$y3_dka4213 = mysqli_query($hubung,"SELECT AVG(ext_C3S3) AS ext_C3S3 FROM ext WHERE kodkursus = 'DKA4213' AND " . site_where('site_id'));
+$y3_dka4223 = mysqli_query($hubung,"SELECT AVG(ext_C3S3) AS ext_C3S3 FROM ext WHERE kodkursus = 'DKA4223' AND " . site_where('site_id'));
+$y3_dka4033 = mysqli_query($hubung,"SELECT AVG(ext_C3S3) AS ext_C3S3 FROM ext WHERE kodkursus = 'DKA4033' AND " . site_where('site_id'));
+$y3_dka4043 = mysqli_query($hubung,"SELECT AVG(ext_C3S3) AS ext_C3S3 FROM ext WHERE kodkursus = 'DKA4043' AND " . site_where('site_id'));
+$y3_dka4054 = mysqli_query($hubung,"SELECT AVG(ext_C3S3) AS ext_C3S3 FROM ext WHERE kodkursus = 'DKA4054' AND " . site_where('site_id'));
 
 
 //fetch data avg c1 mengikut kursus

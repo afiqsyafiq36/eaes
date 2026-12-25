@@ -17,9 +17,9 @@ while($detail = mysqli_fetch_array($query_admin) ) {
   $imgPath = $detail['image'] ?? '';
 }
 
-$ciri = mysqli_query($hubung,"SELECT * FROM entrance");
-$ciri2 = mysqli_query($hubung,"SELECT * FROM ext");
-$ciri3 = mysqli_query($hubung,"SELECT * FROM user");
+$ciri = mysqli_query($hubung,"SELECT * FROM entrance WHERE " . site_where('site_id') . "");
+$ciri2 = mysqli_query($hubung,"SELECT * FROM ext WHERE " . site_where('site_id') . "");
+$ciri3 = mysqli_query($hubung,"SELECT * FROM user WHERE " . site_where('site_id') . "");
 $ciri4 = mysqli_query($hubung,"SELECT * FROM kursus");
 
 $entrance = mysqli_num_rows($ciri);

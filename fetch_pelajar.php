@@ -6,7 +6,7 @@ include "sambung.php";
 if (session_status() === PHP_SESSION_NONE) session_start();
 
    $no = 1; //untuk bilangan data dalam DB
-   $kpd = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1'");
+   $kpd = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1' AND " . site_where('site_id') . "");
    
    // time comparison
    $current_timestamp = strtotime(date("Y-m-d H:i:s") . '- 90 second');

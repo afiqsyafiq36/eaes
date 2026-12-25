@@ -7,6 +7,7 @@ require_once __DIR__ . '/presence.php';
 session_write_close();
 mysqli_report(MYSQLI_REPORT_OFF);
 presence_tables($hubung);
+site_setup($hubung);
 
 function rows($db, $sql)
 {
@@ -24,6 +25,7 @@ $people = ['online' => [], 'idle' => [], 'offline' => []];
 $list = rows($hubung, "
     SELECT CONCAT('u', u.id) AS id, p.room, u.fullname AS name, IF(u.level = '1', 'Pelajar', 'Pensyarah') AS role, p.last_seen, p.last_active
     FROM user u LEFT JOIN presence p ON p.user_id = u.id AND p.role = IF(u.level = '1', 'pelajar', 'pensyarah')
+    WHERE " . site_where('u.site_id') . "
     UNION ALL
     SELECT CONCAT('a', a.id), p.room, a.username, 'Admin', p.last_seen, p.last_active
     FROM admin a LEFT JOIN presence p ON p.user_id = a.id AND p.role = 'admin'");
@@ -44,7 +46,7 @@ foreach (rows($hubung, 'SELECT kodkursus, namakursus FROM kursus ORDER BY kodkur
     $courses[$c['kodkursus']] = ['code' => $c['kodkursus'], 'name' => $c['namakursus'], 'entrance' => 0, 'exit' => 0, 'entranceScore' => 0, 'exitScore' => 0];
 }
 foreach (['entrance' => ['entrance', 'ent'], 'exit' => ['ext', 'ext']] as $key => [$table, $prefix]) {
-    foreach (rows($hubung, "SELECT kodkursus, COUNT(*) AS n, {$score($prefix)} AS s FROM $table GROUP BY kodkursus") as $r) {
+    foreach (rows($hubung, "SELECT kodkursus, COUNT(*) AS n, {$score($prefix)} AS s FROM $table WHERE " . site_where('site_id') . " GROUP BY kodkursus") as $r) {
         $code = $r['kodkursus'];
         if (!isset($courses[$code])) {
             $courses[$code] = ['code' => $code, 'name' => '', 'entrance' => 0, 'exit' => 0, 'entranceScore' => 0, 'exitScore' => 0];
@@ -53,7 +55,7 @@ foreach (['entrance' => ['entrance', 'ent'], 'exit' => ['ext', 'ext']] as $key =
         $courses[$code][$key . 'Score'] = round((float) $r['s'], 2);
     }
 }
-$students = (int) (rows($hubung, "SELECT COUNT(*) AS n FROM user WHERE level = '1'")[0]['n'] ?? 0);
+$students = (int) (rows($hubung, "SELECT COUNT(*) AS n FROM user WHERE level = '1' AND " . site_where('site_id'))[0]['n'] ?? 0);
 
 // Browser (30 hari)
 $since = $now - 30 * 86400;

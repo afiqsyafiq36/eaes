@@ -477,7 +477,7 @@ $no++;
 
 <?php
    $no = 1; //untuk bilangan data dalam DB
-   $kpd = mysqli_query($hubung,"SELECT * FROM user");
+   $kpd = mysqli_query($hubung,"SELECT * FROM user WHERE " . site_where('site_id') . "");
 
 while($dataUser = mysqli_fetch_array($kpd)) {
      
@@ -520,7 +520,7 @@ while($dataUser = mysqli_fetch_array($kpd)) {
                                    
                                    $papa = $dataUser['id'];
                                     //$pat = "<script>var st= 'id_edit'</script>";
-                                    $meka = mysqli_query($hubung,"SELECT * FROM user WHERE id = '$papa'");
+                                    $meka = mysqli_query($hubung,"SELECT * FROM user WHERE id = '$papa' AND " . site_where('site_id') . "");
                                     while($kpdCourse = mysqli_fetch_array($meka) ) {
 
                                       $passUser = $kpdCourse['password'];

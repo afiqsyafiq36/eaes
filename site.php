@@ -1,0 +1,120 @@
+<?php
+/**
+ * Skop data ikut site. Position menentukan boleh buat apa; site menentukan pada data mana.
+ * Admin tanpa tetapan site (dan System Engineer) nampak semua. Pensyarah nampak site sendiri.
+ */
+function site_setup($db)
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    mysqli_query($db, "CREATE TABLE IF NOT EXISTS sites (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(80) NOT NULL UNIQUE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    mysqli_query($db, "INSERT IGNORE INTO sites (id, name) VALUES (1, 'KV DSAZI')");
+    mysqli_query($db, "CREATE TABLE IF NOT EXISTS admin_sites (admin_id INT NOT NULL, site_id INT NOT NULL, PRIMARY KEY (admin_id, site_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    foreach (['user', 'entrance', 'ext'] as $table) {
+        $column = mysqli_query($db, "SHOW COLUMNS FROM `$table` LIKE 'site_id'");
+        if ($column && mysqli_num_rows($column) === 0) {
+            mysqli_query($db, "ALTER TABLE `$table` ADD COLUMN site_id INT NOT NULL DEFAULT 1");
+        }
+    }
+}
+
+function site_names($db)
+{
+    site_setup($db);
+    $names = [];
+    foreach (mysqli_fetch_all(mysqli_query($db, 'SELECT id, name FROM sites ORDER BY id'), MYSQLI_ASSOC) as $row) {
+        $names[(int) $row['id']] = $row['name'];
+    }
+    return $names;
+}
+
+function site_of_user($db, $id)
+{
+    site_setup($db);
+    $row = mysqli_fetch_row(mysqli_query($db, 'SELECT site_id FROM user WHERE id = ' . (int) $id));
+    return $row ? (int) $row[0] : 1;
+}
+
+function site_of_admin($db, $id)
+{
+    site_setup($db);
+    $rows = mysqli_fetch_all(mysqli_query($db, 'SELECT site_id FROM admin_sites WHERE admin_id = ' . (int) $id));
+    return array_map('intval', array_column($rows, 0));
+}
+
+// null bermaksud semua site
+function site_allowed($db)
+{
+    $role = $_SESSION['role'] ?? '';
+    if ($role === 'pensyarah') {
+        return [site_of_user($db, $_SESSION['id'])];
+    }
+    if ($role !== 'admin') {
+        return null;
+    }
+    if (rbac_position($db, (int) $_SESSION['id'])['code'] === 'engineer') {
+        return null;
+    }
+    return site_of_admin($db, $_SESSION['id']) ?: null;
+}
+
+// Syarat SQL untuk senarai: site yang dibenarkan, ditapis oleh pilihan dropdown
+function site_where($column)
+{
+    global $hubung;
+    site_setup($hubung);
+    $allowed = site_allowed($hubung);
+    $chosen = (int) ($_SESSION['site_filter'] ?? 0);
+    if ($chosen && ($allowed === null || in_array($chosen, $allowed, true))) {
+        $allowed = [$chosen];
+    }
+    return $allowed === null ? '1=1' : $column . ' IN (' . implode(',', array_map('intval', $allowed)) . ')';
+}
+
+function site_for_new($db, $posted)
+{
+    $allowed = site_allowed($db) ?? array_keys(site_names($db));
+    $posted = (int) $posted;
+    return in_array($posted, $allowed, true) ? $posted : (int) reset($allowed);
+}
+
+// Medan pilihan site untuk borang tambah pengguna
+function site_field($db)
+{
+    $names = site_names($db);
+    $allowed = site_allowed($db);
+    $names = $allowed === null ? $names : array_intersect_key($names, array_flip($allowed));
+    if (count($names) < 2) {
+        return;
+    }
+    echo '<div class="form-group"><label>Site</label><select class="form-control" name="site_id">';
+    foreach ($names as $id => $name) {
+        echo '<option value="' . $id . '">' . eh($name) . '</option>';
+    }
+    echo '</select></div>';
+}
+
+// Tolak tindakan terhadap rekod di luar site admin (senarai sahaja tidak cukup)
+function site_guard($db)
+{
+    $targets = [
+        'resetuser' => ['id_reset', 'user', 'id'], 'deleteuser' => ['id_del', 'user', 'id'],
+        'simpaneditadmin2' => ['papa2', 'user', 'id'], 'edituser' => ['id_edit', 'user', 'id'],
+        'deletesurvey1' => ['id_delete', 'entrance', 'idEnt'], 'deletesurvey2' => ['id_delete', 'ext', 'idExt'],
+    ];
+    $script = rbac_script();
+    $allowed = isset($targets[$script]) ? site_allowed($db) : null;
+    if ($allowed === null) {
+        return;
+    }
+    [$key, $table, $column] = $targets[$script];
+    $id = (int) ($_POST[$key] ?? ($_GET[$key] ?? 0));
+    $row = mysqli_fetch_row(mysqli_query($db, "SELECT site_id FROM $table WHERE $column = $id"));
+    if ($row && !in_array((int) $row[0], $allowed, true)) {
+        http_response_code(403);
+        exit('<p style="font:16px sans-serif;padding:24px">Rekod ini bukan dalam site anda. <a href="dashboardadmin.php">Kembali</a></p>');
+    }
+}

@@ -23,6 +23,7 @@ function rbac_start($title, $message = '', $type = 'success')
     <a href="dashboardadmin.php">← Dashboard</a>
     <?php if (eaes_can('admin.manage')) { ?><a href="admins.php">Akaun Admin</a><?php } ?>
     <?php if (eaes_can('role.manage')) { ?><a href="positions.php">Position &amp; Akses</a><?php } ?>
+    <?php if (eaes_can('site.manage')) { ?><a href="sites.php">Site</a><?php } ?>
     <?php if (eaes_can('log.view')) { ?><a href="auditlog.php">Log</a><?php } ?>
   </nav>
   <main class="container">

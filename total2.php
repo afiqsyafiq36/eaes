@@ -232,7 +232,7 @@ while($detail = mysqli_fetch_array($query_admin) ) {
 
     //Buat paparan Entrance yang telah disubmit
    $no = 1; //untuk bilangan data dalam DB
-   $ext = mysqli_query($hubung,"SELECT idExt,kodkursus,fullname,ext_tarikh FROM ext ORDER BY idExt DESC");
+   $ext = mysqli_query($hubung,"SELECT idExt,kodkursus,fullname,ext_tarikh FROM ext WHERE " . site_where('site_id') . " ORDER BY idExt DESC");
    $kira = mysqli_num_rows($ext);
 
 while($info = mysqli_fetch_array($ext)) {

@@ -235,7 +235,7 @@ while($detail = mysqli_fetch_array($query_admin) ) {
 
     //Buat paparan Entrance yang telah disubmit
    $no = 1; //untuk bilangan data dalam DB
-   $ent = mysqli_query($hubung,"SELECT idEnt,kodkursus,fullname,ent_tarikh FROM entrance ORDER BY idEnt DESC");
+   $ent = mysqli_query($hubung,"SELECT idEnt,kodkursus,fullname,ent_tarikh FROM entrance WHERE " . site_where('site_id') . " ORDER BY idEnt DESC");
    $kira = mysqli_num_rows($ent);
 
 while($info = mysqli_fetch_array($ent)) {

@@ -224,6 +224,7 @@ while($detail = mysqli_fetch_array($query_admin) ) {
             <div class="box-body">
 
                     <form action="tambahPelajar.php" method="POST"><?php echo csrf_field(); ?>
+                      <?php site_field($hubung); ?>
                       <fieldset> 
                     
                         <div class="form-group">

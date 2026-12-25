@@ -18,8 +18,10 @@ if(isset($_POST['fname'])) {
      $password_hash = password_hash($password, PASSWORD_DEFAULT);
      $level = mysqli_real_escape_string($hubung, $_POST['level'] ?? '');
 
-     $tambah = "INSERT INTO user (username,password,level,fullname,nomatrik,email,sesi,status) VALUES 
-     ('$username','$password_hash','$level','$fullname','$nomatrik','$email','$sesi','2')";
+     $site = site_for_new($hubung, $_POST['site_id'] ?? 0);
+
+     $tambah = "INSERT INTO user (username,password,level,fullname,nomatrik,email,sesi,status,site_id) VALUES 
+     ('$username','$password_hash','$level','$fullname','$nomatrik','$email','$sesi','2',$site)";
 
      $activity = "INSERT INTO activity_history (activity,created_date) VALUES ('Pelajar baru telah ditambah $fullname', NOW())";
 

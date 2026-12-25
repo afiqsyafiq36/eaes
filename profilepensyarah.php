@@ -27,17 +27,17 @@ while($editData = mysqli_fetch_array($kemaskini) ) {
 }
 
 //total ent ext
-$ags = mysqli_query($hubung,"SELECT * FROM entrance  ");
+$ags = mysqli_query($hubung,"SELECT * FROM entrance WHERE " . site_where('site_id') . "");
 $Gent = mysqli_num_rows($ags);
 
 //total ext ent
-$agz = mysqli_query($hubung,"SELECT * FROM ext  ");
+$agz = mysqli_query($hubung,"SELECT * FROM ext WHERE " . site_where('site_id') . "");
 $Gext = mysqli_num_rows($agz);
 
 $totalKira = $Gent + $Gext;
 
 //jumlah pelajar
-$tPelajar = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1'");
+$tPelajar = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1' AND " . site_where('site_id') . "");
 $jumPelajar = mysqli_num_rows($tPelajar);
 
 //jumlah kursus
