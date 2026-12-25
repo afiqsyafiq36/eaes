@@ -63,3 +63,5 @@ textarea.form-control,select[multiple].form-control{height:auto}
 .select2-container--default .select2-results__option--highlighted[aria-selected]{background:var(--brand)}
 .select2-container--default .select2-search--dropdown .select2-search__field{border:1px solid #d6dcea;border-radius:8px;padding:7px 10px}
 .site-switch{position:fixed;left:10px;bottom:10px;z-index:1050;width:210px}
+.main-sidebar .site-switch{position:static;width:auto;padding:12px 10px}
+.sidebar-mini.sidebar-collapse .main-sidebar .site-switch{display:none}

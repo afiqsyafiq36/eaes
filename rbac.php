@@ -19,6 +19,15 @@ const EAES_PERMISSIONS = [
 // Khusus System Engineer, tidak boleh diberi kepada position lain
 const EAES_ENGINEER_ONLY = ['role.manage', 'system.view', 'site.manage'];
 
+// Modul untuk paparan Access Control: tajuk, ikon, permission
+const EAES_MODULES = [
+    ['Survey', 'fa-bar-chart', ['survey.view', 'survey.delete']],
+    ['Pengguna', 'fa-users', ['user.view', 'user.manage', 'user.reset', 'user.delete']],
+    ['Kursus', 'fa-book', ['course.view', 'course.manage']],
+    ['Overview & Pejabat Maya', 'fa-building', ['office.view']],
+    ['Pentadbiran', 'fa-lock', ['admin.manage', 'log.view']],
+];
+
 // Page admin yang memerlukan permission (page lain terbuka kepada semua admin)
 const EAES_PAGE_PERMISSION = [
     'detailuser' => 'user.view', 'fetch_user' => 'user.view',
@@ -30,7 +39,7 @@ const EAES_PAGE_PERMISSION = [
     'ent' => 'survey.view', 'ext' => 'survey.view', 'entext' => 'survey.view', 'total' => 'survey.view', 'total2' => 'survey.view',
     'deletesurvey1' => 'survey.delete', 'deletesurvey2' => 'survey.delete', 'resetVisitor' => 'survey.delete',
     'office' => 'office.view', 'overview' => 'office.view', 'overview_data' => 'office.view',
-    'admins' => 'admin.manage', 'positions' => 'role.manage', 'auditlog' => 'log.view', 'sites' => 'site.manage',
+    'admins' => 'admin.manage', 'auditlog' => 'log.view', 'sites' => 'site.manage',
 ];
 // POST yang direkod dalam log
 const EAES_LOGGED = [
@@ -46,7 +55,7 @@ const EAES_LOG_AFTER_CONFIRM = ['resetuser', 'deleteuser', 'deleteadmin', 'delet
 // Tab dalam page Akses Admin yang dibenarkan untuk position semasa
 function rbac_tabs()
 {
-    $tabs = ['admin.manage' => ['admins.php', 'Akaun Admin'], 'role.manage' => ['positions.php', 'Position & Akses'], 'site.manage' => ['sites.php', 'Site'], 'log.view' => ['auditlog.php', 'Log']];
+    $tabs = ['admin.manage' => ['admins.php', 'Access Control'], 'site.manage' => ['sites.php', 'Site'], 'log.view' => ['auditlog.php', 'Log']];
     return array_values(array_filter($tabs, 'eaes_can', ARRAY_FILTER_USE_KEY));
 }
 
@@ -77,6 +86,8 @@ function rbac_setup($db)
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS positions (id INT AUTO_INCREMENT PRIMARY KEY, code VARCHAR(40) NOT NULL UNIQUE, name VARCHAR(80) NOT NULL) $options");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS position_permissions (position_id INT NOT NULL, permission VARCHAR(40) NOT NULL, PRIMARY KEY (position_id, permission)) $options");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS admin_positions (admin_id INT PRIMARY KEY, position_id INT NOT NULL) $options");
+    // Akses khusus seorang admin; tiada baris bermaksud ikut position
+    mysqli_query($db, "CREATE TABLE IF NOT EXISTS admin_access (admin_id INT PRIMARY KEY, permissions VARCHAR(500) NOT NULL) $options");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS audit_log (id INT AUTO_INCREMENT PRIMARY KEY, at INT NOT NULL, actor VARCHAR(80) NOT NULL, action VARCHAR(80) NOT NULL, target VARCHAR(160) NOT NULL DEFAULT '', ip VARCHAR(45) NOT NULL DEFAULT '') $options");
     if (rbac_query($db, 'SELECT 1 FROM positions LIMIT 1')) {
         return;
@@ -118,11 +129,26 @@ function rbac_position($db, $admin_id)
     return rbac_query($db, 'SELECT p.* FROM admin_positions ap JOIN positions p ON p.id = ap.position_id WHERE ap.admin_id = ?', 'i', (int) $admin_id)[0];
 }
 
+function rbac_admin_override($db, $admin_id)
+{
+    rbac_setup($db);
+    $row = rbac_query($db, 'SELECT permissions FROM admin_access WHERE admin_id = ?', 'i', (int) $admin_id)[0] ?? null;
+    return $row ? array_values(array_intersect(array_keys(EAES_PERMISSIONS), explode(',', $row['permissions']))) : null;
+}
+
+// Akses sebenar seorang admin
+function rbac_admin_permissions($db, $admin_id)
+{
+    $position = rbac_position($db, $admin_id);
+    $override = $position['code'] === 'engineer' ? null : rbac_admin_override($db, $admin_id);
+    return $override ?? rbac_position_permissions($db, $position);
+}
+
 function rbac_permissions($db)
 {
     static $mine = null;
     if ($mine === null) {
-        $mine = rbac_position_permissions($db, rbac_position($db, (int) $_SESSION['id']));
+        $mine = rbac_admin_permissions($db, (int) $_SESSION['id']);
     }
     return $mine;
 }

@@ -41,17 +41,6 @@ if ($action === 'create' || $action === 'rename') {
         audit_write($hubung, 'Padam site', $names[$id]);
         $message = 'Site dipadam.';
     }
-} elseif ($action === 'admins') {
-    foreach (rbac_query($hubung, 'SELECT id FROM admin') as $admin) {
-        rbac_query($hubung, 'DELETE FROM admin_sites WHERE admin_id = ?', 'i', (int) $admin['id']);
-        foreach (array_keys($names) as $site) {
-            if (!empty($_POST["a_{$admin['id']}_$site"])) {
-                rbac_query($hubung, 'INSERT INTO admin_sites (admin_id, site_id) VALUES (?, ?)', 'ii', (int) $admin['id'], $site);
-            }
-        }
-    }
-    audit_write($hubung, 'Ubah site admin');
-    $message = 'Akses site admin disimpan.';
 } elseif ($action === 'users') {
     $moved = 0;
     foreach (rbac_query($hubung, 'SELECT id, fullname, site_id FROM user') as $user) {
@@ -101,21 +90,6 @@ foreach ($names as $site => $label) {
     echo '</form>';
 }
 echo '<form method="post" class="actions">' . csrf_field() . '<input class="form-control" style="flex:1 1 180px;width:auto" name="name" placeholder="Nama site baharu" required><button class="btn btn-primary" name="action" value="create">Tambah site</button></form></div></details>';
-
-$admins = array_filter(rbac_query($hubung, 'SELECT id, username FROM admin ORDER BY id'), function ($admin) use ($hubung) {
-    return rbac_position($hubung, $admin['id'])['code'] !== 'engineer';
-});
-$section('<i class="fa fa-user-secret"></i> Akses admin', count($admins), $action === 'admins');
-echo '<p class="hint">Tiada pilihan bermaksud semua site. System Engineer sentiasa nampak semua.</p><form method="post">' . csrf_field();
-foreach ($admins as $admin) {
-    $mine = site_of_admin($hubung, $admin['id']);
-    echo '<div class="perm-group">' . eh($admin['username']) . '</div>';
-    foreach ($names as $site => $label) {
-        echo '<label class="switch"><span>' . eh($label) . '</span><input type="checkbox" value="1" name="a_' . (int) $admin['id'] . '_' . $site . '"' . (in_array($site, $mine, true) ? ' checked' : '') . '></label>';
-    }
-}
-echo $admins ? '<div class="actions"><button class="btn btn-primary" name="action" value="admins">Simpan akses admin</button></div>' : '<p>Belum ada admin lain.</p>';
-echo '</form></div></details>';
 
 $courses = rbac_query($hubung, 'SELECT idkursus, kodkursus, namakursus, site_id FROM kursus ORDER BY kodkursus');
 $section('<i class="fa fa-book"></i> Site kursus', count($courses), $action === 'courses');

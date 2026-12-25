@@ -6,7 +6,7 @@ function rbac_start($title, $message = '', $type = 'success')
 {
     $tabs = rbac_tabs();
     shell_start($title, $tabs[0][0] ?? '');
-    echo '<div class="page-head"><h1>Akses Admin</h1><p>Urus siapa boleh buat apa, dan pada site mana.</p></div><nav class="tabs">';
+    echo '<div class="page-head"><h1>Access Control</h1><p>Urus siapa boleh buat apa, dan pada site mana.</p></div><nav class="tabs">';
     foreach ($tabs as [$href, $label]) {
         echo '<a href="' . eh($href) . '"' . (rbac_script() . '.php' === $href ? ' class="active"' : '') . '>' . eh($label) . '</a>';
     }

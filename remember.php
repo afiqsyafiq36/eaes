@@ -158,8 +158,13 @@ function admin_confirm_password($db)
     auth_flash($error, 'error');
     echo '<form method="post">';
     foreach ($_POST as $key => $value) {
-        if ($key !== 'confirm_password' && is_string($value)) {
-            echo '<input type="hidden" name="' . eh($key) . '" value="' . eh($value) . '">';
+        if ($key === 'confirm_password') {
+            continue;
+        }
+        foreach ((array) $value as $item) {
+            if (is_string($item)) {
+                echo '<input type="hidden" name="' . eh($key . (is_array($value) ? '[]' : '')) . '" value="' . eh($item) . '">';
+            }
         }
     }
     auth_password('confirm_password', 'confirm_password', 'Kata laluan', 'current-password');

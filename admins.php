@@ -1,4 +1,5 @@
 <?php
+// Access Control: senarai admin, akses setiap admin mengikut modul dan site, serta templat position
 require_once __DIR__ . '/auth.php';
 eaes_require('admin');
 require_once __DIR__ . '/sambung.php';
@@ -6,33 +7,42 @@ require_once __DIR__ . '/rbac_layout.php';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     admin_confirm_password($hubung);
 }
+site_setup($hubung);
 
 $positions = [];
 foreach (rbac_query($hubung, 'SELECT * FROM positions ORDER BY id') as $row) {
     $positions[$row['id']] = $row;
 }
 $me = (int) $_SESSION['id'];
+$sites = site_names($hubung);
+$mySites = site_allowed($hubung);
+$mySiteNames = $mySites === null ? $sites : array_intersect_key($sites, array_flip($mySites));
+$mine = rbac_permissions($hubung);
 $message = '';
 $type = 'success';
 $action = (string) ($_POST['action'] ?? '');
-$id = (int) ($_POST['id'] ?? 0);
+$id = (int) ($_GET['id'] ?? ($_POST['id'] ?? 0));
 $chosen = $positions[(int) ($_POST['position'] ?? 0)] ?? null;
-$target = $id ? (rbac_query($hubung, 'SELECT id, username FROM admin WHERE id = ?', 'i', $id)[0] ?? null) : null;
-$mySites = site_allowed($hubung);
-$outside = false;
-if ($target && $mySites !== null) {
-    $theirs = site_of_admin($hubung, $id);
-    $outside = !$theirs || array_diff($theirs, $mySites);
-}
-$denied = $outside || ($target && !rbac_covers($hubung, rbac_position($hubung, $id))) || ($chosen && !rbac_covers($hubung, $chosen));
+$wanted = array_values(array_intersect(array_keys(EAES_PERMISSIONS), (array) ($_POST['perm'] ?? [])));
+$wantedSites = array_values(array_intersect(array_keys($mySiteNames), array_map('intval', (array) ($_POST['site'] ?? []))));
 
-if ($action !== '' && $denied) {
-    $message = 'Anda tidak boleh urus position yang lebih tinggi daripada anda.';
-    $type = 'danger';
-} elseif ($action === 'create') {
+// Boleh urus seseorang hanya jika akses dan sitenya tidak melebihi akses sendiri
+$manageable = function ($adminId) use ($hubung, $mySites, $mine) {
+    if (array_diff(rbac_admin_permissions($hubung, $adminId), $mine)) {
+        return false;
+    }
+    if ($mySites === null) {
+        return true;
+    }
+    $theirs = site_of_admin($hubung, $adminId);
+    return $theirs && !array_diff($theirs, $mySites);
+};
+$target = $id ? (rbac_query($hubung, 'SELECT id, username, email FROM admin WHERE id = ?', 'i', $id)[0] ?? null) : null;
+
+if ($action === 'create') {
     $username = trim((string) ($_POST['username'] ?? ''));
     $email = trim((string) ($_POST['email'] ?? ''));
-    if (!preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $username) || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$chosen) {
+    if (!preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $username) || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$chosen || !rbac_covers($hubung, $chosen)) {
         $message = 'Isi username (3-50 huruf/nombor), email yang sah dan position.';
         $type = 'danger';
     } elseif (rbac_query($hubung, 'SELECT 1 FROM admin WHERE username = ?', 's', $username)) {
@@ -41,68 +51,191 @@ if ($action !== '' && $denied) {
     } else {
         $temp = temp_password(12);
         rbac_query($hubung, "INSERT INTO admin (username, password, email, notel) VALUES (?, ?, ?, '')", 'sss', $username, password_hash($temp, PASSWORD_DEFAULT), $email);
-        rbac_query($hubung, 'REPLACE INTO admin_positions (admin_id, position_id) VALUES (?, ?)', 'ii', mysqli_insert_id($hubung), (int) $chosen['id']);
-        $newId = (int) rbac_query($hubung, 'SELECT id FROM admin WHERE username = ?', 's', $username)[0]['id'];
+        $id = (int) rbac_query($hubung, 'SELECT id FROM admin WHERE username = ?', 's', $username)[0]['id'];
+        rbac_query($hubung, 'REPLACE INTO admin_positions (admin_id, position_id) VALUES (?, ?)', 'ii', $id, (int) $chosen['id']);
         foreach ($mySites ?? [] as $site) {
-            rbac_query($hubung, 'INSERT IGNORE INTO admin_sites (admin_id, site_id) VALUES (?, ?)', 'ii', $newId, $site);
+            rbac_query($hubung, 'INSERT IGNORE INTO admin_sites (admin_id, site_id) VALUES (?, ?)', 'ii', $id, $site);
         }
         audit_write($hubung, 'Cipta admin', "$username ({$chosen['name']})");
         $message = "Akaun $username dicipta. Kata laluan sementara: $temp (salin sekarang, dipaparkan sekali sahaja)";
+        $target = ['id' => $id, 'username' => $username, 'email' => $email];
     }
-} elseif ($target && $id !== $me) {
-    if ($action === 'position' && $chosen) {
-        rbac_query($hubung, 'REPLACE INTO admin_positions (admin_id, position_id) VALUES (?, ?)', 'ii', $id, (int) $chosen['id']);
-        audit_write($hubung, 'Tukar position', "{$target['username']} -> {$chosen['name']}");
-        $message = 'Position dikemaskini.';
+} elseif (in_array($action, ['access', 'reset', 'delete'], true) && $target) {
+    if ($id === $me || !$manageable($id)) {
+        $message = 'Anda tidak boleh urus akaun ini.';
+        $type = 'danger';
+    } elseif ($action === 'access') {
+        $engineer = $chosen && $chosen['code'] === 'engineer';
+        if (!$chosen || !rbac_covers($hubung, $chosen) || (!$engineer && array_diff($wanted, $mine))) {
+            $message = 'Anda tidak boleh beri akses yang anda sendiri tiada.';
+            $type = 'danger';
+        } else {
+            rbac_query($hubung, 'REPLACE INTO admin_positions (admin_id, position_id) VALUES (?, ?)', 'ii', $id, (int) $chosen['id']);
+            rbac_query($hubung, 'DELETE FROM admin_access WHERE admin_id = ?', 'i', $id);
+            $default = rbac_position_permissions($hubung, $chosen);
+            if (!$engineer && (array_diff($wanted, $default) || array_diff($default, $wanted))) {
+                rbac_query($hubung, 'INSERT INTO admin_access (admin_id, permissions) VALUES (?, ?)', 'is', $id, implode(',', $wanted));
+            }
+            // Admin terhad tidak boleh memberi "semua site"
+            $save = $wantedSites ?: ($mySites ?? []);
+            rbac_query($hubung, 'DELETE FROM admin_sites WHERE admin_id = ?', 'i', $id);
+            foreach ($save as $site) {
+                rbac_query($hubung, 'INSERT INTO admin_sites (admin_id, site_id) VALUES (?, ?)', 'ii', $id, (int) $site);
+            }
+            audit_write($hubung, 'Ubah akses admin', $target['username'] . ' -> ' . $chosen['name'] . ': ' . implode(',', $wanted));
+            $message = 'Akses ' . $target['username'] . ' disimpan.';
+        }
     } elseif ($action === 'reset') {
         $temp = temp_password(12);
         rbac_query($hubung, 'UPDATE admin SET password = ? WHERE id = ?', 'si', password_hash($temp, PASSWORD_DEFAULT), $id);
         audit_write($hubung, 'Reset kata laluan admin', $target['username']);
         $message = "Kata laluan sementara {$target['username']}: $temp (dipaparkan sekali sahaja)";
-    } elseif ($action === 'delete') {
-        rbac_query($hubung, 'DELETE FROM admin WHERE id = ?', 'i', $id);
-        rbac_query($hubung, 'DELETE FROM admin_positions WHERE admin_id = ?', 'i', $id);
+    } else {
+        foreach (['admin' => 'id', 'admin_positions' => 'admin_id', 'admin_access' => 'admin_id', 'admin_sites' => 'admin_id'] as $table => $column) {
+            rbac_query($hubung, "DELETE FROM $table WHERE $column = ?", 'i', $id);
+        }
         audit_write($hubung, 'Padam admin', $target['username']);
         $message = 'Akaun dipadam.';
+        $target = null;
+    }
+} elseif (in_array($action, ['tpl_create', 'tpl_save', 'tpl_delete'], true)) {
+    // Templat position: System Engineer sahaja
+    $template = $positions[(int) ($_POST['template'] ?? 0)] ?? null;
+    $name = trim((string) ($_POST['name'] ?? ''));
+    if (!eaes_can('role.manage') || ($template && $template['code'] === 'engineer')) {
+        $message = 'Anda tidak boleh ubah templat position.';
+        $type = 'danger';
+    } elseif ($action === 'tpl_create' && $name !== '' && mb_strlen($name) <= 80) {
+        rbac_query($hubung, 'INSERT INTO positions (code, name) VALUES (?, ?)', 'ss', 'custom_' . bin2hex(random_bytes(6)), $name);
+        audit_write($hubung, 'Cipta position', $name);
+        $message = 'Position dicipta. Tetapkan aksesnya di bawah.';
+    } elseif ($action === 'tpl_save' && $template) {
+        rbac_query($hubung, 'DELETE FROM position_permissions WHERE position_id = ?', 'i', (int) $template['id']);
+        foreach ($wanted as $permission) {
+            rbac_query($hubung, 'INSERT INTO position_permissions (position_id, permission) VALUES (?, ?)', 'is', (int) $template['id'], $permission);
+        }
+        audit_write($hubung, 'Ubah akses position', $template['name'] . ': ' . implode(',', $wanted));
+        $message = 'Templat ' . $template['name'] . ' disimpan.';
+    } elseif ($action === 'tpl_delete' && $template && strpos($template['code'], 'custom_') === 0) {
+        if (rbac_query($hubung, 'SELECT 1 FROM admin_positions WHERE position_id = ?', 'i', (int) $template['id'])) {
+            $message = 'Masih ada admin guna position ini.';
+            $type = 'danger';
+        } else {
+            rbac_query($hubung, 'DELETE FROM position_permissions WHERE position_id = ?', 'i', (int) $template['id']);
+            rbac_query($hubung, 'DELETE FROM positions WHERE id = ?', 'i', (int) $template['id']);
+            audit_write($hubung, 'Padam position', $template['name']);
+            $message = 'Position dipadam.';
+        }
+    }
+    $positions = [];
+    foreach (rbac_query($hubung, 'SELECT * FROM positions ORDER BY id') as $row) {
+        $positions[$row['id']] = $row;
     }
 }
 
-$allowed = array_filter($positions, function ($position) use ($hubung) {
+$grantable = array_filter($positions, function ($position) use ($hubung) {
     return rbac_covers($hubung, $position);
 });
-$options = function ($selected) use ($allowed) {
-    foreach ($allowed as $position) {
-        echo '<option value="' . (int) $position['id'] . '"' . ($position['id'] == $selected ? ' selected' : '') . '>' . eh($position['name']) . '</option>';
+
+// Satu kad bagi setiap modul
+$modules = function ($granted, $locked) use ($mine) {
+    echo '<div class="modules">';
+    foreach (EAES_MODULES as [$title, $icon, $permissions]) {
+        echo '<div class="card module"><h2><i class="fa ' . $icon . '"></i> ' . eh($title) . '</h2>';
+        foreach ($permissions as $permission) {
+            $off = $locked || !in_array($permission, $mine, true);
+            echo '<label class="switch"><span>' . eh(EAES_PERMISSIONS[$permission]) . '</span><input type="checkbox" name="perm[]" value="' . eh($permission) . '"' . (in_array($permission, $mine, true) ? ' data-mine="1"' : '') . (in_array($permission, $granted, true) ? ' checked' : '') . ($off ? ' disabled' : '') . '></label>';
+        }
+        echo '</div>';
     }
+    echo '</div>';
+};
+$siteLabel = function ($adminId, $code) use ($hubung, $sites) {
+    $own = site_of_admin($hubung, $adminId);
+    return $code === 'engineer' || !$own ? 'Semua site' : implode(', ', array_intersect_key($sites, array_flip($own)));
 };
 
-rbac_start('Akaun Admin', $message, $type);
-$admins = rbac_query($hubung, 'SELECT id, username, email FROM admin ORDER BY id');
-$sites = site_names($hubung);
+rbac_start('Access Control', $message, $type);
 
-echo '<details class="card" id="addAdmin"><summary><span><i class="fa fa-user-plus"></i> Tambah admin</span></summary><div class="inside"><form method="post">' . csrf_field();
+if ($target) {
+    // Akses seorang admin
+    $position = rbac_position($hubung, $target['id']);
+    $engineer = $position['code'] === 'engineer';
+    $editable = (int) $target['id'] !== $me && $manageable((int) $target['id']);
+    echo '<a class="back" href="admins.php"><i class="fa fa-arrow-left"></i> Semua admin</a>';
+    echo '<div class="card person"><span class="dot">' . eh(mb_substr($target['username'], 0, 1)) . '</span><div class="who"><strong>' . eh($target['username']) . '</strong><small>' . eh($target['email']) . '</small><span class="chip">' . eh($position['name']) . '</span>' . (rbac_admin_override($hubung, $target['id']) !== null ? ' <span class="chip">Disesuaikan</span>' : '') . '</div></div>';
+    if (!$editable) {
+        echo '<p class="hint">' . ((int) $target['id'] === $me ? 'Ini akaun anda. Akses sendiri tidak boleh diubah.' : 'Anda tidak boleh ubah akaun ini.') . '</p>';
+    }
+    echo '<form method="post" action="admins.php?id=' . (int) $target['id'] . '">' . csrf_field();
+    echo '<div class="card"><div class="form-group"><label>Position</label><select class="form-control" name="position" onchange="eaesPreset(this)"' . ($editable ? '' : ' disabled') . '>';
+    foreach ($editable ? $grantable : [$position['id'] => $position] as $option) {
+        echo '<option value="' . (int) $option['id'] . '" data-perms="' . eh(implode(',', rbac_position_permissions($hubung, $option))) . '"' . ($option['id'] == $position['id'] ? ' selected' : '') . '>' . eh($option['name']) . '</option>';
+    }
+    echo '</select><span class="help-block">Pilih position untuk isi akses lalai, kemudian laraskan jika perlu.</span></div>';
+    $own = site_of_admin($hubung, $target['id']);
+    echo '<div class="form-group" style="margin:0"><label>System Site access</label><select class="form-control" name="site[]" multiple data-placeholder="' . ($mySites === null ? 'Semua site' : 'Semua site saya') . '"' . ($editable && !$engineer ? '' : ' disabled') . '>';
+    foreach ($mySiteNames as $site => $label) {
+        echo '<option value="' . (int) $site . '"' . (in_array($site, $own, true) ? ' selected' : '') . '>' . eh($label) . '</option>';
+    }
+    echo '</select><span class="help-block">Boleh pilih lebih dari satu. Kosong bermaksud ' . ($mySites === null ? 'semua site.' : 'semua site anda.') . '</span></div></div>';
+    $modules(rbac_admin_permissions($hubung, $target['id']), !$editable || $engineer);
+    if ($editable) {
+        echo '<button class="btn btn-primary btn-block btn-block-xs" name="action" value="access">Simpan akses</button>';
+        echo '<div class="actions" style="margin-bottom:16px"><button class="btn btn-default" name="action" value="reset" data-confirm="Reset kata laluan akaun ini?"><i class="fa fa-key"></i> Reset kata laluan</button><button class="btn btn-danger" name="action" value="delete" data-confirm="Padam akaun ini?"><i class="fa fa-trash"></i> Padam akaun</button></div>';
+    }
+    echo '</form>';
+    echo <<<'JS'
+<script>
+function eaesPreset(select) {
+  var list = (select.options[select.selectedIndex].dataset.perms || '').split(',');
+  var engineer = list.indexOf('role.manage') > -1;
+  document.querySelectorAll('.module input').forEach(function (box) {
+    box.checked = list.indexOf(box.value) > -1;
+    box.disabled = engineer || !box.dataset.mine;
+  });
+  var sites = document.querySelector('select[name="site[]"]');
+  sites.disabled = engineer;
+}
+</script>
+JS;
+    rbac_end();
+    exit;
+}
+
+// Senarai admin
+echo '<details class="card" id="addAdmin"><summary><span><i class="fa fa-user-plus"></i> Tambah admin</span></summary><div class="inside"><form method="post" action="admins.php">' . csrf_field();
 echo '<div class="form-group"><label>Username</label><input class="form-control" name="username" required autocomplete="off"></div>';
 echo '<div class="form-group"><label>Email</label><input class="form-control" type="email" name="email" required></div>';
 echo '<div class="form-group"><label>Position</label><select class="form-control" name="position">';
 // Lalai kepada akses paling rendah
-$options((int) (rbac_query($hubung, "SELECT id FROM positions WHERE code = 'viewer'")[0]['id'] ?? 0));
-echo '</select></div><p class="hint">Kata laluan sementara akan dipaparkan sekali selepas akaun dicipta.</p><button class="btn btn-primary btn-block btn-block-xs" name="action" value="create">Cipta akaun</button></form></div></details>';
+$viewer = (int) (rbac_query($hubung, "SELECT id FROM positions WHERE code = 'viewer'")[0]['id'] ?? 0);
+foreach ($grantable as $option) {
+    echo '<option value="' . (int) $option['id'] . '"' . ($option['id'] == $viewer ? ' selected' : '') . '>' . eh($option['name']) . '</option>';
+}
+echo '</select></div><p class="hint">Kata laluan sementara dipaparkan sekali selepas akaun dicipta.</p><button class="btn btn-primary btn-block btn-block-xs" name="action" value="create">Cipta akaun</button></form></div></details>';
 
 echo '<div class="form-group"><input class="form-control" type="search" data-filter=".admin-card" placeholder="Cari admin..." aria-label="Cari admin"></div>';
-foreach ($admins as $admin) {
+foreach (rbac_query($hubung, 'SELECT id, username, email FROM admin ORDER BY id') as $admin) {
     $position = rbac_position($hubung, $admin['id']);
-    $mine = site_of_admin($hubung, $admin['id']);
-    $where = $position['code'] === 'engineer' || !$mine ? 'Semua site' : implode(', ', array_intersect_key($sites, array_flip($mine)));
-    echo '<div class="card admin-card"><div class="person"><span class="dot">' . eh(mb_substr($admin['username'], 0, 1)) . '</span><div class="who"><strong>' . eh($admin['username']) . '</strong>' . ((int) $admin['id'] === $me ? ' (anda)' : '') . '<small>' . eh($admin['email']) . '</small><span class="chip">' . eh($position['name']) . '</span> <span class="chip"><i class="fa fa-map-marker"></i> ' . eh($where) . '</span></div></div>';
-    if ((int) $admin['id'] !== $me && rbac_covers($hubung, $position)) {
-        echo '<form method="post" class="actions">' . csrf_field() . '<input type="hidden" name="id" value="' . (int) $admin['id'] . '"><select name="position" class="form-control input-sm" aria-label="Position">';
-        $options($position['id']);
-        echo '</select><button class="btn btn-sm btn-primary" name="action" value="position">Simpan</button>';
-        echo '<button class="btn btn-sm btn-default" name="action" value="reset" data-confirm="Reset kata laluan akaun ini?"><i class="fa fa-key"></i> Reset</button>';
-        echo '<button class="btn btn-sm btn-danger" name="action" value="delete" aria-label="Padam" data-confirm="Padam akaun ini?"><i class="fa fa-trash"></i></button></form>';
-    } elseif ((int) $admin['id'] === $me) {
-        echo '<div class="actions"><a class="btn btn-sm btn-default" href="editprofileadmin.php">Urus profil saya</a></div>';
+    echo '<a class="card person admin-card" href="admins.php?id=' . (int) $admin['id'] . '"><span class="dot">' . eh(mb_substr($admin['username'], 0, 1)) . '</span><span class="who"><strong>' . eh($admin['username']) . '</strong>' . ((int) $admin['id'] === $me ? ' (anda)' : '') . '<small>' . eh($admin['email']) . '</small><span class="chip">' . eh($position['name']) . '</span> <span class="chip"><i class="fa fa-map-marker"></i> ' . eh($siteLabel($admin['id'], $position['code'])) . '</span></span><i class="fa fa-angle-right"></i></a>';
+}
+
+if (eaes_can('role.manage')) {
+    echo '<h2 class="section-title">Templat position</h2><p class="hint">Akses lalai bagi setiap position. Admin yang sudah disesuaikan tidak berubah.</p>';
+    foreach ($positions as $row) {
+        if ($row['code'] === 'engineer') {
+            continue;
+        }
+        $current = rbac_position_permissions($hubung, $row);
+        echo '<details class="card template"' . ((int) ($_POST['template'] ?? 0) === (int) $row['id'] ? ' open' : '') . '><summary><span>' . eh($row['name']) . '</span><span class="chip" style="margin-left:auto">' . count(array_intersect($current, array_keys(EAES_PERMISSIONS))) . '/' . count(EAES_PERMISSIONS) . ' akses</span></summary><div class="inside"><form method="post" action="admins.php">' . csrf_field() . '<input type="hidden" name="template" value="' . (int) $row['id'] . '">';
+        $modules($current, false);
+        echo '<div class="actions"><button class="btn btn-primary" name="action" value="tpl_save">Simpan templat</button>';
+        if (strpos($row['code'], 'custom_') === 0) {
+            echo '<button class="btn btn-danger" name="action" value="tpl_delete" data-confirm="Padam position ini?">Padam</button>';
+        }
+        echo '</div></form></div></details>';
     }
-    echo '</div>';
+    echo '<form method="post" action="admins.php" class="card"><div class="actions" style="margin:0">' . csrf_field() . '<input class="form-control" style="flex:1 1 180px;width:auto" name="name" placeholder="Nama position baharu" required><button class="btn btn-default" name="action" value="tpl_create">Tambah position</button></div></form>';
 }
 rbac_end();
