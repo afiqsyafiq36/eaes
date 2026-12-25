@@ -11,7 +11,7 @@ function auth_start($title, $heading, $intro, $badge)
   <title><?php echo eh($title); ?> · EAES</title>
   <link rel="icon" type="image/jpeg" href="./img/logo.jpg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/auth.css?v=<?php echo filemtime(__DIR__ . '/css/auth.css'); ?>">
   <script src="js/portal.js" defer></script>
   <script src="js/auth.js" defer></script>
 </head>
