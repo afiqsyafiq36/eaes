@@ -12,6 +12,7 @@ if (defined('EAES_SAMBUNG_LOADED')) {
 	return;
 }
 define('EAES_SAMBUNG_LOADED', true);
+require_once __DIR__ . '/helpers.php';
 
 date_default_timezone_set('Asia/Kuala_Lumpur');
 

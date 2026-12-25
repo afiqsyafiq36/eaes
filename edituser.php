@@ -20,7 +20,7 @@ $id = (int) ($_GET['id_edit'] ?? 0);
                       <p>
                         <fieldset>
                           
-                          <form action="simpaneditadmin2.php" method="post">
+                          <form action="simpaneditadmin2.php" method="post"><?php echo csrf_field(); ?>
                           <?php  
                                    
                                 //    $papa = $dataUser['id'];
@@ -36,23 +36,23 @@ $id = (int) ($_GET['id_edit'] ?? 0);
                                     }
                           ?>
                            
-                              <input type="hidden" name="papa2" value="<?php echo $id; ?>">
+                              <input type="hidden" name="papa2" value="<?php echo eh($id); ?>">
 
                            <!--mula form-->
 
                         <div class="form-group">
                           <label class="control-label">Nama Penuh</label>
-                          <input type="text" name="fname" class="form-control" value="<?php echo $fnameUser; ?>" required>
+                          <input type="text" name="fname" class="form-control" value="<?php echo eh($fnameUser); ?>" required>
                         </div>
                         
                         <div class="form-group">
                           <label class="control-label">Nombor Matrik <small>tanpa (-)</small></label>
-                          <input type="text" name="matrik" class="form-control" value="<?php echo $matrikUser; ?>" required>
+                          <input type="text" name="matrik" class="form-control" value="<?php echo eh($matrikUser); ?>" required>
                         </div>
 
                         <div class="form-group">
                           <label class="control-label">Email</label>
-                          <input type="email" name="email" class="form-control" value="<?php echo $emailUser; ?>" required>
+                          <input type="email" name="email" class="form-control" value="<?php echo eh($emailUser); ?>" required>
                         </div>
 
                         <!--dropdown menu-->
@@ -60,7 +60,7 @@ $id = (int) ($_GET['id_edit'] ?? 0);
                           <label class="control-label">Sesi Pengajian</label>
                             <select id="Sesi" class="form-control" name="sesi">
 
-                                    <option value="<?php echo $sesiUser; ?>"><?php echo $sesiUser; ?> <small>(updated)</small></option>
+                                    <option value="<?php echo eh($sesiUser); ?>"><?php echo eh($sesiUser); ?> <small>(updated)</small></option>
                                     <option value="1/<?php echo date('Y'); ?>">1/<?php echo date('Y'); ?></option>
                                     <option value="2/<?php echo date('Y'); ?>">2/<?php echo date('Y'); ?></option>
                                </select>

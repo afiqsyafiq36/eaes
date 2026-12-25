@@ -4,6 +4,8 @@ include "sambung.php";
 
 
 require_once __DIR__ . '/auth.php';
+require_post();
+csrf_check();
 $username = mysqli_real_escape_string($hubung, $_POST['uname'] ?? '');
 $password = $_POST['pass'];
 

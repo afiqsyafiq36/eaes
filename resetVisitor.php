@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/auth.php';
 eaes_require('admin');
+require_post();
 include "sambung.php";
 if (session_status() === PHP_SESSION_NONE) session_start();
 $_SESSION['status'] = "Log sistem telah diset semula";

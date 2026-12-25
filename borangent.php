@@ -137,17 +137,17 @@ include "Quser.php";
           <!-- User Account: style can be found in dropdown.less -->
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-              <img src="<?= $imgPath; ?>" class="user-image" alt="User Image">
-              <span class="hidden-xs"><?php echo $_SESSION['fullname']; ?></span>
+              <img src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
+              <span class="hidden-xs"><?php echo eh($_SESSION['fullname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
-                <img src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+                <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
 
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - Student
-                  <small><?php echo $_SESSION['email']; ?></small><br>
+                  <?php echo eh($_SESSION['uname']); ?> - Student
+                  <small><?php echo eh($_SESSION['email']); ?></small><br>
                 </p>
               </li>
               <!--menu body-->
@@ -177,10 +177,10 @@ include "Quser.php";
       <!-- Sidebar user panel -->
       <div class="user-panel">
         <div class="pull-left image">
-          <img src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+          <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
         </div>
         <div class="pull-left info">
-          <p><?php echo wordwrap($_SESSION['fullname'],22,"<br>\n"); ?></p>
+          <p><?php echo wordwrap(eh($_SESSION['fullname']),22,"<br>\n"); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>
@@ -275,7 +275,7 @@ include "Quser.php";
                         <h3>Bahagian Pendidikan Teknik Dan Vokasional</h3>
   
                   <!-- start form action -->
-                  <form action="borangent.php" method="POST">
+                  <form action="borangent.php" method="POST"><?php echo csrf_field(); ?>
 
                           <medium>
                           <center>
@@ -295,7 +295,7 @@ include "Quser.php";
                                 }
                               }
                               $select.='</select>';
-                              echo $select;
+                              echo eh($select);
 
                               ?>
                         </center>
@@ -311,109 +311,109 @@ function showCourse() {
   document.getElementById("demo").innerHTML = x;
 
   if ( x == "DKA4213") {
-      document.getElementById("kur").innerHTML="<?php echo $infoA['namakursus'] ?>";
-      document.getElementById("co1").innerHTML="<?php echo $infoA['CLO1'] ?>";
-      document.getElementById("co2").innerHTML="<?php echo $infoA['CLO2'] ?>";
-      document.getElementById("co3").innerHTML="<?php echo $infoA['CLO3'] ?>";
+      document.getElementById("kur").innerHTML="<?php echo ejs(eh($infoA['namakursus'])) ?>";
+      document.getElementById("co1").innerHTML="<?php echo ejs(eh($infoA['CLO1'])) ?>";
+      document.getElementById("co2").innerHTML="<?php echo ejs(eh($infoA['CLO2'])) ?>";
+      document.getElementById("co3").innerHTML="<?php echo ejs(eh($infoA['CLO3'])) ?>";
 
       //CLO 1 S1,2,3
-      document.getElementById("c1s1").innerHTML="<?php echo $infoA['C1S1'] ?>";
-      document.getElementById("c1s2").innerHTML="<?php echo $infoA['C1S2'] ?>";
-      document.getElementById("c1s3").innerHTML="<?php echo $infoA['C1S3'] ?>";
+      document.getElementById("c1s1").innerHTML="<?php echo ejs(eh($infoA['C1S1'])) ?>";
+      document.getElementById("c1s2").innerHTML="<?php echo ejs(eh($infoA['C1S2'])) ?>";
+      document.getElementById("c1s3").innerHTML="<?php echo ejs(eh($infoA['C1S3'])) ?>";
 
       //CLO 2 S1,2,3
-      document.getElementById("c2s1").innerHTML="<?php echo $infoA['C2S1'] ?>";
-      document.getElementById("c2s2").innerHTML="<?php echo $infoA['C2S2'] ?>";
-      document.getElementById("c2s3").innerHTML="<?php echo $infoA['C2S3'] ?>";
+      document.getElementById("c2s1").innerHTML="<?php echo ejs(eh($infoA['C2S1'])) ?>";
+      document.getElementById("c2s2").innerHTML="<?php echo ejs(eh($infoA['C2S2'])) ?>";
+      document.getElementById("c2s3").innerHTML="<?php echo ejs(eh($infoA['C2S3'])) ?>";
 
       //CLO 3 S1,2,3
-      document.getElementById("c3s1").innerHTML="<?php echo $infoA['C3S1'] ?>";
-      document.getElementById("c3s2").innerHTML="<?php echo $infoA['C3S2'] ?>";
-      document.getElementById("c3s3").innerHTML="<?php echo $infoA['C3S3'] ?>";
+      document.getElementById("c3s1").innerHTML="<?php echo ejs(eh($infoA['C3S1'])) ?>";
+      document.getElementById("c3s2").innerHTML="<?php echo ejs(eh($infoA['C3S2'])) ?>";
+      document.getElementById("c3s3").innerHTML="<?php echo ejs(eh($infoA['C3S3'])) ?>";
   }
   else if (x == "DKA4223") {
-      document.getElementById("kur").innerHTML="<?php echo $infoB['namakursus'] ?>";
-      document.getElementById("co1").innerHTML="<?php echo $infoB['CLO1'] ?>";
-      document.getElementById("co2").innerHTML="<?php echo $infoB['CLO2'] ?>";
-      document.getElementById("co3").innerHTML="<?php echo $infoB['CLO3'] ?>";
+      document.getElementById("kur").innerHTML="<?php echo ejs(eh($infoB['namakursus'])) ?>";
+      document.getElementById("co1").innerHTML="<?php echo ejs(eh($infoB['CLO1'])) ?>";
+      document.getElementById("co2").innerHTML="<?php echo ejs(eh($infoB['CLO2'])) ?>";
+      document.getElementById("co3").innerHTML="<?php echo ejs(eh($infoB['CLO3'])) ?>";
 
       //CLO 1 S1,2,3
-      document.getElementById("c1s1").innerHTML="<?php echo $infoB['C1S1'] ?>";
-      document.getElementById("c1s2").innerHTML="<?php echo $infoB['C1S2'] ?>";
-      document.getElementById("c1s3").innerHTML="<?php echo $infoB['C1S3'] ?>";
+      document.getElementById("c1s1").innerHTML="<?php echo ejs(eh($infoB['C1S1'])) ?>";
+      document.getElementById("c1s2").innerHTML="<?php echo ejs(eh($infoB['C1S2'])) ?>";
+      document.getElementById("c1s3").innerHTML="<?php echo ejs(eh($infoB['C1S3'])) ?>";
 
       //CLO 2 S1,2,3
-      document.getElementById("c2s1").innerHTML="<?php echo $infoB['C2S1'] ?>";
-      document.getElementById("c2s2").innerHTML="<?php echo $infoB['C2S2'] ?>";
-      document.getElementById("c2s3").innerHTML="<?php echo $infoB['C2S3'] ?>";
+      document.getElementById("c2s1").innerHTML="<?php echo ejs(eh($infoB['C2S1'])) ?>";
+      document.getElementById("c2s2").innerHTML="<?php echo ejs(eh($infoB['C2S2'])) ?>";
+      document.getElementById("c2s3").innerHTML="<?php echo ejs(eh($infoB['C2S3'])) ?>";
 
       //CLO 3 S1,2,3
-      document.getElementById("c3s1").innerHTML="<?php echo $infoB['C3S1'] ?>";
-      document.getElementById("c3s2").innerHTML="<?php echo $infoB['C3S2'] ?>";
-      document.getElementById("c3s3").innerHTML="<?php echo $infoB['C3S3'] ?>";
+      document.getElementById("c3s1").innerHTML="<?php echo ejs(eh($infoB['C3S1'])) ?>";
+      document.getElementById("c3s2").innerHTML="<?php echo ejs(eh($infoB['C3S2'])) ?>";
+      document.getElementById("c3s3").innerHTML="<?php echo ejs(eh($infoB['C3S3'])) ?>";
   }
   else if (x == "DKA4033") {
-      document.getElementById("kur").innerHTML="<?php echo $infoC['namakursus'] ?>";
-      document.getElementById("co1").innerHTML="<?php echo $infoC['CLO1'] ?>";
-      document.getElementById("co2").innerHTML="<?php echo $infoC['CLO2'] ?>";
-      document.getElementById("co3").innerHTML="<?php echo $infoC['CLO3'] ?>";
+      document.getElementById("kur").innerHTML="<?php echo ejs(eh($infoC['namakursus'])) ?>";
+      document.getElementById("co1").innerHTML="<?php echo ejs(eh($infoC['CLO1'])) ?>";
+      document.getElementById("co2").innerHTML="<?php echo ejs(eh($infoC['CLO2'])) ?>";
+      document.getElementById("co3").innerHTML="<?php echo ejs(eh($infoC['CLO3'])) ?>";
 
       //CLO 1 S1,2,3
-      document.getElementById("c1s1").innerHTML="<?php echo $infoC['C1S1'] ?>";
-      document.getElementById("c1s2").innerHTML="<?php echo $infoC['C1S2'] ?>";
-      document.getElementById("c1s3").innerHTML="<?php echo $infoC['C1S3'] ?>";
+      document.getElementById("c1s1").innerHTML="<?php echo ejs(eh($infoC['C1S1'])) ?>";
+      document.getElementById("c1s2").innerHTML="<?php echo ejs(eh($infoC['C1S2'])) ?>";
+      document.getElementById("c1s3").innerHTML="<?php echo ejs(eh($infoC['C1S3'])) ?>";
 
       //CLO 2 S1,2,3
-      document.getElementById("c2s1").innerHTML="<?php echo $infoC['C2S1'] ?>";
-      document.getElementById("c2s2").innerHTML="<?php echo $infoC['C2S2'] ?>";
-      document.getElementById("c2s3").innerHTML="<?php echo $infoC['C2S3'] ?>";
+      document.getElementById("c2s1").innerHTML="<?php echo ejs(eh($infoC['C2S1'])) ?>";
+      document.getElementById("c2s2").innerHTML="<?php echo ejs(eh($infoC['C2S2'])) ?>";
+      document.getElementById("c2s3").innerHTML="<?php echo ejs(eh($infoC['C2S3'])) ?>";
 
       //CLO 3 S1,2,3
-      document.getElementById("c3s1").innerHTML="<?php echo $infoC['C3S1'] ?>";
-      document.getElementById("c3s2").innerHTML="<?php echo $infoC['C3S2'] ?>";
-      document.getElementById("c3s3").innerHTML="<?php echo $infoC['C3S3'] ?>";
+      document.getElementById("c3s1").innerHTML="<?php echo ejs(eh($infoC['C3S1'])) ?>";
+      document.getElementById("c3s2").innerHTML="<?php echo ejs(eh($infoC['C3S2'])) ?>";
+      document.getElementById("c3s3").innerHTML="<?php echo ejs(eh($infoC['C3S3'])) ?>";
   }
   else if (x == "DKA4043") {
-      document.getElementById("kur").innerHTML="<?php echo $infoD['namakursus'] ?>";
-      document.getElementById("co1").innerHTML="<?php echo $infoD['CLO1'] ?>";
-      document.getElementById("co2").innerHTML="<?php echo $infoD['CLO2'] ?>";
-      document.getElementById("co3").innerHTML="<?php echo $infoD['CLO3'] ?>";
+      document.getElementById("kur").innerHTML="<?php echo ejs(eh($infoD['namakursus'])) ?>";
+      document.getElementById("co1").innerHTML="<?php echo ejs(eh($infoD['CLO1'])) ?>";
+      document.getElementById("co2").innerHTML="<?php echo ejs(eh($infoD['CLO2'])) ?>";
+      document.getElementById("co3").innerHTML="<?php echo ejs(eh($infoD['CLO3'])) ?>";
 
       //CLO 1 S1,2,3
-      document.getElementById("c1s1").innerHTML="<?php echo $infoD['C1S1'] ?>";
-      document.getElementById("c1s2").innerHTML="<?php echo $infoD['C1S2'] ?>";
-      document.getElementById("c1s3").innerHTML="<?php echo $infoD['C1S3'] ?>";
+      document.getElementById("c1s1").innerHTML="<?php echo ejs(eh($infoD['C1S1'])) ?>";
+      document.getElementById("c1s2").innerHTML="<?php echo ejs(eh($infoD['C1S2'])) ?>";
+      document.getElementById("c1s3").innerHTML="<?php echo ejs(eh($infoD['C1S3'])) ?>";
 
       //CLO 2 S1,2,3
-      document.getElementById("c2s1").innerHTML="<?php echo $infoD['C2S1'] ?>";
-      document.getElementById("c2s2").innerHTML="<?php echo $infoD['C2S2'] ?>";
-      document.getElementById("c2s3").innerHTML="<?php echo $infoD['C2S3'] ?>";
+      document.getElementById("c2s1").innerHTML="<?php echo ejs(eh($infoD['C2S1'])) ?>";
+      document.getElementById("c2s2").innerHTML="<?php echo ejs(eh($infoD['C2S2'])) ?>";
+      document.getElementById("c2s3").innerHTML="<?php echo ejs(eh($infoD['C2S3'])) ?>";
 
       //CLO 3 S1,2,3
-      document.getElementById("c3s1").innerHTML="<?php echo $infoD['C3S1'] ?>";
-      document.getElementById("c3s2").innerHTML="<?php echo $infoD['C3S2'] ?>";
-      document.getElementById("c3s3").innerHTML="<?php echo $infoD['C3S3'] ?>";
+      document.getElementById("c3s1").innerHTML="<?php echo ejs(eh($infoD['C3S1'])) ?>";
+      document.getElementById("c3s2").innerHTML="<?php echo ejs(eh($infoD['C3S2'])) ?>";
+      document.getElementById("c3s3").innerHTML="<?php echo ejs(eh($infoD['C3S3'])) ?>";
   }
   else if (x == "DKA4054") {
-      document.getElementById("kur").innerHTML="<?php echo $infoE['namakursus'] ?>";
-      document.getElementById("co1").innerHTML="<?php echo $infoE['CLO1'] ?>";
-      document.getElementById("co2").innerHTML="<?php echo $infoE['CLO2'] ?>";
-      document.getElementById("co3").innerHTML="<?php echo $infoE['CLO3'] ?>";
+      document.getElementById("kur").innerHTML="<?php echo ejs(eh($infoE['namakursus'])) ?>";
+      document.getElementById("co1").innerHTML="<?php echo ejs(eh($infoE['CLO1'])) ?>";
+      document.getElementById("co2").innerHTML="<?php echo ejs(eh($infoE['CLO2'])) ?>";
+      document.getElementById("co3").innerHTML="<?php echo ejs(eh($infoE['CLO3'])) ?>";
 
       //CLO 1 S1,2,3
-      document.getElementById("c1s1").innerHTML="<?php echo $infoE['C1S1'] ?>";
-      document.getElementById("c1s2").innerHTML="<?php echo $infoE['C1S2'] ?>";
-      document.getElementById("c1s3").innerHTML="<?php echo $infoE['C1S3'] ?>";
+      document.getElementById("c1s1").innerHTML="<?php echo ejs(eh($infoE['C1S1'])) ?>";
+      document.getElementById("c1s2").innerHTML="<?php echo ejs(eh($infoE['C1S2'])) ?>";
+      document.getElementById("c1s3").innerHTML="<?php echo ejs(eh($infoE['C1S3'])) ?>";
 
       //CLO 2 S1,2,3
-      document.getElementById("c2s1").innerHTML="<?php echo $infoE['C2S1'] ?>";
-      document.getElementById("c2s2").innerHTML="<?php echo $infoE['C2S2'] ?>";
-      document.getElementById("c2s3").innerHTML="<?php echo $infoE['C2S3'] ?>";
+      document.getElementById("c2s1").innerHTML="<?php echo ejs(eh($infoE['C2S1'])) ?>";
+      document.getElementById("c2s2").innerHTML="<?php echo ejs(eh($infoE['C2S2'])) ?>";
+      document.getElementById("c2s3").innerHTML="<?php echo ejs(eh($infoE['C2S3'])) ?>";
 
       //CLO 3 S1,2,3
-      document.getElementById("c3s1").innerHTML="<?php echo $infoE['C3S1'] ?>";
-      document.getElementById("c3s2").innerHTML="<?php echo $infoE['C3S2'] ?>";
-      document.getElementById("c3s3").innerHTML="<?php echo $infoE['C3S3'] ?>";
+      document.getElementById("c3s1").innerHTML="<?php echo ejs(eh($infoE['C3S1'])) ?>";
+      document.getElementById("c3s2").innerHTML="<?php echo ejs(eh($infoE['C3S2'])) ?>";
+      document.getElementById("c3s3").innerHTML="<?php echo ejs(eh($infoE['C3S3'])) ?>";
   }
   else {
       
@@ -480,21 +480,21 @@ function showCourse() {
                       
                                <td>Nama Pelajar</td>
                                <td> : </td>
-                               <td><?php echo $_SESSION['fullname']; ?></td>
+                               <td><?php echo eh($_SESSION['fullname']); ?></td>
                           
                         </tr>
                         <tr>
                          
                                <td>Sesi</td>
                                <td> : </td>
-                               <td><?php echo $_SESSION['sesi']; ?></td>
+                               <td><?php echo eh($_SESSION['sesi']); ?></td>
                        
                         </tr>
                         <tr>
                          
                                <td>No. Matrik</td>
                                <td> : </td>
-                               <td><?php echo $_SESSION['nomatrik']; ?></td>
+                               <td><?php echo eh($_SESSION['nomatrik']); ?></td>
                          
                         </tr>
                         <tr>

@@ -48,17 +48,17 @@ include "Quser.php";
           <!-- User Account: style can be found in dropdown.less -->
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-              <img src="<?= $imgPath; ?>" class="user-image" alt="User Image">
-              <span class="hidden-xs"><?php echo $_SESSION['fullname']; ?></span>
+              <img src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
+              <span class="hidden-xs"><?php echo eh($_SESSION['fullname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
-                <img src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+                <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
 
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - Student
-                  <small><?php echo $_SESSION['email']; ?></small><br>
+                  <?php echo eh($_SESSION['uname']); ?> - Student
+                  <small><?php echo eh($_SESSION['email']); ?></small><br>
                 </p>
               </li>
               <!--menu body-->
@@ -88,10 +88,10 @@ include "Quser.php";
       <!-- Sidebar user panel -->
       <div class="user-panel">
         <div class="pull-left image">
-          <img src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+          <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
         </div>
         <div class="pull-left info">
-          <p><?php echo wordwrap($_SESSION['fullname'],22,"<br>\n"); ?></p>
+          <p><?php echo wordwrap(eh($_SESSION['fullname']),22,"<br>\n"); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>
@@ -203,9 +203,9 @@ include "Quser.php";
 ?>
                                        
                                         <tr>
-                                          <td><?php echo $tetA['kodkursus']; ?></td>
-                                          <td><?php echo $tetA['fullname']; ?></td>
-                                          <td><?php echo $tetA['ent_tarikh']; ?></td>
+                                          <td><?php echo eh($tetA['kodkursus']); ?></td>
+                                          <td><?php echo eh($tetA['fullname']); ?></td>
+                                          <td><?php echo eh($tetA['ent_tarikh']); ?></td>
                                         </tr>
 <?php
 
@@ -222,7 +222,7 @@ $no++;
                                               echo "Tiada" ;
                                              }
                                              else {
-                                              echo $kiraS;
+                                              echo eh($kiraS);
                                              } 
                                              ?>
                                                

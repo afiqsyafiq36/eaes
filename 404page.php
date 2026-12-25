@@ -2,7 +2,7 @@
 
 
 include "sambung.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 if (!$_SESSION['uname']) {
   header("location:adminlogin.php");
 }
@@ -75,7 +75,7 @@ if (!$_SESSION['uname']) {
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
               <img src="./images/ipit.png" class="user-image" alt="User Image">
-              <span class="hidden-xs"><?php echo $_SESSION['uname']; ?></span>
+              <span class="hidden-xs"><?php echo eh($_SESSION['uname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
@@ -83,8 +83,8 @@ if (!$_SESSION['uname']) {
                 <img src="./images/ipit.png" class="img-circle" alt="User Image">
 
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - System Administrator
-                  <small><?php echo $_SESSION['email']; ?></small>
+                  <?php echo eh($_SESSION['uname']); ?> - System Administrator
+                  <small><?php echo eh($_SESSION['email']); ?></small>
                 </p>
               </li>
               <!--menu body-->
@@ -117,7 +117,7 @@ if (!$_SESSION['uname']) {
           <img src="./images/ipit.png" class="img-circle" alt="User Image">
         </div>
         <div class="pull-left info">
-          <p><?php echo $_SESSION['uname']; ?></p>
+          <p><?php echo eh($_SESSION['uname']); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>

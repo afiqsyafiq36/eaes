@@ -79,7 +79,7 @@ eaes_require('admin');
 				<div class="col-md-4">&nbsp;</div>
 				<div class="col-md-4">
 					<div class="image_area">
-						<form method="post">
+						<form method="post"><?php echo csrf_field(); ?>
 							<label for="upload_image">
 								<img src="./images/ipit.png" id="uploaded_image" class="img-responsive img-circle" />
 								<div class="overlay">

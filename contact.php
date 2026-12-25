@@ -30,7 +30,7 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
   <h2 class="form-heading">Send e-mail to Administrator:</h2>
   <div class="app-cam">
-	  <form action="sendmail.php" method="post">
+	  <form action="sendmail.php" method="post"><?php echo csrf_field(); ?>
 
 	  	Username:<br>
 			<input type="text" class="text" name="uname"><br>

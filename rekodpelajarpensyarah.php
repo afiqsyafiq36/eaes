@@ -46,17 +46,17 @@ include "Quser.php";
           <!-- User Account: style can be found in dropdown.less -->
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-              <img src="<?= $imgPath; ?>" class="user-image" alt="User Image">
-              <span class="hidden-xs"><?php echo $_SESSION['fullname']; ?></span>
+              <img src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
+              <span class="hidden-xs"><?php echo eh($_SESSION['fullname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
-                <img src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+                <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
 
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - Lecturer
-                  <small><?php echo $_SESSION['email']; ?></small><br>
+                  <?php echo eh($_SESSION['uname']); ?> - Lecturer
+                  <small><?php echo eh($_SESSION['email']); ?></small><br>
                 </p>
               </li>
               <!--menu body-->
@@ -86,10 +86,10 @@ include "Quser.php";
       <!-- Sidebar user panel -->
       <div class="user-panel">
         <div class="pull-left image">
-          <img src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+          <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
         </div>
         <div class="pull-left info">
-          <p><?php echo wordwrap($_SESSION['fullname'],22,"<br>\n"); ?></p>
+          <p><?php echo wordwrap(eh($_SESSION['fullname']),22,"<br>\n"); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>
@@ -228,10 +228,10 @@ while($perlu = mysqli_fetch_array($kvw)) {
 ?>
                     
                       <tr>
-                        <th><center><?php echo $no; ?></center></th>
-                        <td><?php echo $perlu['kodkursus']; ?></td>
-                        <td><?php echo $perlu['namakursus']; ?></td>
-                        <td><?php echo $perlu['keterangan']; ?></td>
+                        <th><center><?php echo eh($no); ?></center></th>
+                        <td><?php echo eh($perlu['kodkursus']); ?></td>
+                        <td><?php echo eh($perlu['namakursus']); ?></td>
+                        <td><?php echo eh($perlu['keterangan']); ?></td>
                         <td>
                           <?php 
                             $af = $perlu['semester']; 
@@ -254,11 +254,11 @@ while($perlu = mysqli_fetch_array($kvw)) {
                           ?>
                         </td>
                         <td>
-                          <a class="btn btn-sm btn-info" title="Show detail" data-toggle="modal" data-target="#myModal<?php echo $idkur; ?>"><i class="fa fa-eye"></i>
+                          <a class="btn btn-sm btn-info" title="Show detail" data-toggle="modal" data-target="#myModal<?php echo eh($idkur); ?>"><i class="fa fa-eye"></i>
                           </a>
 
 <!--modal start-->
-        <div class="modal fade" id="myModal<?php echo $idkur; ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
+        <div class="modal fade" id="myModal<?php echo eh($idkur); ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
           <div class="modal-dialog modal-lg">
             <div class="modal-content">
 
@@ -283,7 +283,7 @@ while($perlu = mysqli_fetch_array($kvw)) {
                ?>
                   <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h4 class="modal-title">Maklumat Kursus <?php echo $kodkur; ?></h4>
+                    <h4 class="modal-title">Maklumat Kursus <?php echo eh($kodkur); ?></h4>
                   </div>
                     <div class="modal-body">
                       <p>
@@ -298,66 +298,66 @@ while($perlu = mysqli_fetch_array($kvw)) {
                     </thead>
                     <tbody>
                         <tr>
-                          <td colspan="3"><?php echo $namakur; ?></td>
+                          <td colspan="3"><?php echo eh($namakur); ?></td>
                           <td></td>
                           <td></td>
                         </tr>
                         <tr>
                           <th>CLO 1</th>
-                          <td colspan="4"><?php echo $clo1; ?></td>
+                          <td colspan="4"><?php echo eh($clo1); ?></td>
                         </tr>
                         <tr>
                           <td></td>
                           <td>Soalan 1</td>
-                          <td colspan="4"><?php echo $c1s1; ?></td>
+                          <td colspan="4"><?php echo eh($c1s1); ?></td>
                         </tr>
                         <tr>
                           <td></td>
                           <td>Soalan 2</td>
-                          <td colspan="4"><?php echo $c1s2; ?></td>
+                          <td colspan="4"><?php echo eh($c1s2); ?></td>
                         </tr>
                         <tr>
                           <td></td>
                           <td>Soalan 3</td>
-                          <td colspan="4"><?php echo $c1s3; ?></td>
+                          <td colspan="4"><?php echo eh($c1s3); ?></td>
                         </tr>
                         <tr>
                           <th>CLO 2</th>
-                          <td colspan="4"><?php echo $clo2; ?></td>
+                          <td colspan="4"><?php echo eh($clo2); ?></td>
                         </tr>
                         <tr>
                           <td></td>
                           <td>Soalan 1</td>
-                          <td colspan="4"><?php echo $c2s1; ?></td>
+                          <td colspan="4"><?php echo eh($c2s1); ?></td>
                         </tr>
                         <tr>
                           <td></td>
                           <td>Soalan 2</td>
-                          <td colspan="4"><?php echo $c2s2; ?></td>
+                          <td colspan="4"><?php echo eh($c2s2); ?></td>
                         </tr>
                         <tr>
                           <td></td>
                           <td>Soalan 3</td>
-                          <td colspan="4"><?php echo $c2s3; ?></td>
+                          <td colspan="4"><?php echo eh($c2s3); ?></td>
                         </tr>
                         <tr>
                           <th>CLO 3</th>
-                          <td colspan="4"><?php echo $clo3; ?></td>
+                          <td colspan="4"><?php echo eh($clo3); ?></td>
                         </tr>
                         <tr>
                           <td></td>
                           <td>Soalan 1</td>
-                          <td colspan="4"><?php echo $c3s1; ?></td>
+                          <td colspan="4"><?php echo eh($c3s1); ?></td>
                         </tr>
                         <tr>
                           <td></td>
                           <td>Soalan 2</td>
-                          <td colspan="4"><?php echo $c3s2; ?></td>
+                          <td colspan="4"><?php echo eh($c3s2); ?></td>
                         </tr>
                         <tr>
                           <td></td>
                           <td>Soalan 3</td>
-                          <td colspan="4"><?php echo $c3s3; ?></td>
+                          <td colspan="4"><?php echo eh($c3s3); ?></td>
                         </tr>
                     </tbody>
                   </table>
@@ -384,7 +384,7 @@ $no++;
 }
 ?>
                     <tr>
-                      <td colspan="7">Jumlah kursus : <?php echo $jumpa; ?></td>
+                      <td colspan="7">Jumlah kursus : <?php echo eh($jumpa); ?></td>
                     </tr>
                    </tbody>
                   </table>

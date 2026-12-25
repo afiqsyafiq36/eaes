@@ -20,7 +20,7 @@ while($dataUser = mysqli_fetch_array($kpd)) {
 ?>
                     
                       <tr>
-                        <th><center><?php echo $no; ?></center></th>
+                        <th><center><?php echo eh($no); ?></center></th>
                         <td><?php echo htmlspecialchars($dataUser['username'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?php echo htmlspecialchars($dataUser['fullname'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?php echo htmlspecialchars($dataUser['nomatrik'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
@@ -47,5 +47,5 @@ $no++;
 }
 ?>
                     <tr>
-                    	<td colspan="7">Jumlah pelajar : <?php echo $jum; ?> orang</td>
+                    	<td colspan="7">Jumlah pelajar : <?php echo eh($jum); ?> orang</td>
                     </tr>

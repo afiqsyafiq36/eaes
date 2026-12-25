@@ -57,24 +57,24 @@ while($detail = mysqli_fetch_array($query_admin) ) {
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
               <?php if($imgPath != null) { ?>
-                    <img src="<?= $imgPath; ?>" class="user-image" alt="User Image">
+                    <img src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
               <?php } else { ?>
                     <img src="./images/ipit.png" class="user-image" alt="User Image">
               <?php } ?>
-              <span class="hidden-xs"><?php echo $_SESSION['uname']; ?></span>
+              <span class="hidden-xs"><?php echo eh($_SESSION['uname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
                 <?php if($imgPath != null) { ?>
-                      <img src="<?= $imgPath ?>" class="img-circle" alt="User Image">
+                      <img src="<?= eh($imgPath) ?>" class="img-circle" alt="User Image">
                 <?php } else { ?>
                       <img src="./images/ipit.png" class="img-circle" alt="User Image">
                 <?php } ?>
 
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - System Administrator
-                  <small><?php echo $_SESSION['email']; ?></small>
+                  <?php echo eh($_SESSION['uname']); ?> - System Administrator
+                  <small><?php echo eh($_SESSION['email']); ?></small>
                 </p>
               </li>
               <!--menu body-->
@@ -105,13 +105,13 @@ while($detail = mysqli_fetch_array($query_admin) ) {
       <div class="user-panel">
         <div class="pull-left image">
           <?php if($imgPath != null) { ?>
-                <img id="uploaded_image3" src="<?= $imgPath ?>" class="img-circle" alt="User Image">
+                <img id="uploaded_image3" src="<?= eh($imgPath) ?>" class="img-circle" alt="User Image">
           <?php } else { ?>
                 <img id="uploaded_image3" src="./images/ipit.png" class="img-circle" alt="User Image">
           <?php } ?>
         </div>
         <div class="pull-left info">
-          <p><?php echo $_SESSION['uname']; ?></p>
+          <p><?php echo eh($_SESSION['uname']); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>
@@ -219,7 +219,7 @@ while($detail = mysqli_fetch_array($query_admin) ) {
             <!-- / box header-->
             <div class="box-body">
 
-                    <form action="tambahPensyarah.php" method="POST" role="form">
+                    <form action="tambahPensyarah.php" method="POST" role="form"><?php echo csrf_field(); ?>
                       <fieldset> 
                     
                         <div class="form-group">

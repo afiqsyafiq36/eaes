@@ -1,11 +1,12 @@
 <?php
+require_once __DIR__ . '/auth.php';
 /**
  * Reset password form — opened from the email link with ?token=...&type=...
  * Validates token before showing the form.
  */
 include "sambung.php";
 include "password_reset_lib.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 $token = isset($_GET['token']) ? trim($_GET['token']) : '';
 $account_type = isset($_GET['type']) ? $_GET['type'] : 'user';
@@ -142,7 +143,7 @@ if ($token === '' || strlen($token) < 32) {
 		<?php } else { ?>
 			<p class="reset-hint">Masukkan kata laluan baharu (minimum 6 aksara), kemudian sahkan semula.</p>
 
-			<form action="prosesresetpassword.php" method="post" autocomplete="off">
+			<form action="prosesresetpassword.php" method="post" autocomplete="off"><?php echo csrf_field(); ?>
 				<input type="hidden" name="token" value="<?php echo htmlspecialchars($token, ENT_QUOTES, 'UTF-8'); ?>">
 				<input type="hidden" name="account_type" value="<?php echo htmlspecialchars($account_type, ENT_QUOTES, 'UTF-8'); ?>">
 

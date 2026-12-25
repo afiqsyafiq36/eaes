@@ -206,27 +206,27 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
 		                <div class="but_list">
 
-		              <form action="simpaneditadmin1.php" class="form-floating ng-pristine ng-invalid ng-invalid-required ng-valid-email ng-valid-url ng-valid-pattern" novalidate="novalidate" ng-submit="submit()" method="POST">
+		              <form action="simpaneditadmin1.php" class="form-floating ng-pristine ng-invalid ng-invalid-required ng-valid-email ng-valid-url ng-valid-pattern" novalidate="novalidate" ng-submit="submit()" method="POST"><?php echo csrf_field(); ?>
                       <fieldset> 
                     
                         <div class="form-group">
                           <label class="control-label">Username Admin<small>(Tidak boleh diubah)</small></label>
-                          <input disabled="" id="disabledinput" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $user; ?>" required>
+                          <input disabled="" id="disabledinput" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($user); ?>" required>
                         </div>
 
                         <div class="form-group">
                           <label class="control-label">Password</label>
-                          <input type="password" name="pass" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $pass; ?>" required>
+                          <input type="password" name="pass" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($pass); ?>" required>
                         </div>
 
                         <div class="form-group">
                           <label class="control-label">Email Admin</label>
-                          <input type="text" name="email" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $email; ?>" required>
+                          <input type="text" name="email" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($email); ?>" required>
                         </div>
                         
                         <div class="form-group">
                           <label class="control-label">Nombor Talian Admin <small>tanpa (-)</small></label>
-                          <input type="text" name="notel" class="form-control1 ng-invalid ng-invalid-required ng-valid-pattern ng-touched" ng-model="model.number" ng-pattern="/[0-9]/" value="<?php echo $notel; ?>" required>
+                          <input type="text" name="notel" class="form-control1 ng-invalid ng-invalid-required ng-valid-pattern ng-touched" ng-model="model.number" ng-pattern="/[0-9]/" value="<?php echo eh($notel); ?>" required>
                         </div>
 
             <!-- submit and reset-->
@@ -298,17 +298,17 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
 ?>
 							      <tbody>
 							        <tr>
-							          <th scope="row"><?php echo $no; ?></th>
-							          <td><?php echo $dataGuna['kodkursus']; ?></td>
-							          <td><?php echo $dataGuna['namakursus']; ?></td>
-							          <td><?php echo $dataGuna['semester']; ?></td>
-							          <td><?php echo $dataGuna['keterangan']; ?></td>
-							          <td><a class="btn btn-sm btn-info" data-toggle="modal" data-target="#myModal<?php echo $dataGuna['idkursus']; ?>"><i class="fa fa-pencil"></i></a>
+							          <th scope="row"><?php echo eh($no); ?></th>
+							          <td><?php echo eh($dataGuna['kodkursus']); ?></td>
+							          <td><?php echo eh($dataGuna['namakursus']); ?></td>
+							          <td><?php echo eh($dataGuna['semester']); ?></td>
+							          <td><?php echo eh($dataGuna['keterangan']); ?></td>
+							          <td><a class="btn btn-sm btn-info" data-toggle="modal" data-target="#myModal<?php echo eh($dataGuna['idkursus']); ?>"><i class="fa fa-pencil"></i></a>
 
                     
      
      <!--modal start-->
-        <div class="modal fade" id="myModal<?php echo $dataGuna['idkursus']; ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
+        <div class="modal fade" id="myModal<?php echo eh($dataGuna['idkursus']); ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
           <div class="modal-dialog">
             <div class="modal-content">
                   <div class="modal-header">
@@ -319,7 +319,7 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
                       <p>
                         <fieldset> 
                           
-                          <form action="simpaneditadmin.php" method="post">
+                          <form action="simpaneditadmin.php" method="post"><?php echo csrf_field(); ?>
                           <?php  
                                    
                                    $pat = $dataGuna['idkursus'];
@@ -349,22 +349,22 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
                                     }
                           ?>
                            
-                              <input type="hidden" name="idpat" value="<?php echo $pat; ?>">
+                              <input type="hidden" name="idpat" value="<?php echo eh($pat); ?>">
 
                               <div class="form-group">
                                 <h2>Maklumat Kursus</h2>
                                 <label class="control-label">Kod Kursus <small>*Tanpa jarak</small></label>
-                                <input type="text" name="kodkursus" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $kodk; ?>" required>
+                                <input type="text" name="kodkursus" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($kodk); ?>" required>
                               </div>
                               <div class="form-group">
                                 <label class="control-label">Nama Kursus</label>
-                                <input type="text" name="namakursus" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $namak; ?>" required>
+                                <input type="text" name="namakursus" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($namak); ?>" required>
                               </div>
 
                               <div class="form-group">
                                 <label for="semester">Semester</label>
                                   <select id="Semester" name="semester" class="form-control1 ng-invalid ng-invalid-required">
-                                  <option value="<?php echo $sem; ?>"><?php echo $sem; ?> <small>(updated)</small></option>
+                                  <option value="<?php echo eh($sem); ?>"><?php echo eh($sem); ?> <small>(updated)</small></option>
                                   <option value="DVM1">1 Diploma</option>
                                   <option value="DVM2">2 Diploma</option>
                                   <option value="DVM3">3 Diploma</option>
@@ -376,7 +376,7 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
 
                               <div class="form-group">
                                 <label for="Keterangan" class="control-label">Keterangan</label>
-                                <input type="text" name="keterangan" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $tentang; ?>" placeholder="Maklumat atau penerangan ringkas tentang kursus tersebut." required>
+                                <input type="text" name="keterangan" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($tentang); ?>" placeholder="Maklumat atau penerangan ringkas tentang kursus tersebut." required>
                               </div>
                       </p>
 
@@ -384,33 +384,33 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
                           <div class="form-group">
                                   <h2>Hasil Pembelajaran Kursus</h2><br>
                                 <label class="control-label"><strong>CLO 1</strong></label>
-                                <input type="text" name="clo1" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl1; ?>" placeholder="Course Learning Outcome 1" required><br><br>
+                                <input type="text" name="clo1" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl1); ?>" placeholder="Course Learning Outcome 1" required><br><br>
 
-                                <input type="text" name="c1s1" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl1s1; ?>" placeholder="Soalan 1" required><br><br>
+                                <input type="text" name="c1s1" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl1s1); ?>" placeholder="Soalan 1" required><br><br>
 
-                                <input type="text" name="c1s2" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl1s2; ?>" placeholder="Soalan 2" required><br><br>
+                                <input type="text" name="c1s2" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl1s2); ?>" placeholder="Soalan 2" required><br><br>
 
-                                <input type="text" name="c1s3" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl1s3; ?>" placeholder="Soalan 3" required><br><br>
+                                <input type="text" name="c1s3" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl1s3); ?>" placeholder="Soalan 3" required><br><br>
 
                                 <!--clo2-->
                                 <label class="control-label"><strong>CLO 2</strong></label>
-                                <input type="text" name="clo2" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl2; ?>" placeholder="Course Learning Outcome 2" required><br><br>
+                                <input type="text" name="clo2" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl2); ?>" placeholder="Course Learning Outcome 2" required><br><br>
 
-                                <input type="text" name="c2s1" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl2s1; ?>" placeholder="Soalan 1" required><br><br>
+                                <input type="text" name="c2s1" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl2s1); ?>" placeholder="Soalan 1" required><br><br>
 
-                                <input type="text" name="c2s2" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl2s2; ?>" placeholder="Soalan 2" required><br><br>
+                                <input type="text" name="c2s2" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl2s2); ?>" placeholder="Soalan 2" required><br><br>
 
-                                <input type="text" name="c2s3" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl2s3; ?>" placeholder="Soalan 3" required><br><br>
+                                <input type="text" name="c2s3" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl2s3); ?>" placeholder="Soalan 3" required><br><br>
 
                                 <!--clo3-->
                                 <label class="control-label"><strong>CLO 3</strong></label>
-                                <input type="text" name="clo3" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl3; ?>" placeholder="Course Learning Outcome 3" required><br><br>
+                                <input type="text" name="clo3" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl3); ?>" placeholder="Course Learning Outcome 3" required><br><br>
 
-                                <input type="text" name="c3s1" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl3s1; ?>" placeholder="Soalan 1" required><br><br>
+                                <input type="text" name="c3s1" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl3s1); ?>" placeholder="Soalan 1" required><br><br>
 
-                                <input type="text" name="c3s2" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl3s2; ?>" placeholder="Soalan 2" required><br><br>
+                                <input type="text" name="c3s2" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl3s2); ?>" placeholder="Soalan 2" required><br><br>
 
-                                <input type="text" name="c3s3" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $cl3s3; ?>" placeholder="Soalan 3" required>
+                                <input type="text" name="c3s3" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($cl3s3); ?>" placeholder="Soalan 3" required>
                           </div>
                     </div>
 
@@ -425,7 +425,7 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
         </div> <!--modal end-->
 
 										&nbsp|&nbsp
-										<a type="submit" data-confirm="Adakah anda pasti?" class="btn btn-sm btn-danger" href="deleteadmin.php?id_del=<?php echo $dataGuna['idkursus']; ?>"><i class="fa fa-trash-o"></i></a>
+										<a type="submit" data-confirm="Adakah anda pasti?" class="btn btn-sm btn-danger" href="deleteadmin.php?id_del=<?php echo eh($dataGuna['idkursus']); ?>"><i class="fa fa-trash-o"></i></a>
 									</td>
 
 							        </tr>
@@ -485,18 +485,18 @@ while($dataUser = mysqli_fetch_array($kpd)) {
 ?>
                     <tbody>
                       <tr>
-                        <th scope="row"><?php echo $no; ?></th>
-                        <td><?php echo $dataUser['username']; ?></td>
-                        <td><?php echo $dataUser['fullname']; ?></td>
-                        <td><?php echo $dataUser['nomatrik']; ?></td>
-                        <td><?php echo $dataUser['email']; ?></td>
-                        <td><?php echo $dataUser['sesi']; ?></td>
-                        <td><a class="btn btn-sm btn-info" data-toggle="modal" data-target="#myModal<?php echo $dataUser['id']; ?>"><i class="fa fa-pencil"></i></a>
+                        <th scope="row"><?php echo eh($no); ?></th>
+                        <td><?php echo eh($dataUser['username']); ?></td>
+                        <td><?php echo eh($dataUser['fullname']); ?></td>
+                        <td><?php echo eh($dataUser['nomatrik']); ?></td>
+                        <td><?php echo eh($dataUser['email']); ?></td>
+                        <td><?php echo eh($dataUser['sesi']); ?></td>
+                        <td><a class="btn btn-sm btn-info" data-toggle="modal" data-target="#myModal<?php echo eh($dataUser['id']); ?>"><i class="fa fa-pencil"></i></a>
 
                     
      
      <!--modal start-->
-        <div class="modal fade" id="myModal<?php echo $dataUser['id']; ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
+        <div class="modal fade" id="myModal<?php echo eh($dataUser['id']); ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
           <div class="modal-dialog">
             <div class="modal-content">
                   <div class="modal-header">
@@ -515,7 +515,7 @@ while($dataUser = mysqli_fetch_array($kpd)) {
                           </script>
                           -->
                           
-                          <form action="simpaneditadmin2.php" method="post">
+                          <form action="simpaneditadmin2.php" method="post"><?php echo csrf_field(); ?>
                           <?php  
                                    
                                    $papa = $dataUser['id'];
@@ -532,28 +532,28 @@ while($dataUser = mysqli_fetch_array($kpd)) {
                                     }
                           ?>
                            
-                              <input type="hidden" name="papa2" value="<?php echo $papa; ?>">
+                              <input type="hidden" name="papa2" value="<?php echo eh($papa); ?>">
 
                            <!--mula form-->
 
                         <div class="form-group">
                           <label class="control-label">Password</label>
-                          <input type="password" name="pass" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $passUser; ?>" required>
+                          <input type="password" name="pass" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($passUser); ?>" required>
                         </div>
 
                         <div class="form-group">
                           <label class="control-label">Nama Penuh</label>
-                          <input type="text" name="fname" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $fnameUser; ?>" required>
+                          <input type="text" name="fname" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($fnameUser); ?>" required>
                         </div>
                         
                         <div class="form-group">
                           <label class="control-label">Nombor Matrik <small>tanpa (-)</small></label>
-                          <input type="text" name="matrik" class="form-control1 ng-invalid ng-invalid-required ng-valid-pattern ng-touched" ng-model="model.number" ng-pattern="/[0-9]/" value="<?php echo $matrikUser; ?>" required>
+                          <input type="text" name="matrik" class="form-control1 ng-invalid ng-invalid-required ng-valid-pattern ng-touched" ng-model="model.number" ng-pattern="/[0-9]/" value="<?php echo eh($matrikUser); ?>" required>
                         </div>
 
                         <div class="form-group">
                           <label class="control-label">Email</label>
-                          <input type="email" name="email" class="form-control1 ng-invalid ng-valid-email ng-invalid-required ng-touched" ng-model="model.email" value="<?php echo $emailUser; ?>" required>
+                          <input type="email" name="email" class="form-control1 ng-invalid ng-valid-email ng-invalid-required ng-touched" ng-model="model.email" value="<?php echo eh($emailUser); ?>" required>
                         </div>
 
                         <!--dropdown menu-->
@@ -561,7 +561,7 @@ while($dataUser = mysqli_fetch_array($kpd)) {
                           <label class="control-label">Sesi Pengajian</label>
                             <select class="form-control1 ng-invalid ng-invalid-required" name="sesi" ng-model="model.select" required>
 
-                                    <option value="<?php echo $sesiUser; ?>"><?php echo $sesiUser; ?> <small>(updated)</small></option>
+                                    <option value="<?php echo eh($sesiUser); ?>"><?php echo eh($sesiUser); ?> <small>(updated)</small></option>
                                     <option value="1/<?php echo date('Y'); ?>">1/<?php echo date('Y'); ?></option>
                                     <option value="2/<?php echo date('Y'); ?>">2/<?php echo date('Y'); ?></option>
                                </select>
@@ -587,7 +587,7 @@ while($dataUser = mysqli_fetch_array($kpd)) {
         </div> <!--modal end-->
 
                     &nbsp|&nbsp
-                    <a type="submit" data-confirm="Adakah anda betul-betul pasti?" class="btn btn-sm btn-danger" href="deleteadmin.php?id_del=<?php echo $dataUser['id']; ?>"><i class="fa fa-trash-o"></i></a>
+                    <a type="submit" data-confirm="Adakah anda betul-betul pasti?" class="btn btn-sm btn-danger" href="deleteadmin.php?id_del=<?php echo eh($dataUser['id']); ?>"><i class="fa fa-trash-o"></i></a>
                   </td>
 
                       </tr>
@@ -633,5 +633,6 @@ $no++;
     <script src="js/metisMenu.min.js"></script>
     <script src="js/custom.js"></script>
 
+<?php include __DIR__ . '/csrf_js.php'; ?>
 </body>
 </html>

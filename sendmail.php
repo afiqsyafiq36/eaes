@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/auth.php';
+csrf_check();
 include "sambung.php";
 
 
@@ -23,7 +25,7 @@ $msg= "Dear $name,\n$user_email is requesting to $subject";
 ini_set('SMTP','smtp.mailspons.com');
 ini_set('smtp_port',25);
 mail($user_email, $subject, $msg, 'From:' . $user_email);
-echo 'Email sent to: ' . $email. '<br>';
+echo 'Email sent to: ' . eh($email) . '<br>';
 }
 
 //Block 8

@@ -124,17 +124,17 @@ include "Quser.php";
           <!-- User Account: style can be found in dropdown.less -->
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-              <img src="<?= $imgPath; ?>" class="user-image" alt="User Image">
-              <span class="hidden-xs"><?php echo $_SESSION['fullname']; ?></span>
+              <img src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
+              <span class="hidden-xs"><?php echo eh($_SESSION['fullname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
-                <img src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+                <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
 
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - Lecturer
-                  <small><?php echo $_SESSION['email']; ?></small><br>
+                  <?php echo eh($_SESSION['uname']); ?> - Lecturer
+                  <small><?php echo eh($_SESSION['email']); ?></small><br>
                 </p>
               </li>
               <!--menu body-->
@@ -164,10 +164,10 @@ include "Quser.php";
       <!-- Sidebar user panel -->
       <div class="user-panel">
         <div class="pull-left image">
-          <img src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+          <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
         </div>
         <div class="pull-left info">
-          <p><?php echo wordwrap($_SESSION['fullname'],22,"<br>\n"); ?></p>
+          <p><?php echo wordwrap(eh($_SESSION['fullname']),22,"<br>\n"); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>
@@ -256,31 +256,31 @@ include "Quser.php";
   <!-- Custom Tabs -->
           <div class="nav-tabs-custom">
             <ul class="nav nav-tabs">
-              <li class="active"><a href="#tab_1" data-toggle="tab"><?php echo $mata1['kodkursus']; ?></a></li>
-              <li><a href="#tab_2" data-toggle="tab"><?php echo $mata2['kodkursus']; ?></a></li>
-              <li><a href="#tab_3" data-toggle="tab"><?php echo $mata3['kodkursus']; ?></a></li>
-              <li><a href="#tab_4" data-toggle="tab"><?php echo $mata4['kodkursus']; ?></a></li>
-              <li><a href="#tab_5" data-toggle="tab"><?php echo $mata5['kodkursus']; ?></a></li>
+              <li class="active"><a href="#tab_1" data-toggle="tab"><?php echo eh($mata1['kodkursus']); ?></a></li>
+              <li><a href="#tab_2" data-toggle="tab"><?php echo eh($mata2['kodkursus']); ?></a></li>
+              <li><a href="#tab_3" data-toggle="tab"><?php echo eh($mata3['kodkursus']); ?></a></li>
+              <li><a href="#tab_4" data-toggle="tab"><?php echo eh($mata4['kodkursus']); ?></a></li>
+              <li><a href="#tab_5" data-toggle="tab"><?php echo eh($mata5['kodkursus']); ?></a></li>
             </ul>
             <div class="tab-content">
               <div class="tab-pane active" id="tab_1">
-                    <h4><?php echo $mata1['kodkursus'].' '.$mata1['namakursus']; ?></h4>
+                    <h4><?php echo eh($mata1['kodkursus'].' '.$mata1['namakursus']); ?></h4>
               </div>
               <!-- /.tab-pane -->
               <div class="tab-pane" id="tab_2">
-                    <h4><?php echo $mata2['kodkursus'].' '.$mata2['namakursus']; ?></h4>
+                    <h4><?php echo eh($mata2['kodkursus'].' '.$mata2['namakursus']); ?></h4>
               </div>
               <!-- /.tab-pane -->
               <div class="tab-pane" id="tab_3">
-                    <h4><?php echo $mata3['kodkursus'].' '.$mata3['namakursus']; ?></h4>
+                    <h4><?php echo eh($mata3['kodkursus'].' '.$mata3['namakursus']); ?></h4>
               </div>
               <!-- /.tab-pane -->
               <div class="tab-pane" id="tab_4">
-                    <h4><?php echo $mata4['kodkursus'].' '.$mata4['namakursus']; ?></h4>
+                    <h4><?php echo eh($mata4['kodkursus'].' '.$mata4['namakursus']); ?></h4>
               </div>
               <!-- /.tab-pane -->
               <div class="tab-pane" id="tab_5">
-                    <h4><?php echo $mata5['kodkursus'].' '.$mata5['namakursus']; ?></h4>
+                    <h4><?php echo eh($mata5['kodkursus'].' '.$mata5['namakursus']); ?></h4>
               </div>
               <!-- /.tab-pane -->
             </div>
@@ -311,14 +311,14 @@ include "Quser.php";
                             <medium>
                                 <td>Nama Kursus</td>
                                 <td> : </td>
-                                <td><?php echo $mata1['namakursus']; ?></td>
+                                <td><?php echo eh($mata1['namakursus']); ?></td>
                             </medium>
                         </tr>
                         <tr>
                             <medium>
                                 <td>Kod Kursus</td>
                                 <td> : </td>
-                                <td><?php echo $mata1['kodkursus']; ?></td>
+                                <td><?php echo eh($mata1['kodkursus']); ?></td>
                             </medium>
                         </tr>
                         <tr>
@@ -340,21 +340,21 @@ include "Quser.php";
                               <medium>
                                           <td>CLO 1</td>
                                           <td>:</td>
-                                          <td><?php echo $mata1['CLO1']; ?></td>
+                                          <td><?php echo eh($mata1['CLO1']); ?></td>
                               </medium>
                             </tr>
                             <tr>
                               <medium>
                                           <td>CLO 2</td>
                                           <td>:</td>
-                                          <td><?php echo $mata1['CLO2']; ?></td>
+                                          <td><?php echo eh($mata1['CLO2']); ?></td>
                               </medium>
                             </tr>
                             <tr>
                               <medium>
                                           <td>CLO 3</td>
                                           <td>:</td>
-                                          <td><?php echo $mata1['CLO3']; ?></td>
+                                          <td><?php echo eh($mata1['CLO3']); ?></td>
                               </medium>
                             </tr>
                       </table><br>
@@ -392,24 +392,24 @@ include "Quser.php";
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO1</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata1['C1S1']; ?></td>
-                                    <td><center><?php echo $entA1S1; ?></center></td>
-                                    <td><center><?php echo $extA1S1; ?></center></td>
+                                    <td><?php echo eh($mata1['C1S1']); ?></td>
+                                    <td><center><?php echo eh($entA1S1); ?></center></td>
+                                    <td><center><?php echo eh($extA1S1); ?></center></td>
                                   </tr>
                                   <tr>
 
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata1['C1S2']; ?></td>
-                                    <td><center><?php echo $entA1S2; ?></center></td>
-                                    <td><center><?php echo $extA1S2; ?></center></td>
+                                    <td><?php echo eh($mata1['C1S2']); ?></td>
+                                    <td><center><?php echo eh($entA1S2); ?></center></td>
+                                    <td><center><?php echo eh($extA1S2); ?></center></td>
 
                                   </tr>
                                   <tr>
 
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata1['C1S3']; ?></td>
-                                    <td><center><?php echo $entA1S3; ?></center></td>
-                                    <td><center><?php echo $extA1S3; ?></center></td>
+                                    <td><?php echo eh($mata1['C1S3']); ?></td>
+                                    <td><center><?php echo eh($entA1S3); ?></center></td>
+                                    <td><center><?php echo eh($extA1S3); ?></center></td>
 
                                   </tr>
 
@@ -418,24 +418,24 @@ include "Quser.php";
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO2</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata1['C2S1']; ?></td>
-                                    <td><center><?php echo $entA2S1; ?></center></td>
-                                    <td><center><?php echo $extA2S1; ?></center></td>
+                                    <td><?php echo eh($mata1['C2S1']); ?></td>
+                                    <td><center><?php echo eh($entA2S1); ?></center></td>
+                                    <td><center><?php echo eh($extA2S1); ?></center></td>
                                   </tr>
                                   <tr>
 
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata1['C2S2']; ?></td>
-                                    <td><center><?php echo $entA2S2; ?></center></td>
-                                    <td><center><?php echo $extA2S2; ?></center></td>
+                                    <td><?php echo eh($mata1['C2S2']); ?></td>
+                                    <td><center><?php echo eh($entA2S2); ?></center></td>
+                                    <td><center><?php echo eh($extA2S2); ?></center></td>
 
                                   </tr>
                                   <tr>
 
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata1['C2S3']; ?></td>
-                                    <td><center><?php echo $entA2S3; ?></center></td>
-                                    <td><center><?php echo $extA2S3; ?></center></td>
+                                    <td><?php echo eh($mata1['C2S3']); ?></td>
+                                    <td><center><?php echo eh($entA2S3); ?></center></td>
+                                    <td><center><?php echo eh($extA2S3); ?></center></td>
 
                                   </tr>
                                   <!-- CLO3-->
@@ -444,25 +444,25 @@ include "Quser.php";
 
                                     <td rowspan="3"><center><br><br>CLO3</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata1['C3S1']; ?></td>
-                                    <td><center><?php echo $entA3S1; ?></center></td>
-                                    <td><center><?php echo $extA3S1; ?></center></td>
+                                    <td><?php echo eh($mata1['C3S1']); ?></td>
+                                    <td><center><?php echo eh($entA3S1); ?></center></td>
+                                    <td><center><?php echo eh($extA3S1); ?></center></td>
 
                                   </tr>
                                   <tr>
 
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata1['C3S2']; ?></td>
-                                    <td><center><?php echo $entA3S2; ?></center></td>
-                                    <td><center><?php echo $extA3S2; ?></center></td>
+                                    <td><?php echo eh($mata1['C3S2']); ?></td>
+                                    <td><center><?php echo eh($entA3S2); ?></center></td>
+                                    <td><center><?php echo eh($extA3S2); ?></center></td>
 
                                   </tr>
                                   <tr>
 
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata1['C3S3']; ?></td>
-                                    <td><center><?php echo $entA3S3; ?></center></td>
-                                    <td><center><?php echo $extA3S3; ?></center></td>
+                                    <td><?php echo eh($mata1['C3S3']); ?></td>
+                                    <td><center><?php echo eh($entA3S3); ?></center></td>
+                                    <td><center><?php echo eh($extA3S3); ?></center></td>
 
                                   </tr>
                                 </tbody>
@@ -497,14 +497,14 @@ include "Quser.php";
                             <medium>
                                 <td>Nama Kursus</td>
                                 <td> : </td>
-                                <td><?php echo $mata2['namakursus']; ?></td>
+                                <td><?php echo eh($mata2['namakursus']); ?></td>
                             </medium>
                         </tr>
                         <tr>
                             <medium>
                                 <td>Kod Kursus</td>
                                 <td> : </td>
-                                <td><?php echo $mata2['kodkursus']; ?></td>
+                                <td><?php echo eh($mata2['kodkursus']); ?></td>
                             </medium>
                         </tr>
                         <tr>
@@ -526,21 +526,21 @@ include "Quser.php";
                               <medium>
                                           <td>CLO 1</td>
                                           <td>:</td>
-                                          <td><?php echo $mata2['CLO1']; ?></td>
+                                          <td><?php echo eh($mata2['CLO1']); ?></td>
                               </medium>
                             </tr>
                             <tr>
                               <medium>
                                           <td>CLO 2</td>
                                           <td>:</td>
-                                          <td><?php echo $mata2['CLO2']; ?></td>
+                                          <td><?php echo eh($mata2['CLO2']); ?></td>
                               </medium>
                             </tr>
                             <tr>
                               <medium>
                                           <td>CLO 3</td>
                                           <td>:</td>
-                                          <td><?php echo $mata2['CLO3']; ?></td>
+                                          <td><?php echo eh($mata2['CLO3']); ?></td>
                               </medium>
                             </tr>
                       </table><br>
@@ -579,25 +579,25 @@ include "Quser.php";
 
                                     <td rowspan="3"><center><br><br>CLO1</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata2['C1S1']; ?></td>
-                                    <td><center><?php echo $entB1S1; ?></center></td>
-                                    <td><center><?php echo $extB1S1; ?></center></td>
+                                    <td><?php echo eh($mata2['C1S1']); ?></td>
+                                    <td><center><?php echo eh($entB1S1); ?></center></td>
+                                    <td><center><?php echo eh($extB1S1); ?></center></td>
 
                                   </tr>
                                   <tr>
 
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata2['C1S2']; ?></td>
-                                    <td><center><?php echo $entB1S2; ?></center></td>
-                                    <td><center><?php echo $extB1S2; ?></center></td>
+                                    <td><?php echo eh($mata2['C1S2']); ?></td>
+                                    <td><center><?php echo eh($entB1S2); ?></center></td>
+                                    <td><center><?php echo eh($extB1S2); ?></center></td>
 
                                   </tr>
                                   <tr>
 
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata2['C1S3']; ?></td>
-                                    <td><center><?php echo $entB1S3; ?></center></td>
-                                    <td><center><?php echo $extB1S3; ?></center></td>
+                                    <td><?php echo eh($mata2['C1S3']); ?></td>
+                                    <td><center><?php echo eh($entB1S3); ?></center></td>
+                                    <td><center><?php echo eh($extB1S3); ?></center></td>
 
                                   </tr>
 
@@ -608,32 +608,32 @@ include "Quser.php";
 
                                     <td><center>1.</center></td>
 
-                                    <td><?php echo $mata2['C2S1']; ?></td>
+                                    <td><?php echo eh($mata2['C2S1']); ?></td>
 
-                                    <td><center><?php echo $entB2S1; ?></center></td>
+                                    <td><center><?php echo eh($entB2S1); ?></center></td>
 
-                                    <td><center><?php echo $extB2S1; ?></center></td>
+                                    <td><center><?php echo eh($extB2S1); ?></center></td>
                                   </tr>
                                   <tr>
 
                                     <td><center>2.</center></td>
 
-                                    <td><?php echo $mata2['C2S2']; ?></td>
+                                    <td><?php echo eh($mata2['C2S2']); ?></td>
 
-                                    <td><center><?php echo $entB2S2; ?></center></td>
+                                    <td><center><?php echo eh($entB2S2); ?></center></td>
 
-                                    <td><center><?php echo $extB2S2; ?></center></td>
+                                    <td><center><?php echo eh($extB2S2); ?></center></td>
 
                                   </tr>
                                   <tr>
 
                                     <td><center>3.</center></td>
 
-                                    <td><?php echo $mata2['C2S3']; ?></td>
+                                    <td><?php echo eh($mata2['C2S3']); ?></td>
 
-                                    <td><center><?php echo $entB2S3; ?></center></td>
+                                    <td><center><?php echo eh($entB2S3); ?></center></td>
 
-                                    <td><center><?php echo $extB2S3; ?></center></td>
+                                    <td><center><?php echo eh($extB2S3); ?></center></td>
 
 
                                   </tr>
@@ -645,33 +645,33 @@ include "Quser.php";
 
                                     <td><center>1.</center></td>
 
-                                    <td><?php echo $mata2['C3S1']; ?></td>
+                                    <td><?php echo eh($mata2['C3S1']); ?></td>
 
-                                    <td><center><?php echo $entB3S1; ?></center></td>
+                                    <td><center><?php echo eh($entB3S1); ?></center></td>
 
-                                    <td><center><?php echo $extB3S1; ?></center></td>
+                                    <td><center><?php echo eh($extB3S1); ?></center></td>
 
                                   </tr>
                                   <tr>
 
                                     <td><center>2.</center></td>
 
-                                    <td><?php echo $mata2['C3S2']; ?></td>
+                                    <td><?php echo eh($mata2['C3S2']); ?></td>
 
-                                    <td><center><?php echo $entB3S2; ?></center></td>
+                                    <td><center><?php echo eh($entB3S2); ?></center></td>
 
-                                    <td><center><?php echo $extB3S2; ?></center></td>
+                                    <td><center><?php echo eh($extB3S2); ?></center></td>
 
                                   </tr>
                                   <tr>
 
                                     <td><center>3.</center></td>
 
-                                    <td><?php echo $mata2['C3S3']; ?></td>
+                                    <td><?php echo eh($mata2['C3S3']); ?></td>
 
-                                    <td><center><?php echo $entB3S3; ?></center></td>
+                                    <td><center><?php echo eh($entB3S3); ?></center></td>
 
-                                    <td><center><?php echo $extB3S3; ?></center></td>
+                                    <td><center><?php echo eh($extB3S3); ?></center></td>
 
                                   </tr>
                                 </tbody>
@@ -703,14 +703,14 @@ include "Quser.php";
                             <medium>
                                 <td>Nama Kursus</td>
                                 <td> : </td>
-                                <td><?php echo $mata3['namakursus']; ?></td>
+                                <td><?php echo eh($mata3['namakursus']); ?></td>
                             </medium>
                         </tr>
                         <tr>
                             <medium>
                                 <td>Kod Kursus</td>
                                 <td> : </td>
-                                <td><?php echo $mata3['kodkursus']; ?></td>
+                                <td><?php echo eh($mata3['kodkursus']); ?></td>
                             </medium>
                         </tr>
                         <tr>
@@ -734,21 +734,21 @@ include "Quser.php";
                               <medium>
                                           <td>CLO 1</td>
                                           <td>:</td>
-                                          <td><?php echo $mata3['CLO1']; ?></td>
+                                          <td><?php echo eh($mata3['CLO1']); ?></td>
                               </medium>
                             </tr>
                             <tr>
                               <medium>
                                           <td>CLO 2</td>
                                           <td>:</td>
-                                          <td><?php echo $mata3['CLO2']; ?></td>
+                                          <td><?php echo eh($mata3['CLO2']); ?></td>
                               </medium>
                             </tr>
                             <tr>
                               <medium>
                                           <td>CLO 3</td>
                                           <td>:</td>
-                                          <td><?php echo $mata3['CLO3']; ?></td>
+                                          <td><?php echo eh($mata3['CLO3']); ?></td>
                               </medium>
                             </tr>
                       </table><br>
@@ -784,66 +784,66 @@ include "Quser.php";
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO1</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata3['C1S1']; ?></td>
-                                    <td><center><?php echo $entC1S1; ?></center></td>
-                                    <td><center><?php echo $extC1S1; ?></center></td>
+                                    <td><?php echo eh($mata3['C1S1']); ?></td>
+                                    <td><center><?php echo eh($entC1S1); ?></center></td>
+                                    <td><center><?php echo eh($extC1S1); ?></center></td>
                                   </tr>
 
                                   <tr>
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata3['C1S2']; ?></td>
-                                    <td><center><?php echo $entC1S2; ?></center></td>
-                                    <td><center><?php echo $extC1S2; ?></center></td>
+                                    <td><?php echo eh($mata3['C1S2']); ?></td>
+                                    <td><center><?php echo eh($entC1S2); ?></center></td>
+                                    <td><center><?php echo eh($extC1S2); ?></center></td>
                                   </tr>
                                   <tr>
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata3['C1S3']; ?></td>
-                                    <td><center><?php echo $entC1S3; ?></center></td>
-                                    <td><center><?php echo $extC1S3; ?></center></td>
+                                    <td><?php echo eh($mata3['C1S3']); ?></td>
+                                    <td><center><?php echo eh($entC1S3); ?></center></td>
+                                    <td><center><?php echo eh($extC1S3); ?></center></td>
                                   </tr>
 
                                   <!--clo2-->
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO2</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata3['C2S1']; ?></td>
-                                    <td><center><?php echo $entC2S1; ?></center></td>
-                                    <td><center><?php echo $extC2S1; ?></center></td>
+                                    <td><?php echo eh($mata3['C2S1']); ?></td>
+                                    <td><center><?php echo eh($entC2S1); ?></center></td>
+                                    <td><center><?php echo eh($extC2S1); ?></center></td>
                                   </tr>
 
                                   <tr>
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata3['C2S2']; ?></td>
-                                    <td><center><?php echo $entC2S2; ?></center></td>
-                                    <td><center><?php echo $extC2S2; ?></center></td>
+                                    <td><?php echo eh($mata3['C2S2']); ?></td>
+                                    <td><center><?php echo eh($entC2S2); ?></center></td>
+                                    <td><center><?php echo eh($extC2S2); ?></center></td>
                                   </tr>
                                   <tr>
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata3['C2S3']; ?></td>
-                                    <td><center><?php echo $entC2S3; ?></center></td>
-                                    <td><center><?php echo $extC2S3; ?></center></td>
+                                    <td><?php echo eh($mata3['C2S3']); ?></td>
+                                    <td><center><?php echo eh($entC2S3); ?></center></td>
+                                    <td><center><?php echo eh($extC2S3); ?></center></td>
                                   </tr>
 
                                   <!-- CLO3-->
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO3</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata3['C3S1']; ?></td>
-                                    <td><center><?php echo $entC3S1; ?></center></td>
-                                    <td><center><?php echo $extC3S1; ?></center></td>
+                                    <td><?php echo eh($mata3['C3S1']); ?></td>
+                                    <td><center><?php echo eh($entC3S1); ?></center></td>
+                                    <td><center><?php echo eh($extC3S1); ?></center></td>
                                   </tr>
 
                                   <tr>
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata3['C3S2']; ?></td>
-                                    <td><center><?php echo $entC3S2; ?></center></td>
-                                    <td><center><?php echo $extC3S2; ?></center></td>
+                                    <td><?php echo eh($mata3['C3S2']); ?></td>
+                                    <td><center><?php echo eh($entC3S2); ?></center></td>
+                                    <td><center><?php echo eh($extC3S2); ?></center></td>
                                   </tr>
                                   <tr>
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata3['C3S3']; ?></td>
-                                    <td><center><?php echo $entC3S3; ?></center></td>
-                                    <td><center><?php echo $extC3S3; ?></center></td>
+                                    <td><?php echo eh($mata3['C3S3']); ?></td>
+                                    <td><center><?php echo eh($entC3S3); ?></center></td>
+                                    <td><center><?php echo eh($extC3S3); ?></center></td>
                                   </tr>
 
 
@@ -875,14 +875,14 @@ include "Quser.php";
                             <medium>
                                 <td>Nama Kursus</td>
                                 <td> : </td>
-                                <td><?php echo $mata4['namakursus']; ?></td>
+                                <td><?php echo eh($mata4['namakursus']); ?></td>
                             </medium>
                         </tr>
                         <tr>
                             <medium>
                                 <td>Kod Kursus</td>
                                 <td> : </td>
-                                <td><?php echo $mata4['kodkursus']; ?></td>
+                                <td><?php echo eh($mata4['kodkursus']); ?></td>
                             </medium>
                         </tr>
                         <tr>
@@ -906,21 +906,21 @@ include "Quser.php";
                               <medium>
                                           <td>CLO 1</td>
                                           <td>:</td>
-                                          <td><?php echo $mata4['CLO1']; ?></td>
+                                          <td><?php echo eh($mata4['CLO1']); ?></td>
                               </medium>
                             </tr>
                             <tr>
                               <medium>
                                           <td>CLO 2</td>
                                           <td>:</td>
-                                          <td><?php echo $mata4['CLO2']; ?></td>
+                                          <td><?php echo eh($mata4['CLO2']); ?></td>
                               </medium>
                             </tr>
                             <tr>
                               <medium>
                                           <td>CLO 3</td>
                                           <td>:</td>
-                                          <td><?php echo $mata4['CLO3']; ?></td>
+                                          <td><?php echo eh($mata4['CLO3']); ?></td>
                               </medium>
                             </tr>
                       </table><br>
@@ -956,66 +956,66 @@ include "Quser.php";
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO1</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata4['C1S1']; ?></td>
-                                    <td><center><?php echo $entD1S1; ?></center></td>
-                                    <td><center><?php echo $extD1S1; ?></center></td>
+                                    <td><?php echo eh($mata4['C1S1']); ?></td>
+                                    <td><center><?php echo eh($entD1S1); ?></center></td>
+                                    <td><center><?php echo eh($extD1S1); ?></center></td>
                                   </tr>
 
                                   <tr>
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata4['C1S2']; ?></td>
-                                    <td><center><?php echo $entD1S2; ?></center></td>
-                                    <td><center><?php echo $extD1S2; ?></center></td>
+                                    <td><?php echo eh($mata4['C1S2']); ?></td>
+                                    <td><center><?php echo eh($entD1S2); ?></center></td>
+                                    <td><center><?php echo eh($extD1S2); ?></center></td>
                                   </tr>
                                   <tr>
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata4['C1S3']; ?></td>
-                                    <td><center><?php echo $entD1S3; ?></center></td>
-                                    <td><center><?php echo $extD1S3; ?></center></td>
+                                    <td><?php echo eh($mata4['C1S3']); ?></td>
+                                    <td><center><?php echo eh($entD1S3); ?></center></td>
+                                    <td><center><?php echo eh($extD1S3); ?></center></td>
                                   </tr>
 
                                   <!--clo2-->
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO2</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata4['C2S1']; ?></td>
-                                    <td><center><?php echo $entD2S1; ?></center></td>
-                                    <td><center><?php echo $extD2S1; ?></center></td>
+                                    <td><?php echo eh($mata4['C2S1']); ?></td>
+                                    <td><center><?php echo eh($entD2S1); ?></center></td>
+                                    <td><center><?php echo eh($extD2S1); ?></center></td>
                                   </tr>
 
                                   <tr>
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata4['C2S2']; ?></td>
-                                    <td><center><?php echo $entD2S2; ?></center></td>
-                                    <td><center><?php echo $extD2S2; ?></center></td>
+                                    <td><?php echo eh($mata4['C2S2']); ?></td>
+                                    <td><center><?php echo eh($entD2S2); ?></center></td>
+                                    <td><center><?php echo eh($extD2S2); ?></center></td>
                                   </tr>
                                   <tr>
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata4['C2S3']; ?></td>
-                                    <td><center><?php echo $entD2S3; ?></center></td>
-                                    <td><center><?php echo $extD2S3; ?></center></td>
+                                    <td><?php echo eh($mata4['C2S3']); ?></td>
+                                    <td><center><?php echo eh($entD2S3); ?></center></td>
+                                    <td><center><?php echo eh($extD2S3); ?></center></td>
                                   </tr>
 
                                   <!-- CLO3-->
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO3</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata4['C3S1']; ?></td>
-                                    <td><center><?php echo $entD3S1; ?></center></td>
-                                    <td><center><?php echo $extD3S1; ?></center></td>
+                                    <td><?php echo eh($mata4['C3S1']); ?></td>
+                                    <td><center><?php echo eh($entD3S1); ?></center></td>
+                                    <td><center><?php echo eh($extD3S1); ?></center></td>
                                   </tr>
 
                                   <tr>
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata4['C3S2']; ?></td>
-                                    <td><center><?php echo $entD3S2; ?></center></td>
-                                    <td><center><?php echo $extD3S2; ?></center></td>
+                                    <td><?php echo eh($mata4['C3S2']); ?></td>
+                                    <td><center><?php echo eh($entD3S2); ?></center></td>
+                                    <td><center><?php echo eh($extD3S2); ?></center></td>
                                   </tr>
                                   <tr>
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata4['C3S3']; ?></td>
-                                    <td><center><?php echo $entD3S3; ?></center></td>
-                                    <td><center><?php echo $extD3S3; ?></center></td>
+                                    <td><?php echo eh($mata4['C3S3']); ?></td>
+                                    <td><center><?php echo eh($entD3S3); ?></center></td>
+                                    <td><center><?php echo eh($extD3S3); ?></center></td>
                                   </tr>
 
 
@@ -1047,14 +1047,14 @@ include "Quser.php";
                             <medium>
                                 <td>Nama Kursus</td>
                                 <td> : </td>
-                                <td><?php echo $mata5['namakursus']; ?></td>
+                                <td><?php echo eh($mata5['namakursus']); ?></td>
                             </medium>
                         </tr>
                         <tr>
                             <medium>
                                 <td>Kod Kursus</td>
                                 <td> : </td>
-                                <td><?php echo $mata5['kodkursus']; ?></td>
+                                <td><?php echo eh($mata5['kodkursus']); ?></td>
                             </medium>
                         </tr>
                         <tr>
@@ -1078,21 +1078,21 @@ include "Quser.php";
                               <medium>
                                           <td>CLO 1</td>
                                           <td>:</td>
-                                          <td><?php echo $mata5['CLO1']; ?></td>
+                                          <td><?php echo eh($mata5['CLO1']); ?></td>
                               </medium>
                             </tr>
                             <tr>
                               <medium>
                                           <td>CLO 2</td>
                                           <td>:</td>
-                                          <td><?php echo $mata5['CLO2']; ?></td>
+                                          <td><?php echo eh($mata5['CLO2']); ?></td>
                               </medium>
                             </tr>
                             <tr>
                               <medium>
                                           <td>CLO 3</td>
                                           <td>:</td>
-                                          <td><?php echo $mata5['CLO3']; ?></td>
+                                          <td><?php echo eh($mata5['CLO3']); ?></td>
                               </medium>
                             </tr>
                       </table><br>
@@ -1128,66 +1128,66 @@ include "Quser.php";
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO1</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata5['C1S1']; ?></td>
-                                    <td><center><?php echo $entE1S1; ?></center></td>
-                                    <td><center><?php echo $extE1S1; ?></center></td>
+                                    <td><?php echo eh($mata5['C1S1']); ?></td>
+                                    <td><center><?php echo eh($entE1S1); ?></center></td>
+                                    <td><center><?php echo eh($extE1S1); ?></center></td>
                                   </tr>
 
                                   <tr>
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata5['C1S2']; ?></td>
-                                    <td><center><?php echo $entE1S2; ?></center></td>
-                                    <td><center><?php echo $extE1S2; ?></center></td>
+                                    <td><?php echo eh($mata5['C1S2']); ?></td>
+                                    <td><center><?php echo eh($entE1S2); ?></center></td>
+                                    <td><center><?php echo eh($extE1S2); ?></center></td>
                                   </tr>
                                   <tr>
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata5['C1S3']; ?></td>
-                                    <td><center><?php echo $entE1S3; ?></center></td>
-                                    <td><center><?php echo $extE1S3; ?></center></td>
+                                    <td><?php echo eh($mata5['C1S3']); ?></td>
+                                    <td><center><?php echo eh($entE1S3); ?></center></td>
+                                    <td><center><?php echo eh($extE1S3); ?></center></td>
                                   </tr>
 
                                   <!--clo2-->
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO2</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata5['C2S1']; ?></td>
-                                    <td><center><?php echo $entE2S1; ?></center></td>
-                                    <td><center><?php echo $extE2S1; ?></center></td>
+                                    <td><?php echo eh($mata5['C2S1']); ?></td>
+                                    <td><center><?php echo eh($entE2S1); ?></center></td>
+                                    <td><center><?php echo eh($extE2S1); ?></center></td>
                                   </tr>
 
                                   <tr>
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata5['C2S2']; ?></td>
-                                    <td><center><?php echo $entE2S2; ?></center></td>
-                                    <td><center><?php echo $extE2S2; ?></center></td>
+                                    <td><?php echo eh($mata5['C2S2']); ?></td>
+                                    <td><center><?php echo eh($entE2S2); ?></center></td>
+                                    <td><center><?php echo eh($extE2S2); ?></center></td>
                                   </tr>
                                   <tr>
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata5['C2S3']; ?></td>
-                                    <td><center><?php echo $entE2S3; ?></center></td>
-                                    <td><center><?php echo $extE2S3; ?></center></td>
+                                    <td><?php echo eh($mata5['C2S3']); ?></td>
+                                    <td><center><?php echo eh($entE2S3); ?></center></td>
+                                    <td><center><?php echo eh($extE2S3); ?></center></td>
                                   </tr>
 
                                   <!-- CLO3-->
                                   <tr>
                                     <td rowspan="3"><center><br><br>CLO3</center></td>
                                     <td><center>1.</center></td>
-                                    <td><?php echo $mata5['C3S1']; ?></td>
-                                    <td><center><?php echo $entE3S1; ?></center></td>
-                                    <td><center><?php echo $extE3S1; ?></center></td>
+                                    <td><?php echo eh($mata5['C3S1']); ?></td>
+                                    <td><center><?php echo eh($entE3S1); ?></center></td>
+                                    <td><center><?php echo eh($extE3S1); ?></center></td>
                                   </tr>
 
                                   <tr>
                                     <td><center>2.</center></td>
-                                    <td><?php echo $mata5['C3S2']; ?></td>
-                                    <td><center><?php echo $entE3S2; ?></center></td>
-                                    <td><center><?php echo $extE3S2; ?></center></td>
+                                    <td><?php echo eh($mata5['C3S2']); ?></td>
+                                    <td><center><?php echo eh($entE3S2); ?></center></td>
+                                    <td><center><?php echo eh($extE3S2); ?></center></td>
                                   </tr>
                                   <tr>
                                     <td><center>3.</center></td>
-                                    <td><?php echo $mata5['C3S3']; ?></td>
-                                    <td><center><?php echo $entE3S3; ?></center></td>
-                                    <td><center><?php echo $extE3S3; ?></center></td>
+                                    <td><?php echo eh($mata5['C3S3']); ?></td>
+                                    <td><center><?php echo eh($entE3S3); ?></center></td>
+                                    <td><center><?php echo eh($extE3S3); ?></center></td>
                                   </tr>
 
 
@@ -1260,12 +1260,12 @@ include "Quser.php";
      */
 //chart 1
 //Papar grafdka4213
-     var yg1 = "<?php echo $entk14213 ?>";
-     var yg2 = "<?php echo $entk24213 ?>";
-     var yg3 = "<?php echo $entk34213 ?>";
-     var yg4 = "<?php echo $extk14213 ?>";
-     var yg5 = "<?php echo $extk24213 ?>";
-     var yg6 = "<?php echo $extk34213 ?>";
+     var yg1 = "<?php echo ejs(eh($entk14213)) ?>";
+     var yg2 = "<?php echo ejs(eh($entk24213)) ?>";
+     var yg3 = "<?php echo ejs(eh($entk34213)) ?>";
+     var yg4 = "<?php echo ejs(eh($extk14213)) ?>";
+     var yg5 = "<?php echo ejs(eh($extk24213)) ?>";
+     var yg6 = "<?php echo ejs(eh($extk34213)) ?>";
 
     var areaChartData = {
       labels  : ["CLO1","CLO2","CLO3"],
@@ -1337,12 +1337,12 @@ include "Quser.php";
 
 //chart 2
 //Papar grafdka4223
-var sg1 = "<?php echo $entk14223 ?>";
-var sg2 = "<?php echo $entk24223 ?>";
-var sg3 = "<?php echo $entk34223 ?>";
-var sg4 = "<?php echo $extk14223 ?>";
-var sg5 = "<?php echo $extk24223 ?>";
-var sg6 = "<?php echo $extk34223 ?>";
+var sg1 = "<?php echo ejs(eh($entk14223)) ?>";
+var sg2 = "<?php echo ejs(eh($entk24223)) ?>";
+var sg3 = "<?php echo ejs(eh($entk34223)) ?>";
+var sg4 = "<?php echo ejs(eh($extk14223)) ?>";
+var sg5 = "<?php echo ejs(eh($extk24223)) ?>";
+var sg6 = "<?php echo ejs(eh($extk34223)) ?>";
 
     var areaChartData2 = {
       labels  : ["CLO1","CLO2","CLO3"],
@@ -1413,12 +1413,12 @@ var sg6 = "<?php echo $extk34223 ?>";
 
     //chart 3
 //Papar grafdka4033
-var vp1 = "<?php echo $entk14033 ?>";
-var vp2 = "<?php echo $entk24033 ?>";
-var vp3 = "<?php echo $entk34033 ?>";                            
-var vp4 = "<?php echo $extk14033 ?>";                              
-var vp5 = "<?php echo $extk24033 ?>";
-var vp6 = "<?php echo $extk34033 ?>";
+var vp1 = "<?php echo ejs(eh($entk14033)) ?>";
+var vp2 = "<?php echo ejs(eh($entk24033)) ?>";
+var vp3 = "<?php echo ejs(eh($entk34033)) ?>";                            
+var vp4 = "<?php echo ejs(eh($extk14033)) ?>";                              
+var vp5 = "<?php echo ejs(eh($extk24033)) ?>";
+var vp6 = "<?php echo ejs(eh($extk34033)) ?>";
 
     var areaChartData3 = {
       labels  : ["CLO1","CLO2","CLO3"],
@@ -1489,12 +1489,12 @@ var vp6 = "<?php echo $extk34033 ?>";
 
 //chart 4
 //Papar grafdka4043
-var st1 = "<?php echo $entk14043 ?>";
-var st2 = "<?php echo $entk24043 ?>";
-var st3 = "<?php echo $entk34043 ?>";
-var st4 = "<?php echo $extk14043 ?>";
-var st5 = "<?php echo $extk24043 ?>";
-var st6 = "<?php echo $extk34043 ?>";
+var st1 = "<?php echo ejs(eh($entk14043)) ?>";
+var st2 = "<?php echo ejs(eh($entk24043)) ?>";
+var st3 = "<?php echo ejs(eh($entk34043)) ?>";
+var st4 = "<?php echo ejs(eh($extk14043)) ?>";
+var st5 = "<?php echo ejs(eh($extk24043)) ?>";
+var st6 = "<?php echo ejs(eh($extk34043)) ?>";
 
     var areaChartData4 = {
       labels  : ["CLO1","CLO2","CLO3"],
@@ -1565,12 +1565,12 @@ var st6 = "<?php echo $extk34043 ?>";
 
 //chart 5
 //Papar grafdka4054
-var sp1 = "<?php echo $entk14054 ?>";
-var sp2 = "<?php echo $entk24054 ?>";
-var sp3 = "<?php echo $entk34054 ?>";
-var sp4 = "<?php echo $extk14054 ?>";
-var sp5 = "<?php echo $extk24054 ?>";
-var sp6 = "<?php echo $extk34054 ?>";
+var sp1 = "<?php echo ejs(eh($entk14054)) ?>";
+var sp2 = "<?php echo ejs(eh($entk24054)) ?>";
+var sp3 = "<?php echo ejs(eh($entk34054)) ?>";
+var sp4 = "<?php echo ejs(eh($extk14054)) ?>";
+var sp5 = "<?php echo ejs(eh($extk24054)) ?>";
+var sp6 = "<?php echo ejs(eh($extk34054)) ?>";
 
     var areaChartData5 = {
       labels  : ["CLO1","CLO2","CLO3"],

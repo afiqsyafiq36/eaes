@@ -108,7 +108,7 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
               <strong>Account</strong>
             </li>
             <li class="m_2"><a href="profilepelajar.php"><i class="fa fa-user"></i> User</a></li>
-            <li class="m_2"><a href="kemaskinipelajar.php?id_edit=<?php echo $gapoA['id']; ?>"><i class="fa fa-wrench"></i> Update Detail</a></li>
+            <li class="m_2"><a href="kemaskinipelajar.php?id_edit=<?php echo eh($gapoA['id']); ?>"><i class="fa fa-wrench"></i> Update Detail</a></li>
             <li class="m_2"><a href="logoutuser.php"><i class="fa fa-lock"></i> Logout</a></li>  
               </ul>
             </li>
@@ -182,39 +182,39 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
                  <div class="col-md-13 span_7">
                       <div class="bs-example1" data-example-id="contextual-table">
 
-                        <form action="simpaneditpelajar.php" class="form-floating ng-pristine ng-invalid ng-invalid-required ng-valid-email ng-valid-url ng-valid-pattern" novalidate="novalidate" ng-submit="submit()" method="POST">
+                        <form action="simpaneditpelajar.php" class="form-floating ng-pristine ng-invalid ng-invalid-required ng-valid-email ng-valid-url ng-valid-pattern" novalidate="novalidate" ng-submit="submit()" method="POST"><?php echo csrf_field(); ?>
                       <fieldset> 
                     
                         <div class="form-group">
                           <h2>Kemaskini Maklumat Pelajar</h2><br>
                           <label class="control-label">Username <small>(Tidak boleh diubah)</small></label>
-                          <input disabled="" id="disabledinput" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $user; ?>" required>
+                          <input disabled="" id="disabledinput" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($user); ?>" required>
                         </div>
 
                         <div class="form-group">
                           <label class="control-label">Password</label>
-                          <input type="password" name="pass" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $pass; ?>" required>
+                          <input type="password" name="pass" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($pass); ?>" required>
                         </div>
 
                         <div class="form-group">
                           <label class="control-label">Nama Penuh</label>
-                          <input type="text" name="fname" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo $nama; ?>" required>
+                          <input type="text" name="fname" class="form-control1 ng-invalid ng-invalid-required ng-touched" ng-model="model.name" value="<?php echo eh($nama); ?>" required>
                         </div>
                         
                         <div class="form-group">
                           <label class="control-label">Nombor Matrik <small>tanpa (-)</small></label>
-                          <input type="text" name="matrik" class="form-control1 ng-invalid ng-invalid-required ng-valid-pattern ng-touched" ng-model="model.number" ng-pattern="/[0-9]/" value="<?php echo $matrik; ?>" required>
+                          <input type="text" name="matrik" class="form-control1 ng-invalid ng-invalid-required ng-valid-pattern ng-touched" ng-model="model.number" ng-pattern="/[0-9]/" value="<?php echo eh($matrik); ?>" required>
                         </div>
 
                         <div class="form-group">
                           <label class="control-label">Email</label>
-                          <input type="email" name="email" class="form-control1 ng-invalid ng-valid-email ng-invalid-required ng-touched" ng-model="model.email" value="<?php echo $email; ?>" required>
+                          <input type="email" name="email" class="form-control1 ng-invalid ng-valid-email ng-invalid-required ng-touched" ng-model="model.email" value="<?php echo eh($email); ?>" required>
                         </div>
                         <!-- dropdown menu-->
               
                          
                         <!-- data input for pensyarah / pelajar-->
-                        <input type="hidden" name="idk" value="<?php echo $id; ?>">
+                        <input type="hidden" name="idk" value="<?php echo eh($id); ?>">
             <!-- submit and reset-->
                         <div class="form-group">
                           <button type="submit" data-confirm="Kemaskini maklumat?" class="btn btn-primary">Update</button>

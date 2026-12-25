@@ -225,10 +225,10 @@ while($info = mysqli_fetch_array($ent)) {
 ?>
                                         <tbody>
                                         <tr>
-                                          <td><?php echo $info['kodkursus']; ?></td>
-                                          <td><?php echo $info['fullname']; ?></td>
-                                          <td><?php echo $info['ent_tarikh']; ?></td>
-                                          <td><a type="submit" data-confirm="Data yang dipadam tidak akan kembali!" class="btn btn-sm btn-danger" href="deletesurvey1.php?id_delete=<?php echo $info['idEnt']; ?>"><i class="fa fa-trash-o"></i></a></td>
+                                          <td><?php echo eh($info['kodkursus']); ?></td>
+                                          <td><?php echo eh($info['fullname']); ?></td>
+                                          <td><?php echo eh($info['ent_tarikh']); ?></td>
+                                          <td><a type="submit" data-confirm="Data yang dipadam tidak akan kembali!" class="btn btn-sm btn-danger" href="deletesurvey1.php?id_delete=<?php echo eh($info['idEnt']); ?>"><i class="fa fa-trash-o"></i></a></td>
                                         </tr>
 
 
@@ -237,7 +237,7 @@ $no++;
 }
 ?>
                                         <tr> 
-                                          <td>Jumlah Borang Diterima : <?php echo $kira; ?></td>
+                                          <td>Jumlah Borang Diterima : <?php echo eh($kira); ?></td>
                                         </tr>
 
                                       </tbody>
@@ -284,6 +284,7 @@ $no++;
     <script src="js/metisMenu.min.js"></script>
     <script src="js/custom.js"></script>
 
+<?php include __DIR__ . '/csrf_js.php'; ?>
 </body>
 </html>
 <div class="panel panel-warning" data-widget="{&quot;draggable&quot;: &quot;false&quot;}" data-widget-static="">
@@ -309,9 +310,9 @@ while($info = mysqli_fetch_array($ent)) {
 ?>
                                         <tbody>
                                         <tr>
-                                          <td><?php echo $info['kodkursus']; ?></td>
-                                          <td><?php echo $info['fullname']; ?></td>
-                                          <td><?php echo $info['ent_tarikh']; ?></td>
+                                          <td><?php echo eh($info['kodkursus']); ?></td>
+                                          <td><?php echo eh($info['fullname']); ?></td>
+                                          <td><?php echo eh($info['ent_tarikh']); ?></td>
                                         </tr>
 
 
@@ -320,7 +321,7 @@ $no++;
 }
 ?>
                                         <tr> 
-                                          <td>Jumlah Borang Diterima : <?php echo $kira; ?></td>
+                                          <td>Jumlah Borang Diterima : <?php echo eh($kira); ?></td>
                                         </tr>
 
                                       </tbody>
@@ -356,22 +357,22 @@ $no++;
             <ul id="myTab" class="nav nav-tabs" role="tablist" >
 
               <li role="presentation">
-                <a href="#dka4213" id="dka4213-tab" role="tab" data-toggle="tab" aria-controls="dka4213" aria-expanded="true"><?php echo $mata1['kodkursus']; ?></a>
+                <a href="#dka4213" id="dka4213-tab" role="tab" data-toggle="tab" aria-controls="dka4213" aria-expanded="true"><?php echo eh($mata1['kodkursus']); ?></a>
               </li>
 
               <li role="presentation" >
-                <a href="#dka4223" role="tab" id="dka4223-tab" data-toggle="tab" aria-controls="dka4223"><?php echo $mata2['kodkursus']; ?></a>
+                <a href="#dka4223" role="tab" id="dka4223-tab" data-toggle="tab" aria-controls="dka4223"><?php echo eh($mata2['kodkursus']); ?></a>
               </li>
 
               <li role="presentation">
-                <a href="#dka4033" role="tab" id="dka4033-tab" data-toggle="tab" aria-controls="dka4033"><?php echo $mata3['kodkursus']; ?></a>
+                <a href="#dka4033" role="tab" id="dka4033-tab" data-toggle="tab" aria-controls="dka4033"><?php echo eh($mata3['kodkursus']); ?></a>
               </li>
 
               <li role="presentation">
-                <a href="#dka4043" role="tab" id="dka4043-tab" data-toggle="tab" aria-controls="dka4043"><?php echo $mata4['kodkursus']; ?></a>
+                <a href="#dka4043" role="tab" id="dka4043-tab" data-toggle="tab" aria-controls="dka4043"><?php echo eh($mata4['kodkursus']); ?></a>
               </li>
               <li role="presentation">
-                <a href="#dka4054" role="tab" id="dka4054-tab" data-toggle="tab" aria-controls="dka4054"><?php echo $mata5['kodkursus']; ?></a>
+                <a href="#dka4054" role="tab" id="dka4054-tab" data-toggle="tab" aria-controls="dka4054"><?php echo eh($mata5['kodkursus']); ?></a>
               </li>
 
             </ul>
@@ -385,7 +386,7 @@ $no++;
                        <div class="graph_box1">
                           <div class="col-md-12 grid_2">
                             <div class="grid_1">
-                            <h3>Carta Entrance Survey <?php echo $mata1['kodkursus']; ?></h3>
+                            <h3>Carta Entrance Survey <?php echo eh($mata1['kodkursus']); ?></h3>
                             <center>
                             <canvas id="bar" height="300" width="400" style="width: 800px; height: 200px;"></canvas>
                           </center>
@@ -403,7 +404,7 @@ $no++;
                           <div class="graph_box1">
                           <div class="col-md-12 grid_2">
                             <div class="grid_1">
-                            <h3>Carta Entrance Survey <?php echo $mata2['kodkursus']; ?></h3>
+                            <h3>Carta Entrance Survey <?php echo eh($mata2['kodkursus']); ?></h3>
                             <center>
                             <canvas id="bar2" height="300" width="400" style="width: 800px; height: 200px;"></canvas>
                           </center>
@@ -420,7 +421,7 @@ $no++;
                     <div class="graph_box1">
                           <div class="col-md-12 grid_2">
                             <div class="grid_1">
-                            <h3>Carta Entrance Survey <?php echo $mata3['kodkursus']; ?></h3>
+                            <h3>Carta Entrance Survey <?php echo eh($mata3['kodkursus']); ?></h3>
                             <center>
                             <canvas id="bar3" height="300" width="400" style="width: 800px; height: 200px;"></canvas>
                           </center>
@@ -435,7 +436,7 @@ $no++;
                     <div class="graph_box1">
                           <div class="col-md-12 grid_2">
                             <div class="grid_1">
-                            <h3>Carta Entrance Survey <?php echo $mata4['kodkursus']; ?></h3>
+                            <h3>Carta Entrance Survey <?php echo eh($mata4['kodkursus']); ?></h3>
                             <center>
                             <canvas id="bar4" height="300" width="400" style="width: 800px; height: 200px;"></canvas>
                             </center>
@@ -450,7 +451,7 @@ $no++;
                     <div class="graph_box1">
                           <div class="col-md-12 grid_2">
                             <div class="grid_1">
-                            <h3>Carta Entrance Survey <?php echo $mata5['kodkursus']; ?></h3>
+                            <h3>Carta Entrance Survey <?php echo eh($mata5['kodkursus']); ?></h3>
                             <center>
                             <canvas id="bar5" height="300" width="400" style="width: 800px; height: 200px;"></canvas>
                           </center>
@@ -467,9 +468,9 @@ $no++;
    
                   
      //Papar grafdka4213
-                              var yg = "<?php echo $c14213 ?>";
-                              var yg2 = "<?php echo $c24213 ?>";
-                              var yg3 = "<?php echo $c34213 ?>";
+                              var yg = "<?php echo ejs(eh($c14213)) ?>";
+                              var yg2 = "<?php echo ejs(eh($c24213)) ?>";
+                              var yg3 = "<?php echo ejs(eh($c34213)) ?>";
                               //nilai x adalah auto 
                                var barChartData = {
                                 labels : ["CLO1","CLO2","CLO3"],//nilai y
@@ -486,9 +487,9 @@ $no++;
                             new Chart(document.getElementById("bar").getContext("2d")).Bar(barChartData);
           //graf dka4223
 
-                var y1 = "<?php echo $c14223 ?>";
-                var y2 = "<?php echo $c24223 ?>";
-                var y3 = "<?php echo $c34223 ?>";
+                var y1 = "<?php echo ejs(eh($c14223)) ?>";
+                var y2 = "<?php echo ejs(eh($c24223)) ?>";
+                var y3 = "<?php echo ejs(eh($c34223)) ?>";
                 //nilai x adalah auto 
                  var barChartData = {
                   labels : ["CLO1","CLO2","CLO3"],//nilai y
@@ -506,9 +507,9 @@ $no++;
 
           //graf dka4033
           //Papar graf
-            var s1 = "<?php echo $c14033 ?>";
-            var s2 = "<?php echo $c24033 ?>";
-            var s3 = "<?php echo $c34033 ?>";
+            var s1 = "<?php echo ejs(eh($c14033)) ?>";
+            var s2 = "<?php echo ejs(eh($c24033)) ?>";
+            var s3 = "<?php echo ejs(eh($c34033)) ?>";
             //nilai x adalah auto 
              var barChartData = {
               labels : ["CLO1","CLO2","CLO3"],//nilai y
@@ -525,9 +526,9 @@ $no++;
           new Chart(document.getElementById("bar3").getContext("2d")).Bar(barChartData);
           //graf dka4043
           //Papar graf
-            var lg1 = "<?php echo $c14043 ?>";
-            var lg2 = "<?php echo $c24043 ?>";
-            var lg3 = "<?php echo $c34043 ?>";
+            var lg1 = "<?php echo ejs(eh($c14043)) ?>";
+            var lg2 = "<?php echo ejs(eh($c24043)) ?>";
+            var lg3 = "<?php echo ejs(eh($c34043)) ?>";
             //nilai x adalah auto 
              var barChartData = {
               labels : ["CLO1","CLO2","CLO3"],//nilai y
@@ -544,9 +545,9 @@ $no++;
           new Chart(document.getElementById("bar4").getContext("2d")).Bar(barChartData);
           //graf dka4054
           //Papar graf
-            var d1 = "<?php echo $c14054 ?>";
-            var d2 = "<?php echo $c24054 ?>";
-            var d3 = "<?php echo $c34054 ?>";
+            var d1 = "<?php echo ejs(eh($c14054)) ?>";
+            var d2 = "<?php echo ejs(eh($c24054)) ?>";
+            var d3 = "<?php echo ejs(eh($c34054)) ?>";
             //nilai x adalah auto 
              var barChartData = {
               labels : ["CLO1","CLO2","CLO3"],//nilai y
@@ -580,7 +581,7 @@ $no++;
 
                         <!-- table kiraan min & avg-->
                         <h3>Analisis Entrance Survey</h3>
-                        <form action="ent.php" method="post">
+                        <form action="ent.php" method="post"><?php echo csrf_field(); ?>
                         <!--pilih dropdown kursus by data in table-->
                             <?php
                               include "sambung.php";
@@ -597,7 +598,7 @@ $no++;
                                 }
                               }
                               $select.='</select>';
-                              echo $select;
+                              echo eh($select);
 
                               ?>
                         <br><br>
@@ -608,180 +609,180 @@ function showCourse() {
   var x = document.getElementById("mySelect").value;
   document.getElementById("demo").innerHTML = x;
 
-  if ( x == "<?php echo $sembilan['kodkursus']; ?>") {
+  if ( x == "<?php echo ejs(eh($sembilan['kodkursus'])); ?>") {
 
       //CLO 1 S1,2,3
-      document.getElementById("c1s1").innerHTML="<?php echo $mata1['C1S1'] ?>";
-      document.getElementById("c1s2").innerHTML="<?php echo $mata1['C1S2'] ?>";
-      document.getElementById("c1s3").innerHTML="<?php echo $mata1['C1S3'] ?>";
+      document.getElementById("c1s1").innerHTML="<?php echo ejs(eh($mata1['C1S1'])) ?>";
+      document.getElementById("c1s2").innerHTML="<?php echo ejs(eh($mata1['C1S2'])) ?>";
+      document.getElementById("c1s3").innerHTML="<?php echo ejs(eh($mata1['C1S3'])) ?>";
 
       //CLO 2 S1,2,3
-      document.getElementById("c2s1").innerHTML="<?php echo $mata1['C2S1'] ?>";
-      document.getElementById("c2s2").innerHTML="<?php echo $mata1['C2S2'] ?>";
-      document.getElementById("c2s3").innerHTML="<?php echo $mata1['C2S3'] ?>";
+      document.getElementById("c2s1").innerHTML="<?php echo ejs(eh($mata1['C2S1'])) ?>";
+      document.getElementById("c2s2").innerHTML="<?php echo ejs(eh($mata1['C2S2'])) ?>";
+      document.getElementById("c2s3").innerHTML="<?php echo ejs(eh($mata1['C2S3'])) ?>";
 
       //CLO 3 S1,2,3
-      document.getElementById("c3s1").innerHTML="<?php echo $mata1['C3S1'] ?>";
-      document.getElementById("c3s2").innerHTML="<?php echo $mata1['C3S2'] ?>";
-      document.getElementById("c3s3").innerHTML="<?php echo $mata1['C3S3'] ?>";
+      document.getElementById("c3s1").innerHTML="<?php echo ejs(eh($mata1['C3S1'])) ?>";
+      document.getElementById("c3s2").innerHTML="<?php echo ejs(eh($mata1['C3S2'])) ?>";
+      document.getElementById("c3s3").innerHTML="<?php echo ejs(eh($mata1['C3S3'])) ?>";
       
       //untuk min dan avg
-      document.getElementById("avg1").innerHTML="<?php echo $c14213 ?>";
-      document.getElementById("min1").innerHTML="<?php echo $A1S1 ?>";
-      document.getElementById("min2").innerHTML="<?php echo $A1S2 ?>";
-      document.getElementById("min3").innerHTML="<?php echo $A1S3 ?>";
+      document.getElementById("avg1").innerHTML="<?php echo ejs(eh($c14213)) ?>";
+      document.getElementById("min1").innerHTML="<?php echo ejs(eh($A1S1)) ?>";
+      document.getElementById("min2").innerHTML="<?php echo ejs(eh($A1S2)) ?>";
+      document.getElementById("min3").innerHTML="<?php echo ejs(eh($A1S3)) ?>";
 
-      document.getElementById("avg2").innerHTML="<?php echo $c24213 ?>";
-      document.getElementById("min4").innerHTML="<?php echo $A2S1 ?>";
-      document.getElementById("min5").innerHTML="<?php echo $A2S2 ?>";
-      document.getElementById("min6").innerHTML="<?php echo $A2S3 ?>";
+      document.getElementById("avg2").innerHTML="<?php echo ejs(eh($c24213)) ?>";
+      document.getElementById("min4").innerHTML="<?php echo ejs(eh($A2S1)) ?>";
+      document.getElementById("min5").innerHTML="<?php echo ejs(eh($A2S2)) ?>";
+      document.getElementById("min6").innerHTML="<?php echo ejs(eh($A2S3)) ?>";
 
-      document.getElementById("avg3").innerHTML="<?php echo $c34213 ?>";
-      document.getElementById("min7").innerHTML="<?php echo $A3S1 ?>";
-      document.getElementById("min8").innerHTML="<?php echo $A3S2 ?>";
-      document.getElementById("min9").innerHTML="<?php echo $A3S3 ?>";
+      document.getElementById("avg3").innerHTML="<?php echo ejs(eh($c34213)) ?>";
+      document.getElementById("min7").innerHTML="<?php echo ejs(eh($A3S1)) ?>";
+      document.getElementById("min8").innerHTML="<?php echo ejs(eh($A3S2)) ?>";
+      document.getElementById("min9").innerHTML="<?php echo ejs(eh($A3S3)) ?>";
 
       
   }
-  else if (x == "<?php echo $sepuluh['kodkursus']; ?>") {
+  else if (x == "<?php echo ejs(eh($sepuluh['kodkursus'])); ?>") {
      
       //CLO 1 S1,2,3
-      document.getElementById("c1s1").innerHTML="<?php echo $mata2['C1S1'] ?>";
-      document.getElementById("c1s2").innerHTML="<?php echo $mata2['C1S2'] ?>";
-      document.getElementById("c1s3").innerHTML="<?php echo $mata2['C1S3'] ?>";
+      document.getElementById("c1s1").innerHTML="<?php echo ejs(eh($mata2['C1S1'])) ?>";
+      document.getElementById("c1s2").innerHTML="<?php echo ejs(eh($mata2['C1S2'])) ?>";
+      document.getElementById("c1s3").innerHTML="<?php echo ejs(eh($mata2['C1S3'])) ?>";
 
       //CLO 2 S1,2,3
-      document.getElementById("c2s1").innerHTML="<?php echo $mata2['C2S1'] ?>";
-      document.getElementById("c2s2").innerHTML="<?php echo $mata2['C2S2'] ?>";
-      document.getElementById("c2s3").innerHTML="<?php echo $mata2['C2S3'] ?>";
+      document.getElementById("c2s1").innerHTML="<?php echo ejs(eh($mata2['C2S1'])) ?>";
+      document.getElementById("c2s2").innerHTML="<?php echo ejs(eh($mata2['C2S2'])) ?>";
+      document.getElementById("c2s3").innerHTML="<?php echo ejs(eh($mata2['C2S3'])) ?>";
 
       //CLO 3 S1,2,3
-      document.getElementById("c3s1").innerHTML="<?php echo $mata2['C3S1'] ?>";
-      document.getElementById("c3s2").innerHTML="<?php echo $mata2['C3S2'] ?>";
-      document.getElementById("c3s3").innerHTML="<?php echo $mata2['C3S3'] ?>";
+      document.getElementById("c3s1").innerHTML="<?php echo ejs(eh($mata2['C3S1'])) ?>";
+      document.getElementById("c3s2").innerHTML="<?php echo ejs(eh($mata2['C3S2'])) ?>";
+      document.getElementById("c3s3").innerHTML="<?php echo ejs(eh($mata2['C3S3'])) ?>";
 
       //untuk min dan avg
-      document.getElementById("avg1").innerHTML="<?php echo $c14223 ?>";
-      document.getElementById("min1").innerHTML="<?php echo $B1S1 ?>";
-      document.getElementById("min2").innerHTML="<?php echo $B1S2 ?>";
-      document.getElementById("min3").innerHTML="<?php echo $B1S3 ?>";
+      document.getElementById("avg1").innerHTML="<?php echo ejs(eh($c14223)) ?>";
+      document.getElementById("min1").innerHTML="<?php echo ejs(eh($B1S1)) ?>";
+      document.getElementById("min2").innerHTML="<?php echo ejs(eh($B1S2)) ?>";
+      document.getElementById("min3").innerHTML="<?php echo ejs(eh($B1S3)) ?>";
 
-      document.getElementById("avg2").innerHTML="<?php echo $c24223 ?>";
-      document.getElementById("min4").innerHTML="<?php echo $B2S1 ?>";
-      document.getElementById("min5").innerHTML="<?php echo $B2S2 ?>";
-      document.getElementById("min6").innerHTML="<?php echo $B2S3 ?>";
+      document.getElementById("avg2").innerHTML="<?php echo ejs(eh($c24223)) ?>";
+      document.getElementById("min4").innerHTML="<?php echo ejs(eh($B2S1)) ?>";
+      document.getElementById("min5").innerHTML="<?php echo ejs(eh($B2S2)) ?>";
+      document.getElementById("min6").innerHTML="<?php echo ejs(eh($B2S3)) ?>";
 
-      document.getElementById("avg3").innerHTML="<?php echo $c34223 ?>";
-      document.getElementById("min7").innerHTML="<?php echo $B3S1 ?>";
-      document.getElementById("min8").innerHTML="<?php echo $B3S2 ?>";
-      document.getElementById("min9").innerHTML="<?php echo $B3S3 ?>";
+      document.getElementById("avg3").innerHTML="<?php echo ejs(eh($c34223)) ?>";
+      document.getElementById("min7").innerHTML="<?php echo ejs(eh($B3S1)) ?>";
+      document.getElementById("min8").innerHTML="<?php echo ejs(eh($B3S2)) ?>";
+      document.getElementById("min9").innerHTML="<?php echo ejs(eh($B3S3)) ?>";
 
 
 
 
   }
-  else if (x == "<?php echo $sebelas['kodkursus']; ?>") {
+  else if (x == "<?php echo ejs(eh($sebelas['kodkursus'])); ?>") {
       
       //CLO 1 S1,2,3
-      document.getElementById("c1s1").innerHTML="<?php echo $mata3['C1S1'] ?>";
-      document.getElementById("c1s2").innerHTML="<?php echo $mata3['C1S2'] ?>";
-      document.getElementById("c1s3").innerHTML="<?php echo $mata3['C1S3'] ?>";
+      document.getElementById("c1s1").innerHTML="<?php echo ejs(eh($mata3['C1S1'])) ?>";
+      document.getElementById("c1s2").innerHTML="<?php echo ejs(eh($mata3['C1S2'])) ?>";
+      document.getElementById("c1s3").innerHTML="<?php echo ejs(eh($mata3['C1S3'])) ?>";
 
       //CLO 2 S1,2,3
-      document.getElementById("c2s1").innerHTML="<?php echo $mata3['C2S1'] ?>";
-      document.getElementById("c2s2").innerHTML="<?php echo $mata3['C2S2'] ?>";
-      document.getElementById("c2s3").innerHTML="<?php echo $mata3['C2S3'] ?>";
+      document.getElementById("c2s1").innerHTML="<?php echo ejs(eh($mata3['C2S1'])) ?>";
+      document.getElementById("c2s2").innerHTML="<?php echo ejs(eh($mata3['C2S2'])) ?>";
+      document.getElementById("c2s3").innerHTML="<?php echo ejs(eh($mata3['C2S3'])) ?>";
 
       //CLO 3 S1,2,3
-      document.getElementById("c3s1").innerHTML="<?php echo $mata3['C3S1'] ?>";
-      document.getElementById("c3s2").innerHTML="<?php echo $mata3['C3S2'] ?>";
-      document.getElementById("c3s3").innerHTML="<?php echo $mata3['C3S3'] ?>";
+      document.getElementById("c3s1").innerHTML="<?php echo ejs(eh($mata3['C3S1'])) ?>";
+      document.getElementById("c3s2").innerHTML="<?php echo ejs(eh($mata3['C3S2'])) ?>";
+      document.getElementById("c3s3").innerHTML="<?php echo ejs(eh($mata3['C3S3'])) ?>";
 
       //untuk min dan avg
-      document.getElementById("avg1").innerHTML="<?php echo $c14033 ?>";
-      document.getElementById("min1").innerHTML="<?php echo $C1S1 ?>";
-      document.getElementById("min2").innerHTML="<?php echo $C1S2 ?>";
-      document.getElementById("min3").innerHTML="<?php echo $C1S3 ?>";
+      document.getElementById("avg1").innerHTML="<?php echo ejs(eh($c14033)) ?>";
+      document.getElementById("min1").innerHTML="<?php echo ejs(eh($C1S1)) ?>";
+      document.getElementById("min2").innerHTML="<?php echo ejs(eh($C1S2)) ?>";
+      document.getElementById("min3").innerHTML="<?php echo ejs(eh($C1S3)) ?>";
 
-      document.getElementById("avg2").innerHTML="<?php echo $c24033 ?>";
-      document.getElementById("min4").innerHTML="<?php echo $C2S1 ?>";
-      document.getElementById("min5").innerHTML="<?php echo $C2S2 ?>";
-      document.getElementById("min6").innerHTML="<?php echo $C2S3 ?>";
+      document.getElementById("avg2").innerHTML="<?php echo ejs(eh($c24033)) ?>";
+      document.getElementById("min4").innerHTML="<?php echo ejs(eh($C2S1)) ?>";
+      document.getElementById("min5").innerHTML="<?php echo ejs(eh($C2S2)) ?>";
+      document.getElementById("min6").innerHTML="<?php echo ejs(eh($C2S3)) ?>";
 
-      document.getElementById("avg3").innerHTML="<?php echo $c34033 ?>";
-      document.getElementById("min7").innerHTML="<?php echo $C3S1 ?>";
-      document.getElementById("min8").innerHTML="<?php echo $C3S2 ?>";
-      document.getElementById("min9").innerHTML="<?php echo $C3S3 ?>";
+      document.getElementById("avg3").innerHTML="<?php echo ejs(eh($c34033)) ?>";
+      document.getElementById("min7").innerHTML="<?php echo ejs(eh($C3S1)) ?>";
+      document.getElementById("min8").innerHTML="<?php echo ejs(eh($C3S2)) ?>";
+      document.getElementById("min9").innerHTML="<?php echo ejs(eh($C3S3)) ?>";
 
       
   }
-  else if (x == "<?php echo $duabelas['kodkursus']; ?>") {
+  else if (x == "<?php echo ejs(eh($duabelas['kodkursus'])); ?>") {
      
       //CLO 1 S1,2,3
-      document.getElementById("c1s1").innerHTML="<?php echo $mata4['C1S1'] ?>";
-      document.getElementById("c1s2").innerHTML="<?php echo $mata4['C1S2'] ?>";
-      document.getElementById("c1s3").innerHTML="<?php echo $mata4['C1S3'] ?>";
+      document.getElementById("c1s1").innerHTML="<?php echo ejs(eh($mata4['C1S1'])) ?>";
+      document.getElementById("c1s2").innerHTML="<?php echo ejs(eh($mata4['C1S2'])) ?>";
+      document.getElementById("c1s3").innerHTML="<?php echo ejs(eh($mata4['C1S3'])) ?>";
 
       //CLO 2 S1,2,3
-      document.getElementById("c2s1").innerHTML="<?php echo $mata4['C2S1'] ?>";
-      document.getElementById("c2s2").innerHTML="<?php echo $mata4['C2S2'] ?>";
-      document.getElementById("c2s3").innerHTML="<?php echo $mata4['C2S3'] ?>";
+      document.getElementById("c2s1").innerHTML="<?php echo ejs(eh($mata4['C2S1'])) ?>";
+      document.getElementById("c2s2").innerHTML="<?php echo ejs(eh($mata4['C2S2'])) ?>";
+      document.getElementById("c2s3").innerHTML="<?php echo ejs(eh($mata4['C2S3'])) ?>";
 
       //CLO 3 S1,2,3
-      document.getElementById("c3s1").innerHTML="<?php echo $mata4['C3S1'] ?>";
-      document.getElementById("c3s2").innerHTML="<?php echo $mata4['C3S2'] ?>";
-      document.getElementById("c3s3").innerHTML="<?php echo $mata4['C3S3'] ?>";
+      document.getElementById("c3s1").innerHTML="<?php echo ejs(eh($mata4['C3S1'])) ?>";
+      document.getElementById("c3s2").innerHTML="<?php echo ejs(eh($mata4['C3S2'])) ?>";
+      document.getElementById("c3s3").innerHTML="<?php echo ejs(eh($mata4['C3S3'])) ?>";
 
       //untuk min dan avg
-      document.getElementById("avg1").innerHTML="<?php echo $c14043 ?>";
-      document.getElementById("min1").innerHTML="<?php echo $D1S1 ?>";
-      document.getElementById("min2").innerHTML="<?php echo $D1S2 ?>";
-      document.getElementById("min3").innerHTML="<?php echo $D1S3 ?>";
+      document.getElementById("avg1").innerHTML="<?php echo ejs(eh($c14043)) ?>";
+      document.getElementById("min1").innerHTML="<?php echo ejs(eh($D1S1)) ?>";
+      document.getElementById("min2").innerHTML="<?php echo ejs(eh($D1S2)) ?>";
+      document.getElementById("min3").innerHTML="<?php echo ejs(eh($D1S3)) ?>";
 
-      document.getElementById("avg2").innerHTML="<?php echo $c24043 ?>";
-      document.getElementById("min4").innerHTML="<?php echo $D2S1 ?>";
-      document.getElementById("min5").innerHTML="<?php echo $D2S2 ?>";
-      document.getElementById("min6").innerHTML="<?php echo $D2S3 ?>";
+      document.getElementById("avg2").innerHTML="<?php echo ejs(eh($c24043)) ?>";
+      document.getElementById("min4").innerHTML="<?php echo ejs(eh($D2S1)) ?>";
+      document.getElementById("min5").innerHTML="<?php echo ejs(eh($D2S2)) ?>";
+      document.getElementById("min6").innerHTML="<?php echo ejs(eh($D2S3)) ?>";
 
-      document.getElementById("avg3").innerHTML="<?php echo $c34043 ?>";
-      document.getElementById("min7").innerHTML="<?php echo $D3S1 ?>";
-      document.getElementById("min8").innerHTML="<?php echo $D3S2 ?>";
-      document.getElementById("min9").innerHTML="<?php echo $D3S3 ?>";
+      document.getElementById("avg3").innerHTML="<?php echo ejs(eh($c34043)) ?>";
+      document.getElementById("min7").innerHTML="<?php echo ejs(eh($D3S1)) ?>";
+      document.getElementById("min8").innerHTML="<?php echo ejs(eh($D3S2)) ?>";
+      document.getElementById("min9").innerHTML="<?php echo ejs(eh($D3S3)) ?>";
 
       
   }
-  else if (x == "<?php echo $tigabelas['kodkursus']; ?>") {
+  else if (x == "<?php echo ejs(eh($tigabelas['kodkursus'])); ?>") {
       
       //CLO 1 S1,2,3
-      document.getElementById("c1s1").innerHTML="<?php echo $mata5['C1S1'] ?>";
-      document.getElementById("c1s2").innerHTML="<?php echo $mata5['C1S2'] ?>";
-      document.getElementById("c1s3").innerHTML="<?php echo $mata5['C1S3'] ?>";
+      document.getElementById("c1s1").innerHTML="<?php echo ejs(eh($mata5['C1S1'])) ?>";
+      document.getElementById("c1s2").innerHTML="<?php echo ejs(eh($mata5['C1S2'])) ?>";
+      document.getElementById("c1s3").innerHTML="<?php echo ejs(eh($mata5['C1S3'])) ?>";
 
       //CLO 2 S1,2,3
-      document.getElementById("c2s1").innerHTML="<?php echo $mata5['C2S1'] ?>";
-      document.getElementById("c2s2").innerHTML="<?php echo $mata5['C2S2'] ?>";
-      document.getElementById("c2s3").innerHTML="<?php echo $mata5['C2S3'] ?>";
+      document.getElementById("c2s1").innerHTML="<?php echo ejs(eh($mata5['C2S1'])) ?>";
+      document.getElementById("c2s2").innerHTML="<?php echo ejs(eh($mata5['C2S2'])) ?>";
+      document.getElementById("c2s3").innerHTML="<?php echo ejs(eh($mata5['C2S3'])) ?>";
 
       //CLO 3 S1,2,3
-      document.getElementById("c3s1").innerHTML="<?php echo $mata5['C3S1'] ?>";
-      document.getElementById("c3s2").innerHTML="<?php echo $mata5['C3S2'] ?>";
-      document.getElementById("c3s3").innerHTML="<?php echo $mata5['C3S3'] ?>";
+      document.getElementById("c3s1").innerHTML="<?php echo ejs(eh($mata5['C3S1'])) ?>";
+      document.getElementById("c3s2").innerHTML="<?php echo ejs(eh($mata5['C3S2'])) ?>";
+      document.getElementById("c3s3").innerHTML="<?php echo ejs(eh($mata5['C3S3'])) ?>";
 
       //untuk min dan avg
-      document.getElementById("avg1").innerHTML="<?php echo $c14054 ?>";
-      document.getElementById("min1").innerHTML="<?php echo $E1S1 ?>";
-      document.getElementById("min2").innerHTML="<?php echo $E1S2 ?>";
-      document.getElementById("min3").innerHTML="<?php echo $E1S3 ?>";
+      document.getElementById("avg1").innerHTML="<?php echo ejs(eh($c14054)) ?>";
+      document.getElementById("min1").innerHTML="<?php echo ejs(eh($E1S1)) ?>";
+      document.getElementById("min2").innerHTML="<?php echo ejs(eh($E1S2)) ?>";
+      document.getElementById("min3").innerHTML="<?php echo ejs(eh($E1S3)) ?>";
 
-      document.getElementById("avg2").innerHTML="<?php echo $c24054 ?>";
-      document.getElementById("min4").innerHTML="<?php echo $E2S1 ?>";
-      document.getElementById("min5").innerHTML="<?php echo $E2S2 ?>";
-      document.getElementById("min6").innerHTML="<?php echo $E2S3 ?>";
+      document.getElementById("avg2").innerHTML="<?php echo ejs(eh($c24054)) ?>";
+      document.getElementById("min4").innerHTML="<?php echo ejs(eh($E2S1)) ?>";
+      document.getElementById("min5").innerHTML="<?php echo ejs(eh($E2S2)) ?>";
+      document.getElementById("min6").innerHTML="<?php echo ejs(eh($E2S3)) ?>";
 
-      document.getElementById("avg3").innerHTML="<?php echo $c34054 ?>";
-      document.getElementById("min7").innerHTML="<?php echo $E3S1 ?>";
-      document.getElementById("min8").innerHTML="<?php echo $E3S2 ?>";
-      document.getElementById("min9").innerHTML="<?php echo $E3S3 ?>";
+      document.getElementById("avg3").innerHTML="<?php echo ejs(eh($c34054)) ?>";
+      document.getElementById("min7").innerHTML="<?php echo ejs(eh($E3S1)) ?>";
+      document.getElementById("min8").innerHTML="<?php echo ejs(eh($E3S2)) ?>";
+      document.getElementById("min9").innerHTML="<?php echo ejs(eh($E3S3)) ?>";
 
       
   }
@@ -1107,11 +1108,11 @@ function myFunction() {
             </ul>
             <div class="tab-content">
               <div class="tab-pane active" id="tab_1">
-                    <h4><?php echo $mata1['kodkursus'].' '.$mata1['namakursus']; ?></h4>
+                    <h4><?php echo eh($mata1['kodkursus'].' '.$mata1['namakursus']); ?></h4>
               </div>
               <!-- /.tab-pane -->
               <div class="tab-pane" id="tab_2">
-                    <h4><?php echo $mata2['kodkursus'].' '.$mata2['namakursus']; ?></h4>
+                    <h4><?php echo eh($mata2['kodkursus'].' '.$mata2['namakursus']); ?></h4>
               </div>
             </div>
             <!-- /.tab-content -->
@@ -1153,17 +1154,17 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
 ?>
                     
                       <tr>
-                        <th><?php echo $no; ?></th>
-                        <td><?php echo $dataGuna['kodkursus']; ?></td>
-                        <td><?php echo $dataGuna['namakursus']; ?></td>
-                        <td><?php echo $dataGuna['semester']; ?></td>
-                        <td><?php echo $dataGuna['keterangan']; ?></td>
-                        <td><a class="btn btn-sm btn-info" data-toggle="modal" data-target="#myModal<?php echo $dataGuna['idkursus']; ?>"><i class="fa fa-pencil"></i></a>
+                        <th><?php echo eh($no); ?></th>
+                        <td><?php echo eh($dataGuna['kodkursus']); ?></td>
+                        <td><?php echo eh($dataGuna['namakursus']); ?></td>
+                        <td><?php echo eh($dataGuna['semester']); ?></td>
+                        <td><?php echo eh($dataGuna['keterangan']); ?></td>
+                        <td><a class="btn btn-sm btn-info" data-toggle="modal" data-target="#myModal<?php echo eh($dataGuna['idkursus']); ?>"><i class="fa fa-pencil"></i></a>
 
                     
      
      <!--modal start-->
-        <div class="modal fade" id="myModal<?php echo $dataGuna['idkursus']; ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
+        <div class="modal fade" id="myModal<?php echo eh($dataGuna['idkursus']); ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
           <div class="modal-dialog">
             <div class="modal-content">
                   <div class="modal-header">
@@ -1174,7 +1175,7 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
                       <p>
                         <fieldset> 
                           
-                          <form action="simpaneditadmin.php" method="post">
+                          <form action="simpaneditadmin.php" method="post"><?php echo csrf_field(); ?>
                           <?php  
                                    
                                    $pat = $dataGuna['idkursus'];
@@ -1204,22 +1205,22 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
                                     }
                           ?>
                            
-                              <input type="hidden" name="idpat" value="<?php echo $pat; ?>">
+                              <input type="hidden" name="idpat" value="<?php echo eh($pat); ?>">
 
                               <div class="form-group">
                                 <h5>Maklumat Kursus</h5>
                                 <label class="control-label">Kod Kursus <small>*Tanpa jarak</small></label>
-                                <input type="text" name="kodkursus" class="form-control" value="<?php echo $kodk; ?>" required>
+                                <input type="text" name="kodkursus" class="form-control" value="<?php echo eh($kodk); ?>" required>
                               </div>
                               <div class="form-group">
                                 <label class="control-label">Nama Kursus</label>
-                                <input type="text" name="namakursus" class="form-control" value="<?php echo $namak; ?>" required>
+                                <input type="text" name="namakursus" class="form-control" value="<?php echo eh($namak); ?>" required>
                               </div>
 
                               <div class="form-group">
                                 <label for="semester">Semester</label>
                                   <select id="Semester" name="semester" class="form-control">
-                                  <option value="<?php echo $sem; ?>"><?php echo $sem; ?> <small>(updated)</small></option>
+                                  <option value="<?php echo eh($sem); ?>"><?php echo eh($sem); ?> <small>(updated)</small></option>
                                   <option value="DVM1">1 Diploma</option>
                                   <option value="DVM2">2 Diploma</option>
                                   <option value="DVM3">3 Diploma</option>
@@ -1231,7 +1232,7 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
 
                               <div class="form-group">
                                 <label for="Keterangan" class="control-label">Keterangan</label>
-                                <input type="text" name="keterangan" class="form-control" value="<?php echo $tentang; ?>" placeholder="Maklumat atau penerangan ringkas tentang kursus tersebut." required>
+                                <input type="text" name="keterangan" class="form-control" value="<?php echo eh($tentang); ?>" placeholder="Maklumat atau penerangan ringkas tentang kursus tersebut." required>
                               </div>
                       </p>
 
@@ -1239,33 +1240,33 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
                           <div class="form-group">
                                   <h2>Hasil Pembelajaran Kursus</h2><br>
                                 <label class="control-label"><strong>CLO 1</strong></label>
-                                <input type="text" name="clo1" class="form-control" value="<?php echo $cl1; ?>" placeholder="Course Learning Outcome 1" required><br><br>
+                                <input type="text" name="clo1" class="form-control" value="<?php echo eh($cl1); ?>" placeholder="Course Learning Outcome 1" required><br><br>
 
-                                <input type="text" name="c1s1" class="form-control" value="<?php echo $cl1s1; ?>" placeholder="Soalan 1" required><br><br>
+                                <input type="text" name="c1s1" class="form-control" value="<?php echo eh($cl1s1); ?>" placeholder="Soalan 1" required><br><br>
 
-                                <input type="text" name="c1s2" class="form-control" value="<?php echo $cl1s2; ?>" placeholder="Soalan 2" required><br><br>
+                                <input type="text" name="c1s2" class="form-control" value="<?php echo eh($cl1s2); ?>" placeholder="Soalan 2" required><br><br>
 
-                                <input type="text" name="c1s3" class="form-control" value="<?php echo $cl1s3; ?>" placeholder="Soalan 3" required><br><br>
+                                <input type="text" name="c1s3" class="form-control" value="<?php echo eh($cl1s3); ?>" placeholder="Soalan 3" required><br><br>
 
                                 <!--clo2-->
                                 <label class="control-label"><strong>CLO 2</strong></label>
-                                <input type="text" name="clo2" class="form-control" value="<?php echo $cl2; ?>" placeholder="Course Learning Outcome 2" required><br><br>
+                                <input type="text" name="clo2" class="form-control" value="<?php echo eh($cl2); ?>" placeholder="Course Learning Outcome 2" required><br><br>
 
-                                <input type="text" name="c2s1" class="form-control" value="<?php echo $cl2s1; ?>" placeholder="Soalan 1" required><br><br>
+                                <input type="text" name="c2s1" class="form-control" value="<?php echo eh($cl2s1); ?>" placeholder="Soalan 1" required><br><br>
 
-                                <input type="text" name="c2s2" class="form-control" value="<?php echo $cl2s2; ?>" placeholder="Soalan 2" required><br><br>
+                                <input type="text" name="c2s2" class="form-control" value="<?php echo eh($cl2s2); ?>" placeholder="Soalan 2" required><br><br>
 
-                                <input type="text" name="c2s3" class="form-control" value="<?php echo $cl2s3; ?>" placeholder="Soalan 3" required><br><br>
+                                <input type="text" name="c2s3" class="form-control" value="<?php echo eh($cl2s3); ?>" placeholder="Soalan 3" required><br><br>
 
                                 <!--clo3-->
                                 <label class="control-label"><strong>CLO 3</strong></label>
-                                <input type="text" name="clo3" class="form-control" value="<?php echo $cl3; ?>" placeholder="Course Learning Outcome 3" required><br><br>
+                                <input type="text" name="clo3" class="form-control" value="<?php echo eh($cl3); ?>" placeholder="Course Learning Outcome 3" required><br><br>
 
-                                <input type="text" name="c3s1" class="form-control" value="<?php echo $cl3s1; ?>" placeholder="Soalan 1" required><br><br>
+                                <input type="text" name="c3s1" class="form-control" value="<?php echo eh($cl3s1); ?>" placeholder="Soalan 1" required><br><br>
 
-                                <input type="text" name="c3s2" class="form-control" value="<?php echo $cl3s2; ?>" placeholder="Soalan 2" required><br><br>
+                                <input type="text" name="c3s2" class="form-control" value="<?php echo eh($cl3s2); ?>" placeholder="Soalan 2" required><br><br>
 
-                                <input type="text" name="c3s3" class="form-control" value="<?php echo $cl3s3; ?>" placeholder="Soalan 3" required>
+                                <input type="text" name="c3s3" class="form-control" value="<?php echo eh($cl3s3); ?>" placeholder="Soalan 3" required>
                           </div>
                     </div>
 
@@ -1280,7 +1281,7 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
         </div> <!--modal end-->
 
                     &nbsp|&nbsp
-                    <a type="submit" data-confirm="Adakah anda pasti?" class="btn btn-sm btn-danger" href="deleteadmin.php?id_del=<?php echo $dataGuna['idkursus']; ?>"><i class="fa fa-trash-o"></i></a>
+                    <a type="submit" data-confirm="Adakah anda pasti?" class="btn btn-sm btn-danger" href="deleteadmin.php?id_del=<?php echo eh($dataGuna['idkursus']); ?>"><i class="fa fa-trash-o"></i></a>
                   </td>
 
                       </tr>
@@ -1318,17 +1319,17 @@ while($dataUser = mysqli_fetch_array($kpd)) {
 ?>
                     
                       <tr>
-                        <th scope="row"><?php echo $no; ?></th>
-                        <td><?php echo $dataUser['username']; ?></td>
-                        <td><?php echo $dataUser['fullname']; ?></td>
-                        <td><?php echo $dataUser['nomatrik']; ?></td>
-                        <td><?php echo $dataUser['email']; ?></td>
-                        <td><?php echo $dataUser['sesi']; ?></td>
+                        <th scope="row"><?php echo eh($no); ?></th>
+                        <td><?php echo eh($dataUser['username']); ?></td>
+                        <td><?php echo eh($dataUser['fullname']); ?></td>
+                        <td><?php echo eh($dataUser['nomatrik']); ?></td>
+                        <td><?php echo eh($dataUser['email']); ?></td>
+                        <td><?php echo eh($dataUser['sesi']); ?></td>
                         <td>
-                          <a class="btn btn-sm btn-info" data-toggle="modal" data-target="#myModal<?php echo $dataUser['id']; ?>"><i class="fa fa-pencil"></i>
+                          <a class="btn btn-sm btn-info" data-toggle="modal" data-target="#myModal<?php echo eh($dataUser['id']); ?>"><i class="fa fa-pencil"></i>
                           </a>
      <!--modal start-->
-        <div class="modal fade" id="myModal<?php echo $dataUser['id']; ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
+        <div class="modal fade" id="myModal<?php echo eh($dataUser['id']); ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
           <div class="modal-dialog">
             <div class="modal-content">
                   <div class="modal-header">
@@ -1347,7 +1348,7 @@ while($dataUser = mysqli_fetch_array($kpd)) {
                           </script>
                           -->
                           
-                          <form action="simpaneditadmin2.php" method="post">
+                          <form action="simpaneditadmin2.php" method="post"><?php echo csrf_field(); ?>
                           <?php  
                                    
                                    $papa = $dataUser['id'];
@@ -1364,28 +1365,28 @@ while($dataUser = mysqli_fetch_array($kpd)) {
                                     }
                           ?>
                            
-                              <input type="hidden" name="papa2" value="<?php echo $papa; ?>">
+                              <input type="hidden" name="papa2" value="<?php echo eh($papa); ?>">
 
                            <!--mula form-->
 
                         <div class="form-group">
                           <label class="control-label">Password</label>
-                          <input type="password" name="pass" class="form-control" value="<?php echo $passUser; ?>" required>
+                          <input type="password" name="pass" class="form-control" value="<?php echo eh($passUser); ?>" required>
                         </div>
 
                         <div class="form-group">
                           <label class="control-label">Nama Penuh</label>
-                          <input type="text" name="fname" class="form-control" value="<?php echo $fnameUser; ?>" required>
+                          <input type="text" name="fname" class="form-control" value="<?php echo eh($fnameUser); ?>" required>
                         </div>
                         
                         <div class="form-group">
                           <label class="control-label">Nombor Matrik <small>tanpa (-)</small></label>
-                          <input type="text" name="matrik" class="form-control" value="<?php echo $matrikUser; ?>" required>
+                          <input type="text" name="matrik" class="form-control" value="<?php echo eh($matrikUser); ?>" required>
                         </div>
 
                         <div class="form-group">
                           <label class="control-label">Email</label>
-                          <input type="email" name="email" class="form-control" value="<?php echo $emailUser; ?>" required>
+                          <input type="email" name="email" class="form-control" value="<?php echo eh($emailUser); ?>" required>
                         </div>
 
                         <!--dropdown menu-->
@@ -1393,7 +1394,7 @@ while($dataUser = mysqli_fetch_array($kpd)) {
                           <label class="control-label">Sesi Pengajian</label>
                             <select id="Sesi" class="form-control" name="sesi">
 
-                                    <option value="<?php echo $sesiUser; ?>"><?php echo $sesiUser; ?> <small>(updated)</small></option>
+                                    <option value="<?php echo eh($sesiUser); ?>"><?php echo eh($sesiUser); ?> <small>(updated)</small></option>
                                     <option value="1/<?php echo date('Y'); ?>">1/<?php echo date('Y'); ?></option>
                                     <option value="2/<?php echo date('Y'); ?>">2/<?php echo date('Y'); ?></option>
                                </select>
@@ -1419,7 +1420,7 @@ while($dataUser = mysqli_fetch_array($kpd)) {
         </div> <!--modal end-->
 
                     &nbsp|&nbsp
-                    <a type="submit" data-confirm="Adakah anda betul-betul pasti?" class="btn btn-sm btn-danger" href="deleteadmin.php?id_del=<?php echo $dataUser['id']; ?>"><i class="fa fa-trash-o"></i></a>
+                    <a type="submit" data-confirm="Adakah anda betul-betul pasti?" class="btn btn-sm btn-danger" href="deleteadmin.php?id_del=<?php echo eh($dataUser['id']); ?>"><i class="fa fa-trash-o"></i></a>
                   </td>
 
                       </tr>

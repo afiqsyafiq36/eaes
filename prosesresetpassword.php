@@ -1,10 +1,12 @@
 <?php
+require_once __DIR__ . '/auth.php';
+csrf_check();
 /**
  * Apply new password after validating the one-time reset token.
  */
 include "sambung.php";
 include "password_reset_lib.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 	header("Location: forgotpassword.php");

@@ -1,3 +1,4 @@
+<?php include __DIR__ . '/csrf_js.php'; ?>
 <!-- jQuery 3 -->
 <script src="./adminlte/bower_components/jquery/dist/jquery.min.js"></script>
 <!-- jQuery UI 1.11.4 -->
@@ -52,9 +53,9 @@
 ?>
     <script>
       swal({
-        title: "<?php echo $_SESSION['status']; ?>",
+        title: "<?php echo ejs($_SESSION['status']); ?>",
         // text: "Data berjayadipadam",
-        icon: "<?php echo $_SESSION['status_code']; ?>",
+        icon: "<?php echo ejs($_SESSION['status_code']); ?>",
       });
     </script>
 <?php

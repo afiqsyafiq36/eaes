@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/auth.php';
+if (session_status() === PHP_SESSION_NONE) session_start();
 $flash_message = isset($_SESSION['reset_flash']) ? $_SESSION['reset_flash'] : '';
 $flash_type = isset($_SESSION['reset_flash_type']) ? $_SESSION['reset_flash_type'] : 'info';
 unset($_SESSION['reset_flash'], $_SESSION['reset_flash_type']);
@@ -52,7 +53,7 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
         <?php echo htmlspecialchars($flash_message, ENT_QUOTES, 'UTF-8'); ?>
       </div>
     <?php } ?>
-    <form action="prosesloginadmin.php" method="post" autocomplete="on">
+    <form action="prosesloginadmin.php" method="post" autocomplete="on"><?php echo csrf_field(); ?>
     <input class="input-field" type="text" name="uname" placeholder="Username" required
       value="<?php echo htmlspecialchars($saved_username, ENT_QUOTES, 'UTF-8'); ?>">
 

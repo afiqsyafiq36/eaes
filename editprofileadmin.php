@@ -73,23 +73,23 @@ $kursus = mysqli_num_rows($ag3);
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
               <?php if($imgPath != null) { ?>
-                    <img id="uploaded_image1" src="<?= $imgPath; ?>" class="user-image" alt="User Image">
+                    <img id="uploaded_image1" src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
               <?php } else { ?>
                     <img id="uploaded_image1" src="./images/ipit.png" class="user-image" alt="User Image">
               <?php } ?>
-              <span class="hidden-xs"><?php echo $_SESSION['uname']; ?></span>
+              <span class="hidden-xs"><?php echo eh($_SESSION['uname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
                 <?php if($imgPath != null) { ?>
-                      <img id="uploaded_image2" src="<?= $imgPath ?>" class="img-circle" alt="User Image">
+                      <img id="uploaded_image2" src="<?= eh($imgPath) ?>" class="img-circle" alt="User Image">
                 <?php } else { ?>
                       <img id="uploaded_image2" src="./images/ipit.png" class="img-circle" alt="User Image">
                 <?php } ?>
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - System Administrator
-                  <small><?php echo $_SESSION['email']; ?></small>
+                  <?php echo eh($_SESSION['uname']); ?> - System Administrator
+                  <small><?php echo eh($_SESSION['email']); ?></small>
                 </p>
               </li>
               <!--menu body-->
@@ -120,13 +120,13 @@ $kursus = mysqli_num_rows($ag3);
       <div class="user-panel">
         <div class="pull-left image">
           <?php if($imgPath != null) { ?>
-                <img id="uploaded_image3" src="<?= $imgPath ?>" class="img-circle" alt="User Image">
+                <img id="uploaded_image3" src="<?= eh($imgPath) ?>" class="img-circle" alt="User Image">
           <?php } else { ?>
                 <img id="uploaded_image3" src="./images/ipit.png" class="img-circle" alt="User Image">
           <?php } ?>
         </div>
         <div class="pull-left info">
-          <p><?php echo $_SESSION['uname']; ?></p>
+          <p><?php echo eh($_SESSION['uname']); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>
@@ -212,11 +212,11 @@ $kursus = mysqli_num_rows($ag3);
     <section class="content-header">
       <h1>
         Profile
-        <small><?php echo $_SESSION['uname']; ?></small>
+        <small><?php echo eh($_SESSION['uname']); ?></small>
       </h1>
       <ol class="breadcrumb">
         <li><a href="editprofileadmin.php"><i class="fa fa-user"></i> Profile</a></li>
-        <li class="active"><?php echo $_SESSION['uname']; ?></li>
+        <li class="active"><?php echo eh($_SESSION['uname']); ?></li>
       </ol>
     </section>
 
@@ -231,7 +231,7 @@ $kursus = mysqli_num_rows($ag3);
           <div class="box box-primary">
             <div class="box-body box-profile">
               <div class="container text-center">
-                <form method="POST" onsubmit="return false;">
+                <form method="POST" onsubmit="return false;"><?php echo csrf_field(); ?>
                   <div class="profile-avatar-wrap">
                     <?php if($imgPath != null) { ?>
                           <img id="uploaded_image4" src="<?= htmlspecialchars($imgPath, ENT_QUOTES, 'UTF-8'); ?>" class="profile-user-img img-responsive img-circle" title="Klik untuk lihat profil" alt="Admin Profile" role="button" tabindex="0" aria-label="Lihat gambar profil">
@@ -251,13 +251,13 @@ $kursus = mysqli_num_rows($ag3);
 
               <ul class="list-group list-group-unbordered">
                 <li class="list-group-item">
-                  <b>Pelajar</b> <a class="pull-right"><?php echo $pelajar; ?> orang</a>
+                  <b>Pelajar</b> <a class="pull-right"><?php echo eh($pelajar); ?> orang</a>
                 </li>
                 <li class="list-group-item">
-                  <b>Pensyarah</b> <a class="pull-right"><?php echo $pensyarah; ?> orang</a>
+                  <b>Pensyarah</b> <a class="pull-right"><?php echo eh($pensyarah); ?> orang</a>
                 </li>
                 <li class="list-group-item">
-                  <b>Kursus</b> <a class="pull-right"><?php echo $kursus; ?> kursus</a>
+                  <b>Kursus</b> <a class="pull-right"><?php echo eh($kursus); ?> kursus</a>
                 </li>
               </ul>
 
@@ -372,26 +372,26 @@ $kursus = mysqli_num_rows($ag3);
             <div class="tab-content">
               
               <div class="tab-pane" id="settings">
-                <form class="form-horizontal" name="chngpwd" action="simpaneditadmin1.php" method="POST" onSubmit="return valid();">
+                <form class="form-horizontal" name="chngpwd" action="simpaneditadmin1.php" method="POST" onSubmit="return valid();"><?php echo csrf_field(); ?>
                   <div class="form-group">
                     <label for="inputName" class="col-sm-2 control-label">Username</label>
 
                     <div class="col-sm-10">
-                      <input disabled="" class="form-control" value="<?php echo $user; ?>" required>
+                      <input disabled="" class="form-control" value="<?php echo eh($user); ?>" required>
                     </div>
                   </div>
                   <div class="form-group">
                     <label for="inputEmail" class="col-sm-2 control-label">Email</label>
                     
                     <div class="col-sm-10">
-                      <input type="email" name="email" class="form-control" value="<?php echo $email; ?>" required>
+                      <input type="email" name="email" class="form-control" value="<?php echo eh($email); ?>" required>
                     </div>
                   </div>
                   <div class="form-group">
                     <label for="inputName" class="col-sm-2 control-label">Nombor Telefon</label>
 
                     <div class="col-sm-10">
-                      <input type="text" name="notel" class="form-control" value="<?php echo $notel; ?>" required>
+                      <input type="text" name="notel" class="form-control" value="<?php echo eh($notel); ?>" required>
                     </div>
                   </div>
 
@@ -610,6 +610,7 @@ $(document).ready(function() {
 				var base64data = reader.result;
 				$.ajax({
 					url:'uploadprofile.php',
+					headers: { 'X-CSRF-Token': '<?php echo csrf_token(); ?>' },
 					method:'POST',
 					data:{image:base64data, username:uname},
 					success:function(data)

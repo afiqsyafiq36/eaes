@@ -21,5 +21,5 @@ if (isset($_POST['image'])) {
 	$id = (int) $_SESSION['id'];
 	mysqli_query($hubung, "UPDATE user SET image = '$image_name' WHERE id = $id");
 
-	echo $image_name;
+	echo eh($image_name);
 }

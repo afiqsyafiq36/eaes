@@ -19,7 +19,7 @@ while($dataUser = mysqli_fetch_array($kpd)) {
 
 ?>                  
                       <tr>
-                        <th><center><?php echo $no; ?></center></th>
+                        <th><center><?php echo eh($no); ?></center></th>
                         <td><?php echo htmlspecialchars($dataUser['username'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?php echo htmlspecialchars($dataUser['fullname'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?php echo htmlspecialchars($dataUser['nomatrik'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
@@ -28,10 +28,10 @@ while($dataUser = mysqli_fetch_array($kpd)) {
                         <td>
                           <?php
                              if (($dataUser['level'] ?? '') == '1') {
-                               echo $kategori="Pelajar";
+                               echo eh($kategori="Pelajar");
                              }
                              else {
-                               echo $kategori="Pensyarah";
+                               echo eh($kategori="Pensyarah");
                              }
                           ?>
                         </td>
@@ -49,11 +49,11 @@ while($dataUser = mysqli_fetch_array($kpd)) {
                           ?>
                         </td>
                         <td>
-                            <a class="btn btn-sm btn-info" title="Edit" data-toggle="modal" id="btnEdit" href="edituser.php?id_edit=<?php echo $dataUser['id']; ?>"><i class="fa fa-pencil"></i></a>
+                            <a class="btn btn-sm btn-info" title="Edit" data-toggle="modal" id="btnEdit" href="edituser.php?id_edit=<?php echo eh($dataUser['id']); ?>"><i class="fa fa-pencil"></i></a>
                             &nbsp|&nbsp
-                            <button type="submit" id="resetBtn" title="Reset" class="btn btn-sm btn-warning" value="<?php echo $dataUser['id']; ?>"><i class="fa fa-undo"></i></button>
+                            <button type="submit" id="resetBtn" title="Reset" class="btn btn-sm btn-warning" value="<?php echo eh($dataUser['id']); ?>"><i class="fa fa-undo"></i></button>
                             &nbsp|&nbsp
-                            <button type="submit" id="deleteBtn" title="Delete" class="btn btn-sm btn-danger" value="<?php echo $dataUser['id']; ?>"><i class="fa fa-trash-o"></i></button>
+                            <button type="submit" id="deleteBtn" title="Delete" class="btn btn-sm btn-danger" value="<?php echo eh($dataUser['id']); ?>"><i class="fa fa-trash-o"></i></button>
                         </td>
                       </tr>
 <?php

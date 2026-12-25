@@ -9,6 +9,8 @@ if (session_status() === PHP_SESSION_NONE) {
 	session_start();
 }
 
+require_once __DIR__ . '/helpers.php';
+
 if (!function_exists('eaes_require')) {
 	function eaes_require(...$roles)
 	{
@@ -18,5 +20,6 @@ if (!function_exists('eaes_require')) {
 			header('Location: ' . $login);
 			exit;
 		}
+		csrf_check();
 	}
 }

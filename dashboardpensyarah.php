@@ -82,17 +82,17 @@ include "Quser.php";
           <!-- User Account: style can be found in dropdown.less -->
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-              <img src="<?= $imgPath; ?>" class="user-image" alt="User Image">
-              <span class="hidden-xs"><?php echo $_SESSION['fullname']; ?></span>
+              <img src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
+              <span class="hidden-xs"><?php echo eh($_SESSION['fullname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
-                <img src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+                <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
 
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - Lecturer
-                  <small><?php echo $_SESSION['email']; ?></small><br>
+                  <?php echo eh($_SESSION['uname']); ?> - Lecturer
+                  <small><?php echo eh($_SESSION['email']); ?></small><br>
                 </p>
               </li>
               <!--menu body-->
@@ -122,10 +122,10 @@ include "Quser.php";
       <!-- Sidebar user panel -->
       <div class="user-panel">
         <div class="pull-left image">
-          <img src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+          <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
         </div>
         <div class="pull-left info">
-          <p><?php echo wordwrap($_SESSION['fullname'],22,"<br>\n"); ?></p>
+          <p><?php echo wordwrap(eh($_SESSION['fullname']),22,"<br>\n"); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>
@@ -186,7 +186,7 @@ include "Quser.php";
     <section class="content-header">
       <h1>
         Dashboard
-        <small><?php echo $_SESSION['fullname']; ?></small>
+        <small><?php echo eh($_SESSION['fullname']); ?></small>
       </h1>
       <ol class="breadcrumb">
         <li><a href="dashboardpensyarah.php"><i class="fa fa-dashboard"></i> Home</a></li>
@@ -202,7 +202,7 @@ include "Quser.php";
           <!-- small box -->
           <div class="small-box bg-aqua">
             <div class="inner">
-              <h3><?php echo $Ent1; ?></h3>
+              <h3><?php echo eh($Ent1); ?></h3>
 
               <p>Entrance Survey</p>
             </div>
@@ -217,7 +217,7 @@ include "Quser.php";
           <!-- small box -->
           <div class="small-box bg-red">
             <div class="inner">
-              <h3><?php echo $Ext1; ?></h3>
+              <h3><?php echo eh($Ext1); ?></h3>
 
               <p>Exit Survey</p>
             </div>
@@ -232,7 +232,7 @@ include "Quser.php";
           <!-- small box -->
           <div class="small-box bg-green">
             <div class="inner">
-              <h3><?php echo $totalStudentOnline; ?></h3>
+              <h3><?php echo eh($totalStudentOnline); ?></h3>
 
               <p>Student Online</p>
             </div>
@@ -247,7 +247,7 @@ include "Quser.php";
           <!-- small box -->
           <div class="small-box bg-green">
             <div class="inner">
-              <h3><?php echo $totalStudent; ?></h3>
+              <h3><?php echo eh($totalStudent); ?></h3>
 
               <p>Total Student</p>
             </div>
@@ -373,9 +373,9 @@ include "Quser.php";
       resize: true,
       colors: ["#3c8dbc", "#f56954", "#00a65a"],
       data: [
-        {label: "Login Pelajar", value: <?php echo $dPelajar['access_counter']; ?>},
-        {label: "Login Pensyarah", value: <?php echo $dPensyarah['access_counter']; ?>},
-        {label: "Jumlah Pelawat", value: <?php echo $dPelawat['access_counter']; ?>}
+        {label: "Login Pelajar", value: <?php echo (int) ($dPelajar['access_counter']); ?>},
+        {label: "Login Pensyarah", value: <?php echo (int) ($dPensyarah['access_counter']); ?>},
+        {label: "Jumlah Pelawat", value: <?php echo (int) ($dPelawat['access_counter']); ?>}
       ],
       hideHover: 'auto'
     });

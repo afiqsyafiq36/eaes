@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/auth.php';
+csrf_check();
 /**
  * Process forgot-password request:
  * 1) Validate email + account type
@@ -7,7 +9,7 @@
  */
 include "sambung.php";
 include "password_reset_lib.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 	header("Location: forgotpassword.php");

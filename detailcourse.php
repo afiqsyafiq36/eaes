@@ -55,24 +55,24 @@ while($detail = mysqli_fetch_array($query_admin) ) {
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
               <?php if($imgPath != null) { ?>
-                    <img src="<?= $imgPath; ?>" class="user-image" alt="User Image">
+                    <img src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
               <?php } else { ?>
                     <img src="./images/ipit.png" class="user-image" alt="User Image">
               <?php } ?>
-              <span class="hidden-xs"><?php echo $_SESSION['uname']; ?></span>
+              <span class="hidden-xs"><?php echo eh($_SESSION['uname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
                 <?php if($imgPath != null) { ?>
-                      <img src="<?= $imgPath ?>" class="img-circle" alt="User Image">
+                      <img src="<?= eh($imgPath) ?>" class="img-circle" alt="User Image">
                 <?php } else { ?>
                       <img src="./images/ipit.png" class="img-circle" alt="User Image">
                 <?php } ?>
 
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - System Administrator
-                  <small><?php echo $_SESSION['email']; ?></small>
+                  <?php echo eh($_SESSION['uname']); ?> - System Administrator
+                  <small><?php echo eh($_SESSION['email']); ?></small>
                 </p>
               </li>
               <!--menu body-->
@@ -103,13 +103,13 @@ while($detail = mysqli_fetch_array($query_admin) ) {
       <div class="user-panel">
         <div class="pull-left image">
           <?php if($imgPath != null) { ?>
-                <img id="uploaded_image3" src="<?= $imgPath ?>" class="img-circle" alt="User Image">
+                <img id="uploaded_image3" src="<?= eh($imgPath) ?>" class="img-circle" alt="User Image">
           <?php } else { ?>
                 <img id="uploaded_image3" src="./images/ipit.png" class="img-circle" alt="User Image">
           <?php } ?>
         </div>
         <div class="pull-left info">
-          <p><?php echo $_SESSION['uname']; ?></p>
+          <p><?php echo eh($_SESSION['uname']); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>
@@ -243,17 +243,17 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
 ?>
 							      
 				<tr>
-				    <th><center><?php echo $no; ?></center></th>
-				    <td><?php echo $dataGuna['kodkursus']; ?></td>
-					<td><?php echo $dataGuna['namakursus']; ?></td>
-					<td><?php echo $dataGuna['semester']; ?></td>
-					<td><?php echo $dataGuna['keterangan']; ?></td>
+				    <th><center><?php echo eh($no); ?></center></th>
+				    <td><?php echo eh($dataGuna['kodkursus']); ?></td>
+					<td><?php echo eh($dataGuna['namakursus']); ?></td>
+					<td><?php echo eh($dataGuna['semester']); ?></td>
+					<td><?php echo eh($dataGuna['keterangan']); ?></td>
 					<td>
-						<a class="btn btn-sm btn-info" title="Edit" data-toggle="modal" data-target="#myModal<?php echo $dataGuna['idkursus']; ?>"><i class="fa fa-pencil"></i>
+						<a class="btn btn-sm btn-info" title="Edit" data-toggle="modal" data-target="#myModal<?php echo eh($dataGuna['idkursus']); ?>"><i class="fa fa-pencil"></i>
 						</a>
 
 						<!--modal start-->
-        <div class="modal fade" id="myModal<?php echo $dataGuna['idkursus']; ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
+        <div class="modal fade" id="myModal<?php echo eh($dataGuna['idkursus']); ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
           <div class="modal-dialog">
             <div class="modal-content">
                   <div class="modal-header">
@@ -264,7 +264,7 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
                       <p>
                         <fieldset> 
                           
-                          <form action="simpaneditadmin.php" method="post">
+                          <form action="simpaneditadmin.php" method="post"><?php echo csrf_field(); ?>
                           <?php  
                                    
                                    $pat = $dataGuna['idkursus'];
@@ -294,22 +294,22 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
                                     }
                           ?>
                            
-                              <input type="hidden" name="idpat" value="<?php echo $pat; ?>">
+                              <input type="hidden" name="idpat" value="<?php echo eh($pat); ?>">
 
                               <div class="form-group">
                                 <h5>Maklumat Kursus</h5>
                                 <label class="control-label">Kod Kursus</label>
-                                <input type="text" name="kodkursus" class="form-control" value="<?php echo $kodk; ?>" required>
+                                <input type="text" name="kodkursus" class="form-control" value="<?php echo eh($kodk); ?>" required>
                               </div>
                               <div class="form-group">
                                 <label class="control-label">Nama Kursus</label>
-                                <input type="text" name="namakursus" class="form-control" value="<?php echo $namak; ?>" required>
+                                <input type="text" name="namakursus" class="form-control" value="<?php echo eh($namak); ?>" required>
                               </div>
 
                               <div class="form-group">
                                 <label for="semester">Semester</label>
                                   <select id="Semester" name="semester" class="form-control">
-                                  <option value="<?php echo $sem; ?>"><?php echo $sem; ?> <small>(updated)</small></option>
+                                  <option value="<?php echo eh($sem); ?>"><?php echo eh($sem); ?> <small>(updated)</small></option>
                                   <option value="DVM1">1 Diploma</option>
                                   <option value="DVM2">2 Diploma</option>
                                   <option value="DVM3">3 Diploma</option>
@@ -321,7 +321,7 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
 
                               <div class="form-group">
                                 <label for="Keterangan" class="control-label">Keterangan</label>
-                                <input type="text" name="keterangan" class="form-control" value="<?php echo $tentang; ?>" placeholder="Maklumat atau penerangan ringkas tentang kursus tersebut." required>
+                                <input type="text" name="keterangan" class="form-control" value="<?php echo eh($tentang); ?>" placeholder="Maklumat atau penerangan ringkas tentang kursus tersebut." required>
                               </div>
                       </p>
 
@@ -330,33 +330,33 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
                           <div class="form-group">
                                   <h5>Hasil Pembelajaran Kursus</h5><br>
                                 <label>CLO 1</label>
-                                <input type="text" name="clo1" class="form-control" value="<?php echo $cl1; ?>" placeholder="Course Learning Outcome 1" required><br>
+                                <input type="text" name="clo1" class="form-control" value="<?php echo eh($cl1); ?>" placeholder="Course Learning Outcome 1" required><br>
 
-                                <input type="text" name="c1s1" class="form-control" value="<?php echo $cl1s1; ?>" placeholder="Soalan 1" required><br>
+                                <input type="text" name="c1s1" class="form-control" value="<?php echo eh($cl1s1); ?>" placeholder="Soalan 1" required><br>
 
-                                <input type="text" name="c1s2" class="form-control" value="<?php echo $cl1s2; ?>" placeholder="Soalan 2" required><br>
+                                <input type="text" name="c1s2" class="form-control" value="<?php echo eh($cl1s2); ?>" placeholder="Soalan 2" required><br>
 
-                                <input type="text" name="c1s3" class="form-control" value="<?php echo $cl1s3; ?>" placeholder="Soalan 3" required><br>
+                                <input type="text" name="c1s3" class="form-control" value="<?php echo eh($cl1s3); ?>" placeholder="Soalan 3" required><br>
 
                                 <!--clo2-->
                                 <label>CLO 2</label>
-                                <input type="text" name="clo2" class="form-control" value="<?php echo $cl2; ?>" placeholder="Course Learning Outcome 2" required><br>
+                                <input type="text" name="clo2" class="form-control" value="<?php echo eh($cl2); ?>" placeholder="Course Learning Outcome 2" required><br>
 
-                                <input type="text" name="c2s1" class="form-control" value="<?php echo $cl2s1; ?>" placeholder="Soalan 1" required><br>
+                                <input type="text" name="c2s1" class="form-control" value="<?php echo eh($cl2s1); ?>" placeholder="Soalan 1" required><br>
 
-                                <input type="text" name="c2s2" class="form-control" value="<?php echo $cl2s2; ?>" placeholder="Soalan 2" required><br>
+                                <input type="text" name="c2s2" class="form-control" value="<?php echo eh($cl2s2); ?>" placeholder="Soalan 2" required><br>
 
-                                <input type="text" name="c2s3" class="form-control" value="<?php echo $cl2s3; ?>" placeholder="Soalan 3" required><br>
+                                <input type="text" name="c2s3" class="form-control" value="<?php echo eh($cl2s3); ?>" placeholder="Soalan 3" required><br>
 
                                 <!--clo3-->
                                 <label class="control-label">CLO 3</label>
-                                <input type="text" name="clo3" class="form-control" value="<?php echo $cl3; ?>" placeholder="Course Learning Outcome 3" required><br>
+                                <input type="text" name="clo3" class="form-control" value="<?php echo eh($cl3); ?>" placeholder="Course Learning Outcome 3" required><br>
 
-                                <input type="text" name="c3s1" class="form-control" value="<?php echo $cl3s1; ?>" placeholder="Soalan 1" required><br>
+                                <input type="text" name="c3s1" class="form-control" value="<?php echo eh($cl3s1); ?>" placeholder="Soalan 1" required><br>
 
-                                <input type="text" name="c3s2" class="form-control" value="<?php echo $cl3s2; ?>" placeholder="Soalan 2" required><br>
+                                <input type="text" name="c3s2" class="form-control" value="<?php echo eh($cl3s2); ?>" placeholder="Soalan 2" required><br>
 
-                                <input type="text" name="c3s3" class="form-control" value="<?php echo $cl3s3; ?>" placeholder="Soalan 3" required>
+                                <input type="text" name="c3s3" class="form-control" value="<?php echo eh($cl3s3); ?>" placeholder="Soalan 3" required>
                           </div>
                       </p>
                     </div><!-- /modal body-->
@@ -374,7 +374,7 @@ while($dataGuna = mysqli_fetch_array($kursuskita)) {
         </div> <!--modal end-->
 
                         &nbsp|&nbsp
-                        <button type="submit" id="deleteBtn" class="btn btn-sm btn-danger" value="<?php echo $dataGuna['idkursus']; ?>"><i class="fa fa-trash-o"></i></button>
+                        <button type="submit" id="deleteBtn" class="btn btn-sm btn-danger" value="<?php echo eh($dataGuna['idkursus']); ?>"><i class="fa fa-trash-o"></i></button>
 					</td>
                 </tr>
 							       
@@ -465,7 +465,7 @@ $(document).ready(function(){
             swal("Permintaan anda sedang diproses.", {
               icon: "info",
             });
-            window.location.href = "deleteadmin.php?id_del="+$(this).val();
+            eaesPost("deleteadmin.php", { id_del: $(this).val() });
           } 
         });
   });

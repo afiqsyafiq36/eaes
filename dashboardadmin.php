@@ -108,24 +108,24 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
               <?php if($imgPath != null) { ?>
-                    <img src="<?= $imgPath; ?>" class="user-image" alt="User Image">
+                    <img src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
               <?php } else { ?>
                     <img src="./images/ipit.png" class="user-image" alt="User Image">
               <?php } ?>
-              <span class="hidden-xs"><?php echo $_SESSION['uname']; ?></span>
+              <span class="hidden-xs"><?php echo eh($_SESSION['uname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
                 <?php if($imgPath != null) { ?>
-                      <img src="<?= $imgPath ?>" class="img-circle" alt="User Image">
+                      <img src="<?= eh($imgPath) ?>" class="img-circle" alt="User Image">
                 <?php } else { ?>
                       <img src="./images/ipit.png" class="img-circle" alt="User Image">
                 <?php } ?>
 
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - System Administrator
-                  <small><?php echo $_SESSION['email']; ?></small>
+                  <?php echo eh($_SESSION['uname']); ?> - System Administrator
+                  <small><?php echo eh($_SESSION['email']); ?></small>
                 </p>
               </li>
               <!--menu body-->
@@ -156,13 +156,13 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
       <div class="user-panel">
         <div class="pull-left image">
           <?php if($imgPath != null) { ?>
-                <img id="uploaded_image3" src="<?= $imgPath ?>" class="img-circle" alt="User Image">
+                <img id="uploaded_image3" src="<?= eh($imgPath) ?>" class="img-circle" alt="User Image">
           <?php } else { ?>
                 <img id="uploaded_image3" src="./images/ipit.png" class="img-circle" alt="User Image">
           <?php } ?>
         </div>
         <div class="pull-left info">
-          <p><?php echo $_SESSION['uname']; ?></p>
+          <p><?php echo eh($_SESSION['uname']); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>
@@ -264,7 +264,7 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
           <!-- small box -->
           <div class="small-box bg-aqua">
             <div class="inner">
-              <h3><?php echo $entrance; ?></h3>
+              <h3><?php echo eh($entrance); ?></h3>
 
               <p>Entrance Survey</p>
             </div>
@@ -279,7 +279,7 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
           <!-- small box -->
           <div class="small-box bg-red">
             <div class="inner">
-              <h3><?php echo $exit; ?></h3>
+              <h3><?php echo eh($exit); ?></h3>
 
               <p>Exit Survey</p>
             </div>
@@ -294,7 +294,7 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
           <!-- small box -->
           <div class="small-box bg-green">
             <div class="inner">
-              <h3><?php echo $user; ?></h3>
+              <h3><?php echo eh($user); ?></h3>
 
               <p>Total User</p>
             </div>
@@ -309,7 +309,7 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
           <!-- small box -->
           <div class="small-box bg-yellow">
             <div class="inner">
-              <h3><?php echo $kursus; ?></h3>
+              <h3><?php echo eh($kursus); ?></h3>
 
               <p>Course Registrations</p>
             </div>
@@ -435,9 +435,9 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
         resize: true,
         colors: ["#3c8dbc", "#f56954", "#00a65a"],
         data: [
-          {label: "Login Pelajar", value: <?php echo $countPelajar; ?>},
-          {label: "Login Pensyarah", value: <?php echo $countPensyarah; ?>},
-          {label: "Jumlah Pelawat", value: <?php echo $countPelawat; ?>}
+          {label: "Login Pelajar", value: <?php echo (int) ($countPelajar); ?>},
+          {label: "Login Pensyarah", value: <?php echo (int) ($countPensyarah); ?>},
+          {label: "Jumlah Pelawat", value: <?php echo (int) ($countPelawat); ?>}
         ],
         hideHover: 'auto'
       });

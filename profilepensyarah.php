@@ -84,17 +84,17 @@ include "Quser.php";
           <!-- User Account: style can be found in dropdown.less -->
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-              <img id="uploaded_image1" src="<?= $imgPath; ?>" class="user-image" alt="User Image">
-              <span class="hidden-xs"><?php echo $_SESSION['fullname']; ?></span>
+              <img id="uploaded_image1" src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
+              <span class="hidden-xs"><?php echo eh($_SESSION['fullname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
-                <img id="uploaded_image2" src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+                <img id="uploaded_image2" src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
 
                 <p>
-                  <?php echo $_SESSION['uname']; ?> - Lecturer
-                  <small><?php echo $_SESSION['email']; ?></small><br>
+                  <?php echo eh($_SESSION['uname']); ?> - Lecturer
+                  <small><?php echo eh($_SESSION['email']); ?></small><br>
                 </p>
               </li>
               <!--menu body-->
@@ -124,10 +124,10 @@ include "Quser.php";
       <!-- Sidebar user panel -->
       <div class="user-panel">
         <div class="pull-left image">
-          <img id="uploaded_image3" src="<?= $imgPath; ?>" class="img-circle" alt="User Image">
+          <img id="uploaded_image3" src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
         </div>
         <div class="pull-left info">
-          <p><?php echo wordwrap($_SESSION['fullname'],22,"<br>\n"); ?></p>
+          <p><?php echo wordwrap(eh($_SESSION['fullname']),22,"<br>\n"); ?></p>
           <i class="fa fa-circle text-success"></i> Online
         </div>
       </div>
@@ -184,11 +184,11 @@ include "Quser.php";
     <section class="content-header">
       <h1>
         Profile
-        <small><?php echo $_SESSION['fullname']; ?></small>
+        <small><?php echo eh($_SESSION['fullname']); ?></small>
       </h1>
       <ol class="breadcrumb">
         <li><a href="profilepensyarah.php"><i class="fa fa-user"></i> Profile</a></li>
-        <li class="active"><?php echo $_SESSION['fullname']; ?></li>
+        <li class="active"><?php echo eh($_SESSION['fullname']); ?></li>
       </ol>
     </section>
 
@@ -202,8 +202,8 @@ include "Quser.php";
           <div class="box box-primary">
             <div class="box-body box-profile">
               <div class="container">
-                <form method="POST">
-                    <img id="uploaded_image4" src="<?= $imgPath ?>" class="profile-user-img img-responsive img-circle" title="User Profile">
+                <form method="POST"><?php echo csrf_field(); ?>
+                    <img id="uploaded_image4" src="<?= eh($imgPath) ?>" class="profile-user-img img-responsive img-circle" title="User Profile">
                     <label for="upload_image" class="overlay">
                         <i class="fa fa-camera" title="User Profile"></i>
                     </label>
@@ -211,22 +211,22 @@ include "Quser.php";
                 </form>
               </div>
 
-              <h3 class="profile-username text-center"><?php echo $_SESSION['uname']; ?></h3>
+              <h3 class="profile-username text-center"><?php echo eh($_SESSION['uname']); ?></h3>
 
               <p class="text-muted text-center">Lecturer</p>
 
               <ul class="list-group list-group-unbordered">
                 <li class="list-group-item">
-                  <b>Ent & Ext</b> <a class="pull-right"><?php echo $totalKira; ?> borang</a>
+                  <b>Ent & Ext</b> <a class="pull-right"><?php echo eh($totalKira); ?> borang</a>
                 </li>
                 <li class="list-group-item">
-                  <b>Sesi Pengajian</b> <a class="pull-right"><?php echo $sesiP; ?></a>
+                  <b>Sesi Pengajian</b> <a class="pull-right"><?php echo eh($sesiP); ?></a>
                 </li>
                 <li class="list-group-item">
-                  <b>Jumlah Pelajar</b> <a class="pull-right"><?php echo $jumPelajar; ?></a>
+                  <b>Jumlah Pelajar</b> <a class="pull-right"><?php echo eh($jumPelajar); ?></a>
                 </li>
                 <li class="list-group-item">
-                  <b>Jumlah Kursus</b> <a class="pull-right"><?php echo $jumKursus; ?></a>
+                  <b>Jumlah Kursus</b> <a class="pull-right"><?php echo eh($jumKursus); ?></a>
                 </li>
               </ul>
 
@@ -302,7 +302,7 @@ while($dataCourse = mysqli_fetch_array($kpd)) {
 
 ?>
 
-              <p class="text-muted"><li><?php echo $kodkursus.''.$namakursus ?></li></p>
+              <p class="text-muted"><li><?php echo eh($kodkursus.''.$namakursus) ?></li></p>
 <?php
 $no++;
 }
@@ -322,32 +322,32 @@ $no++;
             <div class="tab-content">
               
               <div class="active tab-pane" id="settings">
-                <form class="form-horizontal" name="chngpwd" action="simpaneditpensyarah.php" method="POST" onSubmit="return valid();">
+                <form class="form-horizontal" name="chngpwd" action="simpaneditpensyarah.php" method="POST" onSubmit="return valid();"><?php echo csrf_field(); ?>
                   <div class="form-group">
                     <label for="inputName" class="col-sm-2 control-label">Username</label>
 
                     <div class="col-sm-10">
-                      <input disabled="" class="form-control" value="<?php echo $user; ?>" required>
+                      <input disabled="" class="form-control" value="<?php echo eh($user); ?>" required>
                     </div>
                   </div>
                   <div class="form-group">
                     <label for="inputName" class="col-sm-2 control-label">Nama Penuh</label>
                     <div class="col-sm-10">
-                      <input type="text" name="fname" class="form-control" value="<?php echo $nama; ?>" required>
+                      <input type="text" name="fname" class="form-control" value="<?php echo eh($nama); ?>" required>
                     </div>
                   </div>
                   <div class="form-group">
                     <label for="inputName" class="col-sm-2 control-label">Nombor Matrik</label>
 
                     <div class="col-sm-10">
-                      <input type="text" name="matrik" class="form-control" value="<?php echo $matrik; ?>" required>
+                      <input type="text" name="matrik" class="form-control" value="<?php echo eh($matrik); ?>" required>
                     </div>
                   </div>
                   <div class="form-group">
                     <label for="inputEmail" class="col-sm-2 control-label">Email</label>
 
                     <div class="col-sm-10">
-                      <input type="email" name="email" class="form-control" value="<?php echo $email; ?>" required>
+                      <input type="email" name="email" class="form-control" value="<?php echo eh($email); ?>" required>
                     </div>
                   </div>
 
@@ -377,7 +377,7 @@ $no++;
                       <button type="submit" class="btn btn-danger" name="submit">Update</button>
                     </div>
                   </div>
-                 <input type="hidden" name="idk" value="<?php echo $id; ?>">
+                 <input type="hidden" name="idk" value="<?php echo eh($id); ?>">
                 </form>
               </div>
               <!-- /.tab-pane -->
@@ -441,8 +441,8 @@ $(document).ready(function() {
 var $modal = $('#myModal');
 var image = document.getElementById('sample_image');
 var cropper;
-var uname = '<?= $user ?>';
-var id = '<?= $id ?>';
+var uname = '<?= ejs(eh($user)) ?>';
+var id = '<?= ejs(eh($id)) ?>';
 
 $('#upload_image').change(function(event){
   var files = event.target.files;
@@ -489,6 +489,7 @@ $('#crop').click(function(){
       var base64data = reader.result;
       $.ajax({
         url:'uploadprofileuser.php',
+					headers: { 'X-CSRF-Token': '<?php echo csrf_token(); ?>' },
         method:'POST',
         data:{image:base64data, username:uname, id_user:id},
         success:function(data)

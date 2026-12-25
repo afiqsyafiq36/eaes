@@ -1,9 +1,10 @@
 <?php
+require_once __DIR__ . '/auth.php';
 /**
  * Forgot password page — UI matches admin/user login screens.
  * User enters registered email; system emails a one-time reset link.
  */
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 $account_type = isset($_GET['type']) ? $_GET['type'] : 'user';
 if ($account_type !== 'admin' && $account_type !== 'user') {
@@ -97,7 +98,7 @@ $page_title = ($account_type === 'admin') ? 'Reset Kata Laluan Admin' : 'Reset K
 			</div>
 		<?php } ?>
 
-		<form action="prosesforgotpassword.php" method="post" autocomplete="on">
+		<form action="prosesforgotpassword.php" method="post" autocomplete="on"><?php echo csrf_field(); ?>
 			<select name="account_type" aria-label="Jenis akaun" required>
 				<option value="user" <?php echo ($account_type === 'user') ? 'selected' : ''; ?>>Pengguna (Pelajar / Pensyarah)</option>
 				<option value="admin" <?php echo ($account_type === 'admin') ? 'selected' : ''; ?>>Administrator</option>
