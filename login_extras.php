@@ -68,11 +68,20 @@ function turnstile_passed()
     return !empty($result['success']);
 }
 
+function login_widgets_script()
+{
+    static $added = false;
+    if (!$added) {
+        $added = true;
+        echo '<script src="js/login-widgets.js?v=' . filemtime(__DIR__ . '/js/login-widgets.js') . '" defer></script>';
+    }
+}
+
 function turnstile_widget()
 {
     if (turnstile_on()) {
         echo '<div class="cf-turnstile" data-sitekey="' . eh(extras_config('turnstile_site_key')) . '" data-theme="auto" data-size="flexible"></div>';
-        echo '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
+        login_widgets_script();
     }
 }
 
@@ -87,8 +96,7 @@ function google_button($action = 'prosesgoogle.php', $divider = true)
     echo '<form id="googleForm" action="' . eh($action) . '" method="post">' . csrf_field();
     echo '<input type="hidden" name="credential"><input type="hidden" name="remember" value="">';
     echo '<div id="googleButton" data-client-id="' . eh(extras_config('google_client_id')) . '"></div></form>';
-    echo '<script src="js/google-login.js?v=' . filemtime(__DIR__ . '/js/google-login.js') . '" defer></script>';
-    echo '<script src="https://accounts.google.com/gsi/client" async defer></script>';
+    login_widgets_script();
 }
 
 function base64url($value)
