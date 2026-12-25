@@ -1,0 +1,7 @@
+<?php
+// Salin sebagai sambung.prod.php, isi nilai dari control panel InfinityFree,
+// kemudian upload ke folder htdocs. Jangan commit fail yang berisi password.
+$host = 'sqlXXX.infinityfree.com';
+$user = 'if0_XXXXXXXX';
+$password = '';
+$dbname = 'if0_XXXXXXXX_eaes_db';

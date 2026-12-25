@@ -4,7 +4,7 @@
  *
  * Why: avoid editing this file every time you switch between localhost and live hosting.
  * - Local: detected via HTTP_HOST (localhost / 127.0.0.1) → uses sambung.local.php if present
- * - Production: everything else → InfinityFree credentials below
+ * - Production: everything else → sambung.prod.php
  *
  * Safe to include more than once (some pages nest include "sambung.php").
  */
@@ -61,10 +61,12 @@ if ($is_local) {
 	}
 } else {
 	// InfinityFree / live hosting
-	$host = 'sql211.infinityfree.com';
-	$user = 'if0_42490017';
-	$password = 'ecqUY2eUR4DiNf0';
-	$dbname = 'if0_42490017_eaes_db';
+	// Credential disimpan dalam sambung.prod.php (tidak di-commit, upload manual ke htdocs)
+	$prod_config_path = __DIR__ . DIRECTORY_SEPARATOR . 'sambung.prod.php';
+	if (!is_file($prod_config_path)) {
+		exit('Konfigurasi database tidak dijumpai.');
+	}
+	include $prod_config_path;
 }
 
 $hubung = @mysqli_connect($host, $user, $password, $dbname);

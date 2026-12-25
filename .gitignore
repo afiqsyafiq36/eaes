@@ -1,8 +1,12 @@
 # Local-only overrides (never deploy / never commit secrets)
 sambung.local.php
+sambung.prod.php
 smtp_config.php
 
 # OS / editor junk
 .DS_Store
 Thumbs.db
 *.log
+
+# Node
+node_modules/

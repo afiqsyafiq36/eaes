@@ -1,233 +1,111 @@
 <?php
-  ini_set('display_errors', 1);
-  ini_set('display_startup_errors', 1);
-  error_reporting(E_ALL);
-
   $namapage = "index.php";
   include "countVisitor.php";
   $access_number = visitor($namapage);
 ?>
 <!DOCTYPE html>
-<html lang="zxx">
-
+<html lang="ms">
 <head>
-    <link rel="icon" 
-      type="image/png" 
-      href="./img/logo.jpg"><title>SISTEM ENTRANCE AND EXIT SURVEY</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta charset="utf-8" />
-    <meta name="keywords" content="Palette Responsive web template, Bootstrap Web Templates, Flat Web Templates, Android Compatible web template, 
-  SmartPhone Compatible web template, free WebDesigns for Nokia, Samsung, LG, Sony Ericsson, Motorola web design" />
-    <script>
-        addEventListener("load", function () {
-            setTimeout(hideURLbar, 0);
-        }, false);
-
-        function hideURLbar() {
-            window.scrollTo(0, 1);
-        }
-    </script>
-    <!-- Custom Theme files -->
-    <link href="./palet/css/bootstrap.css" type="text/css" rel="stylesheet" media="all">
-    <link href="./palet/css/style.css" type="text/css" rel="stylesheet" media="all">
-    <!-- color switch -->
-    <link href="./palet/css/blast.min.css" rel="stylesheet" />
-    <!-- lightbox -->
-    <link rel="stylesheet" href="./palet/css/lightbox.min.css">
-    <!-- portfolio -->
-    <link rel="stylesheet" href="./palet/css/portfolio.css">
-    <!-- font-awesome icons -->
-    <link href="./palet/css/font-awesome.min.css" rel="stylesheet">
-    <!-- //Custom Theme files -->
-    <!-- online-fonts -->
-    <link href="//fonts.googleapis.com/css?family=Poppins:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i"
-        rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal EAES | KV Datuk Seri Abu Zahar Isnin</title>
+  <link rel="icon" href="./img/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./css/portal.css">
+  <script src="./js/portal.js" defer></script>
 </head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.php">
+        <img src="./img/logo.jpg" alt="Logo KV DSAZI">
+        <span>Portal EAES<small>KV Datuk Seri Abu Zahar Isnin</small></span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#portal">Log Masuk</a>
+        <a href="#tentang">Tentang</a>
+        <a href="#panduan">Panduan</a>
+        <a href="#hubungi">Hubungi</a>
+      </nav>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Tukar tema cerah atau gelap">&#9681;</button>
+      <button type="button" class="icon-btn" id="menuToggle" aria-label="Buka menu" aria-controls="nav" aria-expanded="false">&#9776;</button>
+    </div>
+  </header>
 
-<body id="page-top" data-spy="scroll" data-target=".navbar-fixed-top">
-    <div class="blast-box">
-        <div class="blast-frame">
-            <p>color schemes</p>
-            <div class="blast-colors d-flex justify-content-center">
-                <div class="blast-color">#3bc7ff</div>
-                <div class="blast-color">#feb800</div>
-                <div class="blast-color">#f25050</div>
-                <div class="blast-color">#18e7d3</div>
-                <!-- you can add more colors here -->
-            </div>
-            <p class="blast-custom-colors">Choose Custom color</p>
-            <input type="color" name="blastCustomColor" value="#3bc7ff">
-
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <span id="greeting">Selamat datang</span>
+          <h1>Entrance &amp; Exit Survey</h1>
+          <p>Sistem Pengurusan Pangkalan Data dan Aplikasi Web, Diploma IPD. Satu portal untuk pelajar, pensyarah dan pentadbir.</p>
         </div>
-        <div class="blast-icon"><i class="fa fa-cog" aria-hidden="true"></i></div>
-
+        <img src="./img/desktop.gif" alt="">
+      </div>
     </div>
-    <div id="home" class="banner" data-blast="bgColor">
-        <!-- header -->
-        <nav class="navbar fixed-top navbar-expand-lg navbar-light navbar-fixed-top">
-            <div class="container">
-                <h6 class="wthree-logo">
-                    <img src="./img/logo.jpg" alt="Kolej Vokasional Datuk Seri Abu Zahar Isnin" style="width:40px">
-                    <a href="index.php" id="logoLink" data-blast="color">KV DATUK SERI ABU ZAHAR ISNIN</a>
-                </h6>
-                <div class="nav-item  position-relative">
-                    <a href="#menu" id="toggle">
-                        <span></span>
-                    </a>
-                    <div id="menu">
-                        <ul>
-                            <li><a data-blast="color" href="index.php">Home</a></li>
-                            <li><a data-blast="color" href="adminlogin.php">Admin Login</a></li>
-                            <li><a data-blast="color" href="userlogin.php">User Login</a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </nav>
-        <!-- //header -->
-        <!-- banner -->
-        <div class="container-fluid">
-            <div class="row banner-row">
-                <div class="col-lg-8 bg-img text-center">
-                    <h3 class="agile-title">Entrance And Exit Survey</h3>
-                    <div class="bnr-img">
-                        <img src="./img/desktop.gif" alt="" class="img-fluid m-auto" />
-                    </div>
 
-                </div>
-                <div class="col-lg-4  my-auto p-0">
+    <div class="wrap">
+      <div class="cards" id="portal">
+        <a class="card" href="userlogin.php">
+          <span class="emoji" aria-hidden="true">&#127891;</span>
+          <h3>Pelajar</h3>
+          <p>Jawab borang Entrance dan Exit Survey.</p>
+          <span class="go">Log masuk &rarr;</span>
+        </a>
+        <a class="card" href="userlogin.php">
+          <span class="emoji" aria-hidden="true">&#128214;</span>
+          <h3>Pensyarah</h3>
+          <p>Semak maklum balas dan rekod pelajar.</p>
+          <span class="go">Log masuk &rarr;</span>
+        </a>
+        <a class="card" href="adminlogin.php">
+          <span class="emoji" aria-hidden="true">&#128736;</span>
+          <h3>Pentadbir</h3>
+          <p>Urus pengguna, kursus dan data sistem.</p>
+          <span class="go">Log masuk &rarr;</span>
+        </a>
+      </div>
 
-                    <div id="login-row">
-                        <h2><b>Selamat Datang</b> ke </h2><br>
-                        <div id="login-column">
-                            <div class="box">
-                                <div class="shape1 shape-bg"></div>
-                                <div class="shape2 shape-bg"></div>
-                                <div class="shape3 shape-bg"></div>
-                                <div class="shape4 shape-bg"></div>
-                                <div class="shape5 shape-bg"></div>
-                                <div class="shape6 shape-bg"></div>
-                                <div class="shape7 shape-bg"></div>
-                                <div class="float">
-                                        <div class="form-group">
-                                          
-                                                <strong><h4>SISTEM PENGURUSAN PANGKALAN DATA DAN APLIKASI WEB</h4></strong>
-                                        </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <section class="block" id="tentang">
+        <h2>Tentang survey</h2>
+        <div class="two">
+          <article class="card">
+            <h3>Entrance Survey</h3>
+            <p>Diisi pada permulaan kursus untuk mengukur tahap pengetahuan awal pelajar.</p>
+          </article>
+          <article class="card">
+            <h3>Exit Survey</h3>
+            <p>Diisi pada akhir kursus untuk menilai pencapaian selepas pembelajaran.</p>
+          </article>
         </div>
-        <!-- //banner -->
-    </div>
-    <!-- about -->
-    <section class="wthree-row py-sm-5 py-4 about-top" id="about">
-       <!-- contact map grid -->
-    <div class="map contact-right">
-        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3986.539117911288!2d102.4074929147555!3d2.3231375983068756!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31d1e76871bc7973%3A0x92161db97fe50090!2sDATUK%20SERI%20ABU%20ZAHAR%20ISNIN%20VOCATIONAL%20COLLEGE!5e0!3m2!1sen!2smy!4v1567857606739!5m2!1sen!2smy" width="600" height="450" frameborder="0" style="border:0;" allowfullscreen=""></iframe>
-    </div>
-    <!--//contact map grid -->
-    </section>
-    
-    <!-- footer -->
-    <footer class="py-5">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-3">
-                    <h2 class="agile-title"><a href="index.php" class="text-capitalize" data-blast="color">KV DSAZI</a></h2>
-                </div>
-                <div class="col-lg-3  mt-lg-0 mt-4">
-                    <ul class="list-agileits">
-                        <li>
-                            <a href="index.php" class="text-secondary">
-                                Home
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-                <div class="col-lg-3 mt-lg-0 my-4">
-                    <div class="fv3-contact">
-                        <span class="fa fa-envelope-open mr-2" data-blast="color"></span>
-                        <p>
-                           <a href="mailto:kvjasin2014@gmail.com" class="text-secondary">kvjasin2014@gmail.com</a>
-                        </p>
-                    </div>
-                    <div class="fv3-contact my-3">
-                        <span class="fa fa-phone mr-2" data-blast="color"></span>
-                        <p class="text-secondary">+06-529 1010</p>
-                    </div>
-                    <div class="fv3-contact">
-                        <span class="fa fa-users" data-blast="color"></span>
-                        <p class="text-secondary">
-                            <?php
-                                echo "Jumlah pelawat adalah ".'<br>'."(", $access_number ," orang)";
-                            ?>
-                        </p>
-                    </div>
-                </div>
-                <div class="col-lg-3">
-                    
-                </div>
-            </div>
+      </section>
+
+      <section class="block" id="panduan">
+        <h2>Cara guna</h2>
+        <ol class="steps">
+          <li class="card"><h3>Log masuk</h3><p>Guna akaun yang telah didaftarkan.</p></li>
+          <li class="card"><h3>Isi borang</h3><p>Pilih Entrance atau Exit Survey dan jawab semua soalan.</p></li>
+          <li class="card"><h3>Semak rekod</h3><p>Lihat semula rekod melalui dashboard.</p></li>
+        </ol>
+      </section>
+
+      <section class="block" id="hubungi">
+        <h2>Hubungi kami</h2>
+        <div class="contact">
+          <dl class="card">
+            <dt>Emel</dt><dd><a href="mailto:kvjasin2014@gmail.com">kvjasin2014@gmail.com</a></dd>
+            <dt>Telefon</dt><dd><a href="tel:+6065291010">06-529 1010</a></dd>
+            <dt>Jumlah pelawat</dt><dd><?php echo (int) $access_number; ?> orang</dd>
+          </dl>
+          <iframe class="map" title="Lokasi kolej" loading="lazy" allowfullscreen src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3986.539117911288!2d102.4074929147555!3d2.3231375983068756!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31d1e76871bc7973%3A0x92161db97fe50090!2sDATUK%20SERI%20ABU%20ZAHAR%20ISNIN%20VOCATIONAL%20COLLEGE!5e0!3m2!1sen!2smy!4v1567857606739!5m2!1sen!2smy"></iframe>
         </div>
-    </footer>
-    <!-- //footer -->
-    <div class="cpy-right text-center py-2" data-blast="bgColor">
-        <p class="text-dark">Projek Tahun Akhir ini dikemukakan kepada Kolej Vokasional Datuk Seri Abu Zahar Isnin
-        </p>
+      </section>
     </div>
-    <!-- js -->
-    <script src="./palet/js/jquery-2.2.3.min.js"></script>
-    <!-- //js -->
-    <!--  menu toggle -->
-    <script src="./palet/js/menu.js"></script>
-    <!-- color switch -->
-    <script src="./palet/js/blast.min.js"></script>
-    <!-- light box -->
-    <script src="./palet/js/lightbox-plus-jquery.min.js"></script>
-    <!-- Scrolling Nav JavaScript -->
-    <script src="./palet/js/scrolling-nav.js"></script>
-    <!-- start-smooth-scrolling -->
-    <script src="./palet/js/move-top.js"></script>
-    <script src="./palet/js/easing.js"></script>
-    <script>
-        jQuery(document).ready(function ($) {
-            $(".scroll").click(function (event) {
-                event.preventDefault();
+  </main>
 
-                $('html,body').animate({
-                    scrollTop: $(this.hash).offset().top
-                }, 1000);
-            });
-        });
-    </script>
-    <!-- //end-smooth-scrolling -->
-    <!-- smooth-scrolling-of-move-up -->
-    <script>
-        $(document).ready(function () {
-            /*
-            var defaults = {
-                containerID: 'toTop', // fading element id
-                containerHoverID: 'toTopHover', // fading element hover id
-                scrollSpeed: 1200,
-                easingType: 'linear' 
-            };
-            */
-
-            $().UItoTop({
-                easingType: 'easeOutQuart'
-            });
-
-        });
-    </script>
-    <script src="./palet/js/SmoothScroll.min.js"></script>
-    <!-- //smooth-scrolling-of-move-up -->
-    <!-- Bootstrap core JavaScript
-================================================== -->
-    <!-- Placed at the end of the document so the pages load faster -->
-    <script src="./palet/js/bootstrap.js"></script>
+  <footer>
+    <div class="wrap">Projek Tahun Akhir ini dikemukakan kepada Kolej Vokasional Datuk Seri Abu Zahar Isnin.</div>
+  </footer>
 </body>
-
 </html>
