@@ -13,6 +13,7 @@ unset($_SESSION['reset_flash'], $_SESSION['reset_flash_type']);
 $saved_username = isset($_COOKIE['user_login']) ? $_COOKIE['user_login'] : '';
 
 require_once __DIR__ . '/auth_layout.php';
+require_once __DIR__ . '/login_extras.php';
 ?>
 <?php auth_start('Log Masuk', 'Selamat kembali', 'Log masuk untuk isi atau semak borang survey.', 'Pelajar / Pensyarah'); ?>
         <?php auth_flash($flash_message, $flash_type); ?>
@@ -24,7 +25,9 @@ require_once __DIR__ . '/auth_layout.php';
             <label><input type="checkbox" name="remember" <?php if ($saved_username !== '') { echo 'checked'; } ?>> Ingat saya (30 hari)</label>
             <a href="forgotpassword.php?type=user">Lupa kata laluan?</a>
           </div>
+          <?php turnstile_widget(); ?>
           <button type="submit" class="btn">Log masuk</button>
         </form>
+        <?php google_button(); ?>
         <div class="links"><a href="index.php">← Laman utama</a></div>
 <?php auth_end(); ?>

@@ -14,6 +14,11 @@ if (login_blocked($hubung, $login_name)) {
     login_reject('Terlalu banyak cubaan. Sila cuba lagi selepas 15 minit.', 'adminlogin.php');
 }
 
+require_once __DIR__ . '/login_extras.php';
+if (!turnstile_passed()) {
+    login_reject('Sila lengkapkan semakan keselamatan dan cuba lagi.', 'adminlogin.php');
+}
+
 //semakan data
 
 $query = mysqli_query($hubung,"SELECT * FROM admin WHERE username = '$username'");

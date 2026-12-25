@@ -2,6 +2,7 @@
 sambung.local.php
 sambung.prod.php
 smtp_config.php
+auth_config.php
 
 # OS / editor junk
 .DS_Store

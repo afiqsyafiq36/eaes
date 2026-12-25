@@ -19,6 +19,11 @@ $query = mysqli_query($hubung,"SELECT * FROM user WHERE username = '$username'")
 $cek = mysqli_num_rows($query);
 
 
+require_once __DIR__ . '/login_extras.php';
+if (!turnstile_passed()) {
+    login_reject('Sila lengkapkan semakan keselamatan dan cuba lagi.', 'userlogin.php');
+}
+
 //semakan
 
   	if($cek > 0) {
