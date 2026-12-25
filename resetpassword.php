@@ -56,114 +56,22 @@ if ($token === '' || strlen($token) < 32) {
 		$token_error = 'Ralat sistem. Sila cuba lagi kemudian.';
 	}
 }
+
+require_once __DIR__ . '/auth_layout.php';
 ?>
-<!DOCTYPE html
-      PUBLIC "-//W3C//DTD HTML 4.01//EN"
-      "http://www.w3.org/TR/html4/strict.dtd">
-<html lang="ms">
-<head profile="http://www.w3.org/2005/10/profile">
-<link rel="icon" type="image/png" href="./img/logo.jpg">
-<title>Set Semula Kata Laluan</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<link href="css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-<link href="css/style.css" rel="stylesheet" type="text/css" />
-<link href="css/font-awesome.css" rel="stylesheet">
-<script src="js/jquery.min.js"></script>
-<link href="https://fonts.googleapis.com/css?family=Roboto:400,100,300,500,700,900" rel="stylesheet" type="text/css">
-<script src="js/bootstrap.min.js"></script>
-<style>
-	.app-cam input[type="email"],
-	.app-cam select {
-		width: 100%;
-		padding: 15px;
-		color: #999;
-		font-size: 0.85em;
-		outline: none;
-		font-weight: 300;
-		border: none;
-		background: #222224;
-		margin: 0 0 1em 0;
-		border-radius: 2px;
-	}
-	.reset-hint {
-		color: #333 !important;
-		font-size: 13px !important;
-		text-align: center;
-		margin: 0 0 1.2em 0 !important;
-		line-height: 1.45;
-	}
-	.reset-flash {
-		padding: 12px 14px;
-		margin: 0 0 1em 0;
-		border-radius: 2px;
-		font-size: 13px;
-		line-height: 1.4;
-		text-align: left;
-	}
-	.reset-flash.success {
-		background: rgba(6, 217, 149, 0.18);
-		border-left: 3px solid #06d995;
-		color: #0a5c42;
-	}
-	.reset-flash.error {
-		background: rgba(220, 53, 69, 0.12);
-		border-left: 3px solid #dc3545;
-		color: #842029;
-	}
-	.reset-flash.info {
-		background: rgba(0, 0, 0, 0.06);
-		border-left: 3px solid #666;
-		color: #333;
-	}
-</style>
-</head>
-<body id="login">
-	<div class="login-logo">
-		<img src="img/logo.jpg" height="151" width="151" alt="Kolej Vokasional Datuk Seri Abu Zahar Isnin"/>
-	</div>
-	<h2 class="form-heading">Kata Laluan Baharu</h2>
-	<div class="app-cam">
-
-		<?php if ($flash_message !== '') { ?>
-			<div class="reset-flash <?php echo htmlspecialchars($flash_type, ENT_QUOTES, 'UTF-8'); ?>">
-				<?php echo htmlspecialchars($flash_message, ENT_QUOTES, 'UTF-8'); ?>
-			</div>
-		<?php } ?>
-
-		<?php if (!$token_valid) { ?>
-			<div class="reset-flash error"><?php echo htmlspecialchars($token_error, ENT_QUOTES, 'UTF-8'); ?></div>
-			<div class="submit">
-				<a href="forgotpassword.php?type=<?php echo urlencode($account_type); ?>" class="btn-success1" style="display:block;text-align:center;text-decoration:none;">Minta Pautan Baharu</a>
-			</div>
-			<ul class="new">
-				<li class="new_left"><p><a href="<?php echo htmlspecialchars($login_back, ENT_QUOTES, 'UTF-8'); ?>">Kembali ke Login</a></p></li>
-				<div class="clearfix"></div>
-			</ul>
-		<?php } else { ?>
-			<p class="reset-hint">Masukkan kata laluan baharu (minimum 6 aksara), kemudian sahkan semula.</p>
-
-			<form action="prosesresetpassword.php" method="post" autocomplete="off"><?php echo csrf_field(); ?>
-				<input type="hidden" name="token" value="<?php echo htmlspecialchars($token, ENT_QUOTES, 'UTF-8'); ?>">
-				<input type="hidden" name="account_type" value="<?php echo htmlspecialchars($account_type, ENT_QUOTES, 'UTF-8'); ?>">
-
-				<input class="input-field" type="password" name="password" placeholder="Kata laluan baharu" required minlength="6">
-				<input class="input-field" type="password" name="password_confirm" placeholder="Sahkan kata laluan baharu" required minlength="6">
-
-				<div class="submit">
-					<input type="submit" value="Simpan Kata Laluan">
-				</div>
-
-				<ul class="new">
-					<li class="new_left"><p><a href="<?php echo htmlspecialchars($login_back, ENT_QUOTES, 'UTF-8'); ?>">Kembali ke Login</a></p></li>
-					<div class="clearfix"></div>
-				</ul>
-			</form>
-		<?php } ?>
-
-		<div class="copy_layout login">
-			<p>Projek Tahun Akhir ini dikemukakan kepada Kolej Vokasional Datuk Seri Abu Zahar Isnin</p>
-		</div>
-	</div>
-</body>
-</html>
+<?php auth_start('Set Semula Kata Laluan', 'Kata laluan baharu', 'Minimum 6 aksara.', 'Bantuan akaun'); ?>
+        <?php auth_flash($flash_message, $flash_type); ?>
+        <?php if (!$token_valid) { ?>
+          <?php auth_flash($token_error, 'error'); ?>
+          <a class="btn" href="forgotpassword.php?type=<?php echo urlencode($account_type); ?>">Minta pautan baharu</a>
+        <?php } else { ?>
+          <form action="prosesresetpassword.php" method="post" autocomplete="off"><?php echo csrf_field(); ?>
+            <input type="hidden" name="token" value="<?php echo eh($token); ?>">
+            <input type="hidden" name="account_type" value="<?php echo eh($account_type); ?>">
+<?php auth_password('password', 'password', 'Kata laluan baharu', 'new-password', 'minlength="6"'); ?>
+<?php auth_password('password_confirm', 'password_confirm', 'Sahkan kata laluan', 'new-password', 'minlength="6"'); ?>
+            <button type="submit" class="btn">Simpan kata laluan</button>
+          </form>
+        <?php } ?>
+        <div class="links"><a href="<?php echo eh($login_back); ?>">← Kembali ke login</a></div>
+<?php auth_end(); ?>
