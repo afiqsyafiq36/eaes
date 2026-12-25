@@ -15,12 +15,18 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/remember.php';
+require_once __DIR__ . '/rbac.php';
 
 // Session hilang tetapi peranti ini diingati: log masuk semula secara automatik.
 // sambung.php mesti di-require di luar function supaya $hubung kekal global.
 if (empty($_SESSION['role']) && !empty($_COOKIE[EAES_REMEMBER_COOKIE])) {
 	require_once __DIR__ . '/sambung.php';
 	remember_restore($hubung);
+}
+
+// Admin perlukan database untuk semakan position (di luar function supaya $hubung global)
+if (($_SESSION['role'] ?? '') === 'admin') {
+	require_once __DIR__ . '/sambung.php';
 }
 
 if (!function_exists('eaes_require')) {
@@ -33,5 +39,8 @@ if (!function_exists('eaes_require')) {
 			exit;
 		}
 		csrf_check();
+		if ($role === 'admin') {
+			rbac_guard($GLOBALS['hubung']);
+		}
 	}
 }

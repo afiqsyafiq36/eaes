@@ -48,6 +48,7 @@ $cek = mysqli_num_rows($query);
 			}
 			require_once __DIR__ . '/presence.php';
 			record_login($hubung, 'admin', $data['id']);
+			audit_write($hubung, 'Log masuk', 'kata laluan');
 
 			if(!empty($_POST['remember'])) 
 			{

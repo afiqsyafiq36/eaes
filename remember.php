@@ -133,6 +133,7 @@ function remember_restore($db)
 function admin_confirm_password($db)
 {
     if (time() - (int) ($_SESSION['pw_at'] ?? 0) < 900) {
+        audit_request($db);
         return;
     }
     require_once __DIR__ . '/login_guard.php';
@@ -145,6 +146,7 @@ function admin_confirm_password($db)
         } elseif ($account && password_verify((string) $_POST['confirm_password'], $account['password'])) {
             login_succeeded($db, $name);
             $_SESSION['pw_at'] = time();
+            audit_request($db);
             return;
         } else {
             login_failed($db, $name);

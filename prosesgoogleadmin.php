@@ -25,6 +25,7 @@ $_SESSION['id'] = $data['id'];
 // pw_at tidak diisi: tindakan sensitif tetap minta kata laluan
 require_once __DIR__ . '/presence.php';
 record_login($hubung, 'admin', $data['id']);
+audit_write($hubung, 'Log masuk', 'Google');
 if (!empty($_POST['remember'])) {
     remember_issue($hubung, 'admin', $data['id']);
 } else {
