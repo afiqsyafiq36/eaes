@@ -1,9 +1,15 @@
 <?php
 require_once __DIR__ . '/auth.php';
-if (!in_array($_SESSION['role'] ?? '', ['pelajar', 'pensyarah'], true)) {
+$role = $_SESSION['role'] ?? '';
+if (!in_array($role, ['admin', 'pelajar', 'pensyarah'], true)) {
     http_response_code(403);
     exit;
 }
 require_once __DIR__ . '/sambung.php';
+require_once __DIR__ . '/presence.php';
 $id = (int) $_SESSION['id'];
-mysqli_query($hubung, "UPDATE user SET last_activity = NOW() WHERE id = $id");
+session_write_close();
+presence_beat($hubung, $role, $id, ($_GET['active'] ?? '') === '1');
+if ($role !== 'admin') {
+    mysqli_query($hubung, "UPDATE user SET last_activity = NOW() WHERE id = $id");
+}

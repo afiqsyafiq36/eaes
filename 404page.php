@@ -141,6 +141,7 @@ if (!$_SESSION['uname']) {
             <i class="fa fa-dashboard"></i> <span>Dashboard</span>
           </a>
         </li>
+        <li><a href="overview.php"><i class="fa fa-trophy"></i> <span>Overview</span></a></li>
 
         
         <li class="treeview">

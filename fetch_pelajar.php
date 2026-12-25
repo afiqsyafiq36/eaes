@@ -9,7 +9,7 @@ if (session_status() === PHP_SESSION_NONE) session_start();
    $kpd = mysqli_query($hubung,"SELECT * FROM user WHERE level = '1'");
    
    // time comparison
-   $current_timestamp = strtotime(date("Y-m-d H:i:s") . '- 5 second');
+   $current_timestamp = strtotime(date("Y-m-d H:i:s") . '- 90 second');
    $curr_time = date('Y-m-d H:i:s', $current_timestamp);
 
    $jum = mysqli_num_rows($kpd);

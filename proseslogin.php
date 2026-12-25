@@ -34,6 +34,8 @@ $cek = mysqli_num_rows($query);
 			$_SESSION['role'] = $data['level'] == '1' ? 'pelajar' : ($data['level'] == '2' ? 'pensyarah' : '');
 			$_SESSION['uname'] = $data['username'];
 			$_SESSION['id'] = $data['id'];
+			require_once __DIR__ . '/presence.php';
+			record_login($hubung, $_SESSION['role'], $data['id']);
 			$_SESSION['fullname'] = $data['fullname'];
 			$_SESSION['nomatrik'] = $data['nomatrik'];
 			$_SESSION['email'] = $data['email'];

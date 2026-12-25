@@ -10,7 +10,7 @@ if (session_status() === PHP_SESSION_NONE) session_start();
    $kpd = mysqli_query($hubung,"SELECT * FROM user");
    
    // time comparison
-   $current_timestamp = strtotime(date("Y-m-d H:i:s") . '- 5 second');
+   $current_timestamp = strtotime(date("Y-m-d H:i:s") . '- 90 second');
    $curr_time = date('Y-m-d H:i:s', $current_timestamp);
 
 while($dataUser = mysqli_fetch_array($kpd)) {

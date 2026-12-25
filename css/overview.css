@@ -1,0 +1,41 @@
+.ov{--on:#16a374;--idle:#e59a12;--off:#9aa4bd}
+.ov-hero{background:linear-gradient(120deg,#111a33,#2446c7 65%,#0e8f9e);color:#fff;border-radius:18px;padding:22px;margin-bottom:18px;display:flex;gap:18px;align-items:center}
+.ov-level{width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-content:center;text-align:center;background:#ffd34d;color:#3b2a00;border:5px solid rgba(255,255,255,.35)}
+.ov-level b{font-size:28px;line-height:1}
+.ov-hero h3{margin:0 0 8px;font-weight:800}
+.ov-grow{flex:1;min-width:0}
+.ov-track{height:10px;border-radius:99px;background:rgba(122,134,170,.22);overflow:hidden}
+.ov-track i{display:block;height:100%;border-radius:99px;background:#2446c7;transition:width .6s}
+.ov-track i.alt{background:#0e8f9e}
+.ov-track i.good{background:var(--on)}.ov-track i.warn{background:var(--idle)}.ov-track i.bad{background:#dc3545}
+.ov-hero .ov-track{background:rgba(255,255,255,.2);height:14px}
+.ov-hero .ov-track i{background:linear-gradient(90deg,#ffd34d,#ff9f1c)}
+.ov-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.ov .box{margin:0}
+.ov-donut{width:170px;height:170px;border-radius:50%;margin:6px auto;display:grid;place-items:center;background:var(--off)}
+.ov-donut div{width:118px;height:118px;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center}
+.ov-donut b{font-size:32px;line-height:1}
+.ov-zone{border:2px solid var(--zone);border-radius:16px;background:#fff;padding:14px}
+.ov-zone h4{display:flex;justify-content:space-between;margin:0 0 10px;font-weight:800;color:var(--zone)}
+.ov-list{max-height:260px;overflow:auto}
+.ov-player{display:flex;align-items:center;gap:10px;padding:6px 0}
+.ov-player b,.ov-player small{display:block;line-height:1.3}
+.ov-player small{color:#5c6780}
+.ov-avatar{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:#eef2ff;border:3px solid var(--zone)}
+.ov-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.ov-badge{background:#fff;border:1px dashed #c3cbe4;border-radius:14px;padding:12px;text-align:center;color:#7a849f}
+.ov-badge span{display:block;font-size:30px}
+.ov-badge b,.ov-badge small{display:block}
+.ov-badge.is-done{border:2px solid #ffd34d;background:#fffaeb;color:#152036}
+.ov-meter{margin-bottom:10px}
+.ov-meter-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}
+.ov-courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.ov-course{border:1px solid #e3e7f0;border-radius:14px;padding:14px}
+.ov-course h4{margin:0 0 10px;font-size:14px;font-weight:800}
+.ov-gain{margin:0;font-weight:700;color:#0e8f6a}
+.ov-stats{list-style:none;padding:0;margin:10px 0 0}
+.ov-stats li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eef0f6;font-size:13px}
+.ov-spark{width:100%;height:80px}
+.ov-empty{color:#7a849f;font-size:13px;margin:6px 0}
+@media (max-width:991px){.ov-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.ov-track i{transition:none}}
