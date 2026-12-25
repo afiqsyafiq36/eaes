@@ -4,6 +4,9 @@
 <script src="js/presence.js" defer></script>
 <?php
 // Admin: sorok menu dan butang tanpa akses (server tetap menyemak), tambah menu RBAC
+// Dalam fungsi supaya pemboleh ubah di sini tidak menimpa pemboleh ubah page
+(function () {
+global $hubung;
 if (($_SESSION['role'] ?? '') === 'admin' && isset($hubung)) {
     $links = [
         'user.view' => ['detailuser.php'], 'user.manage' => ['addPensyarah.php', 'addPelajar.php'],
@@ -46,3 +49,4 @@ if (($_SESSION['role'] ?? '') === 'admin' && isset($hubung)) {
     }
     echo '<script>document.addEventListener("DOMContentLoaded",function(){var list=document.querySelector(".sidebar-menu");if(!list)return;' . json_encode($menu, JSON_HEX_TAG | JSON_HEX_AMP) . '.forEach(function(m){var li=document.createElement("li"),a=document.createElement("a"),i=document.createElement("i"),s=document.createElement("span");a.href=m[0];i.className="fa "+m[2];s.textContent=m[1];a.append(i," ",s);li.append(a);list.append(li)})})</script>';
 }
+})();
