@@ -77,26 +77,32 @@ $options = function ($selected) use ($allowed) {
 };
 
 rbac_start('Akaun Admin', $message, $type);
-foreach (rbac_query($hubung, 'SELECT id, username, email FROM admin ORDER BY id') as $admin) {
-    $position = rbac_position($hubung, $admin['id']);
-    echo '<div class="panel panel-default"><div class="panel-body"><strong>' . eh($admin['username']) . '</strong> <span class="label label-primary">' . eh($position['name']) . '</span><br><span class="text-muted">' . eh($admin['email']) . '</span>';
-    if ((int) $admin['id'] !== $me && rbac_covers($hubung, $position)) {
-        echo '<form method="post" class="form-inline" style="margin-top:10px">' . csrf_field() . '<input type="hidden" name="id" value="' . (int) $admin['id'] . '">';
-        echo '<select name="position" class="form-control input-sm">';
-        $options($position['id']);
-        echo '</select> <button class="btn btn-sm btn-primary" name="action" value="position">Simpan</button> ';
-        echo '<button class="btn btn-sm btn-warning" name="action" value="reset" onclick="return confirm(\'Reset kata laluan akaun ini?\')">Reset</button> ';
-        echo '<button class="btn btn-sm btn-danger" name="action" value="delete" onclick="return confirm(\'Padam akaun ini?\')">Padam</button></form>';
-    } elseif ((int) $admin['id'] === $me) {
-        echo '<br><small>Akaun anda (urus melalui halaman profil)</small>';
-    }
-    echo '</div></div>';
-}
-echo '<div class="panel panel-info"><div class="panel-heading">Tambah admin</div><div class="panel-body"><form method="post">' . csrf_field();
-echo '<div class="form-group"><input class="form-control" name="username" placeholder="Username" required autocomplete="off"></div>';
-echo '<div class="form-group"><input class="form-control" type="email" name="email" placeholder="Email" required></div>';
-echo '<div class="form-group"><select class="form-control" name="position">';
+$admins = rbac_query($hubung, 'SELECT id, username, email FROM admin ORDER BY id');
+$sites = site_names($hubung);
+
+echo '<details class="card" id="addAdmin"><summary><span><i class="fa fa-user-plus"></i> Tambah admin</span></summary><div class="inside"><form method="post">' . csrf_field();
+echo '<div class="form-group"><label>Username</label><input class="form-control" name="username" required autocomplete="off"></div>';
+echo '<div class="form-group"><label>Email</label><input class="form-control" type="email" name="email" required></div>';
+echo '<div class="form-group"><label>Position</label><select class="form-control" name="position">';
 // Lalai kepada akses paling rendah
 $options((int) (rbac_query($hubung, "SELECT id FROM positions WHERE code = 'viewer'")[0]['id'] ?? 0));
-echo '</select></div><button class="btn btn-primary" name="action" value="create">Cipta akaun</button></form></div></div>';
+echo '</select></div><p class="hint">Kata laluan sementara akan dipaparkan sekali selepas akaun dicipta.</p><button class="btn btn-primary btn-block btn-block-xs" name="action" value="create">Cipta akaun</button></form></div></details>';
+
+echo '<div class="form-group"><input class="form-control" type="search" data-filter=".admin-card" placeholder="Cari admin..." aria-label="Cari admin"></div>';
+foreach ($admins as $admin) {
+    $position = rbac_position($hubung, $admin['id']);
+    $mine = site_of_admin($hubung, $admin['id']);
+    $where = $position['code'] === 'engineer' || !$mine ? 'Semua site' : implode(', ', array_intersect_key($sites, array_flip($mine)));
+    echo '<div class="card admin-card"><div class="person"><span class="dot">' . eh(mb_substr($admin['username'], 0, 1)) . '</span><div class="who"><strong>' . eh($admin['username']) . '</strong>' . ((int) $admin['id'] === $me ? ' (anda)' : '') . '<small>' . eh($admin['email']) . '</small><span class="chip">' . eh($position['name']) . '</span> <span class="chip"><i class="fa fa-map-marker"></i> ' . eh($where) . '</span></div></div>';
+    if ((int) $admin['id'] !== $me && rbac_covers($hubung, $position)) {
+        echo '<form method="post" class="actions">' . csrf_field() . '<input type="hidden" name="id" value="' . (int) $admin['id'] . '"><select name="position" class="form-control input-sm" aria-label="Position">';
+        $options($position['id']);
+        echo '</select><button class="btn btn-sm btn-primary" name="action" value="position">Simpan</button>';
+        echo '<button class="btn btn-sm btn-default" name="action" value="reset" onclick="return confirm(\'Reset kata laluan akaun ini?\')"><i class="fa fa-key"></i> Reset</button>';
+        echo '<button class="btn btn-sm btn-danger" name="action" value="delete" aria-label="Padam" onclick="return confirm(\'Padam akaun ini?\')"><i class="fa fa-trash"></i></button></form>';
+    } elseif ((int) $admin['id'] === $me) {
+        echo '<div class="actions"><a class="btn btn-sm btn-default" href="editprofileadmin.php">Urus profil saya</a></div>';
+    }
+    echo '</div>';
+}
 rbac_end();

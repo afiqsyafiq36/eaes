@@ -80,47 +80,60 @@ if ($action === 'courses') {
 $names = site_names($hubung);
 
 rbac_start('Site', $message, $type);
+$section = function ($title, $count, $open) {
+    echo '<details class="card"' . ($open ? ' open' : '') . '><summary><span>' . $title . '</span><span class="chip" style="margin-left:auto">' . $count . '</span></summary><div class="inside">';
+};
+$picker = function ($name, $choices, $selected) {
+    echo '<select class="form-control input-sm" name="' . $name . '">';
+    foreach ($choices as $value => $label) {
+        echo '<option value="' . $value . '"' . ($value === $selected ? ' selected' : '') . '>' . eh($label) . '</option>';
+    }
+    echo '</select>';
+};
+
+$section('<i class="fa fa-map-marker"></i> Senarai site', count($names), in_array($action, ['', 'create', 'rename', 'delete'], true));
 foreach ($names as $site => $label) {
-    echo '<form method="post" class="form-inline" style="margin-bottom:8px">' . csrf_field() . '<input type="hidden" name="id" value="' . $site . '"><input class="form-control input-sm" name="name" value="' . eh($label) . '" required> ';
-    echo '<button class="btn btn-sm btn-default" name="action" value="rename">Tukar nama</button> ';
+    echo '<form method="post" class="row-line">' . csrf_field() . '<input type="hidden" name="id" value="' . $site . '"><input class="form-control input-sm grow" name="name" value="' . eh($label) . '" required aria-label="Nama site">';
+    echo '<button class="btn btn-sm btn-default" name="action" value="rename">Simpan</button>';
     if ($site !== 1) {
-        echo '<button class="btn btn-sm btn-danger" name="action" value="delete" onclick="return confirm(\'Padam site ini?\')">Padam</button>';
+        echo '<button class="btn btn-sm btn-danger" name="action" value="delete" aria-label="Padam" onclick="return confirm(\'Padam site ini?\')"><i class="fa fa-trash"></i></button>';
     }
     echo '</form>';
 }
-echo '<form method="post" class="form-inline">' . csrf_field() . '<input class="form-control" name="name" placeholder="Nama site baharu" required> <button class="btn btn-primary" name="action" value="create">Tambah site</button></form>';
+echo '<form method="post" class="actions">' . csrf_field() . '<input class="form-control" style="flex:1 1 180px;width:auto" name="name" placeholder="Nama site baharu" required><button class="btn btn-primary" name="action" value="create">Tambah site</button></form></div></details>';
 
-echo '<h3>Akses admin</h3><p class="text-muted">Tiada tick bermaksud semua site. System Engineer sentiasa nampak semua.</p><form method="post">' . csrf_field();
-foreach (rbac_query($hubung, 'SELECT id, username FROM admin ORDER BY id') as $admin) {
-    if (rbac_position($hubung, $admin['id'])['code'] === 'engineer') {
-        continue;
-    }
+$admins = array_filter(rbac_query($hubung, 'SELECT id, username FROM admin ORDER BY id'), function ($admin) use ($hubung) {
+    return rbac_position($hubung, $admin['id'])['code'] !== 'engineer';
+});
+$section('<i class="fa fa-user-secret"></i> Akses admin', count($admins), $action === 'admins');
+echo '<p class="hint">Tiada pilihan bermaksud semua site. System Engineer sentiasa nampak semua.</p><form method="post">' . csrf_field();
+foreach ($admins as $admin) {
     $mine = site_of_admin($hubung, $admin['id']);
-    echo '<div class="panel panel-default"><div class="panel-body"><strong>' . eh($admin['username']) . '</strong><br>';
+    echo '<div class="perm-group">' . eh($admin['username']) . '</div>';
     foreach ($names as $site => $label) {
-        echo '<label class="checkbox-inline"><input type="checkbox" value="1" name="a_' . (int) $admin['id'] . '_' . $site . '"' . (in_array($site, $mine, true) ? ' checked' : '') . '> ' . eh($label) . '</label>';
+        echo '<label class="switch"><span>' . eh($label) . '</span><input type="checkbox" value="1" name="a_' . (int) $admin['id'] . '_' . $site . '"' . (in_array($site, $mine, true) ? ' checked' : '') . '></label>';
     }
-    echo '</div></div>';
 }
-echo '<button class="btn btn-primary" name="action" value="admins">Simpan akses admin</button></form>';
+echo $admins ? '<div class="actions"><button class="btn btn-primary" name="action" value="admins">Simpan akses admin</button></div>' : '<p>Belum ada admin lain.</p>';
+echo '</form></div></details>';
 
-echo '<h3>Site kursus</h3><form method="post">' . csrf_field() . '<table class="table table-condensed">';
-foreach (rbac_query($hubung, 'SELECT idkursus, kodkursus, namakursus, site_id FROM kursus ORDER BY kodkursus') as $course) {
-    echo '<tr><td>' . eh($course['kodkursus']) . '<br><small class="text-muted">' . eh($course['namakursus']) . '</small></td><td><select class="form-control input-sm" name="k_' . (int) $course['idkursus'] . '">';
-    foreach ([0 => 'Semua site'] + $names as $site => $label) {
-        echo '<option value="' . $site . '"' . ($site === (int) $course['site_id'] ? ' selected' : '') . '>' . eh($label) . '</option>';
-    }
-    echo '</select></td></tr>';
+$courses = rbac_query($hubung, 'SELECT idkursus, kodkursus, namakursus, site_id FROM kursus ORDER BY kodkursus');
+$section('<i class="fa fa-book"></i> Site kursus', count($courses), $action === 'courses');
+echo '<input class="form-control" type="search" data-filter=".course-row" placeholder="Cari kursus..." aria-label="Cari kursus"><form method="post">' . csrf_field();
+foreach ($courses as $course) {
+    echo '<div class="row-line course-row"><div class="grow">' . eh($course['kodkursus']) . '<small>' . eh($course['namakursus']) . '</small></div>';
+    $picker('k_' . (int) $course['idkursus'], [0 => 'Semua site'] + $names, (int) $course['site_id']);
+    echo '</div>';
 }
-echo '</table><button class="btn btn-primary" name="action" value="courses">Simpan site kursus</button></form>';
+echo '<div class="actions"><button class="btn btn-primary" name="action" value="courses">Simpan site kursus</button></div></form></div></details>';
 
-echo '<h3>Site pengguna</h3><form method="post">' . csrf_field() . '<table class="table table-condensed">';
-foreach (rbac_query($hubung, 'SELECT id, fullname, level, site_id FROM user ORDER BY fullname') as $user) {
-    echo '<tr><td>' . eh($user['fullname']) . '<br><small class="text-muted">' . ($user['level'] == '1' ? 'Pelajar' : 'Pensyarah') . '</small></td><td><select class="form-control input-sm" name="u_' . (int) $user['id'] . '">';
-    foreach ($names as $site => $label) {
-        echo '<option value="' . $site . '"' . ($site === (int) $user['site_id'] ? ' selected' : '') . '>' . eh($label) . '</option>';
-    }
-    echo '</select></td></tr>';
+$users = rbac_query($hubung, 'SELECT id, fullname, level, site_id FROM user ORDER BY fullname');
+$section('<i class="fa fa-users"></i> Site pengguna', count($users), $action === 'users');
+echo '<input class="form-control" type="search" data-filter=".user-row" placeholder="Cari nama..." aria-label="Cari pengguna"><form method="post">' . csrf_field();
+foreach ($users as $user) {
+    echo '<div class="row-line user-row"><div class="grow">' . eh($user['fullname']) . '<small>' . ($user['level'] == '1' ? 'Pelajar' : 'Pensyarah') . '</small></div>';
+    $picker('u_' . (int) $user['id'], $names, (int) $user['site_id']);
+    echo '</div>';
 }
-echo '</table><button class="btn btn-primary" name="action" value="users">Simpan site pengguna</button></form>';
+echo '<div class="actions"><button class="btn btn-primary" name="action" value="users">Simpan site pengguna</button></div></form></div></details>';
 rbac_end();
