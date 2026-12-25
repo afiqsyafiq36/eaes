@@ -29,12 +29,9 @@ if (($_SESSION['role'] ?? '') === 'admin' && isset($hubung)) {
     if ($hide) {
         echo '<style>' . implode(',', $hide) . '{display:none!important}</style>';
     }
-    $menu = [];
-    foreach (['admin.manage' => ['admins.php', 'Akaun Admin', 'fa-users'], 'role.manage' => ['positions.php', 'Position & Akses', 'fa-key'], 'site.manage' => ['sites.php', 'Site', 'fa-map-marker'], 'log.view' => ['auditlog.php', 'Log', 'fa-list-alt']] as $permission => $item) {
-        if (eaes_can($permission)) {
-            $menu[] = $item;
-        }
-    }
+    // Satu menu sahaja; page lain dicapai melalui tab di dalamnya
+    $tabs = rbac_tabs();
+    $menu = $tabs ? [[$tabs[0][0], 'Akses Admin', 'fa-key']] : [];
     // Dropdown tukar site jika ada lebih daripada satu
     $sites = site_names($hubung);
     $mine = site_allowed($hubung);

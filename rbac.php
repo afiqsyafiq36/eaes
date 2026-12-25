@@ -43,6 +43,13 @@ const EAES_LOGGED = [
 // Direkod selepas kata laluan disahkan
 const EAES_LOG_AFTER_CONFIRM = ['resetuser', 'deleteuser', 'deleteadmin', 'deletesurvey1', 'deletesurvey2'];
 
+// Tab dalam page Akses Admin yang dibenarkan untuk position semasa
+function rbac_tabs()
+{
+    $tabs = ['admin.manage' => ['admins.php', 'Akaun Admin'], 'role.manage' => ['positions.php', 'Position & Akses'], 'site.manage' => ['sites.php', 'Site'], 'log.view' => ['auditlog.php', 'Log']];
+    return array_values(array_filter($tabs, 'eaes_can', ARRAY_FILTER_USE_KEY));
+}
+
 function rbac_script()
 {
     return basename($_SERVER['SCRIPT_NAME'], '.php');

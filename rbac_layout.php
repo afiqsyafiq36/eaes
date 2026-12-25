@@ -1,5 +1,5 @@
 <?php
-// Rangka ringkas untuk page Admin, Position dan Log
+// Page Akses Admin: satu rangka dengan tab Akaun Admin, Position, Site dan Log
 function rbac_start($title, $message = '', $type = 'success')
 {
     ?><!DOCTYPE html>
@@ -19,15 +19,14 @@ function rbac_start($title, $message = '', $type = 'success')
   </style>
 </head>
 <body>
-  <nav class="top">
-    <a href="dashboardadmin.php">← Dashboard</a>
-    <?php if (eaes_can('admin.manage')) { ?><a href="admins.php">Akaun Admin</a><?php } ?>
-    <?php if (eaes_can('role.manage')) { ?><a href="positions.php">Position &amp; Akses</a><?php } ?>
-    <?php if (eaes_can('site.manage')) { ?><a href="sites.php">Site</a><?php } ?>
-    <?php if (eaes_can('log.view')) { ?><a href="auditlog.php">Log</a><?php } ?>
-  </nav>
+  <nav class="top"><a href="dashboardadmin.php">← Dashboard</a></nav>
   <main class="container">
-    <h2><?php echo eh($title); ?></h2>
+    <h2>Akses Admin</h2>
+    <ul class="nav nav-tabs" style="margin-bottom:20px">
+      <?php foreach (rbac_tabs() as [$href, $label]) { ?>
+        <li<?php echo rbac_script() . '.php' === $href ? ' class="active"' : ''; ?>><a href="<?php echo eh($href); ?>"><?php echo eh($label); ?></a></li>
+      <?php } ?>
+    </ul>
     <?php if ($message !== '') { echo '<div class="alert alert-' . eh($type) . '">' . eh($message) . '</div>'; }
 }
 
