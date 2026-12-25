@@ -44,8 +44,8 @@ if ($role === 'admin') {
         $buttons[] = ['Isi Exit Survey', 'borangexit.php'];
     }
     if ($can('lecturer.analysis')) {
-        $tiles[] = ['Entrance Survey', $count('SELECT COUNT(*) FROM entrance WHERE ' . site_where('site_id')), 'entpensyarah.php'];
-        $tiles[] = ['Exit Survey', $count('SELECT COUNT(*) FROM ext WHERE ' . site_where('site_id')), 'extpensyarah.php'];
+        $tiles[] = ['Entrance Survey', $count('SELECT COUNT(*) FROM entrance WHERE ' . site_where('site_id')), 'analisis.php?jenis=entrance'];
+        $tiles[] = ['Exit Survey', $count('SELECT COUNT(*) FROM ext WHERE ' . site_where('site_id')), 'analisis.php?jenis=exit'];
     }
     if ($can('lecturer.students')) {
         $tiles[] = ['Jumlah pelajar', $count("SELECT COUNT(*) FROM user WHERE level = '1' AND " . site_where('site_id')), 'rekodpelajarpensyarah.php'];

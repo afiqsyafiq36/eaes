@@ -24,7 +24,7 @@ if (isset(EAES_USER_MODULES[$role]) && isset($hubung)) {
 if (($_SESSION['role'] ?? '') === 'admin' && isset($hubung)) {
     $links = [
         'user.view' => ['detailuser.php'], 'user.manage' => ['addPensyarah.php', 'addPelajar.php'],
-        'survey.view' => ['ent.php', 'ext.php', 'entext.php', 'total.php'], 'course.view' => ['detailcourse.php'],
+        'survey.view' => ['total.php'], 'course.view' => ['detailcourse.php'],
         'course.manage' => ['addCourse.php'], 'office.view' => ['overview.php', 'office.php'],
     ];
     $hide = [];

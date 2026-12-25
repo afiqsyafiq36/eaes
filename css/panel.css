@@ -68,3 +68,12 @@ a.card:hover,a.card:focus{color:inherit;border-color:var(--brand)}
 .tiles .card{margin:0}
 .bar{display:block;height:8px;border-radius:8px;background:var(--brand);min-width:4px;margin:4px 0 12px}
 .tiles a.card{flex-direction:column;align-items:flex-start}
+a.chip.active{background:var(--brand);color:#fff}
+.clo{margin-top:16px}
+.clo>small{display:block;color:var(--muted);margin-bottom:6px}
+.meter{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.meter span{width:64px;font-size:12px}
+.meter div{flex:1;height:10px;border-radius:8px;background:#e8ecf6;overflow:hidden}
+.meter i{display:block;height:100%;background:#ef553a}
+.meter.exit i{background:#2446c7}
+@media print{.main-header,.main-sidebar,.no-print,.site-switch{display:none!important}.content-wrapper{margin:0!important}.meter div,.meter i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

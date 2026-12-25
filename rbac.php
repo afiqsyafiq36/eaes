@@ -42,7 +42,6 @@ const EAES_USER_MODULES = [
 ];
 const EAES_USER_PAGES = [
     'borangent' => 'form.entrance', 'borangexit' => 'form.exit', 'rekodent' => 'record.own', 'rekodext' => 'record.own',
-    'entpensyarah' => 'lecturer.analysis', 'extpensyarah' => 'lecturer.analysis', 'entextpensyarah' => 'lecturer.analysis',
     'rekodpelajarpensyarah' => 'lecturer.students', 'fetch_pelajar' => 'lecturer.students',
 ];
 
@@ -54,7 +53,7 @@ const EAES_PAGE_PERMISSION = [
     'resetuser' => 'user.reset', 'deleteuser' => 'user.delete',
     'detailcourse' => 'course.view',
     'addCourse' => 'course.manage', 'simpaneditadmin' => 'course.manage', 'deleteadmin' => 'course.manage',
-    'ent' => 'survey.view', 'ext' => 'survey.view', 'entext' => 'survey.view', 'total' => 'survey.view', 'total2' => 'survey.view',
+    'total' => 'survey.view', 'total2' => 'survey.view',
     'deletesurvey1' => 'survey.delete', 'deletesurvey2' => 'survey.delete', 'resetVisitor' => 'survey.delete',
     'office' => 'office.view', 'overview' => 'office.view', 'overview_data' => 'office.view',
     'admins' => 'admin.manage', 'auditlog' => 'log.view', 'sites' => 'site.manage',

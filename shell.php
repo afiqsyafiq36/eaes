@@ -14,11 +14,11 @@ function shell_items()
     $can = function ($permission) use ($role, $mine) {
         return $role === 'admin' ? eaes_can($permission) : in_array($permission, $mine, true);
     };
-    $analysis = [];
+    $analysis = $can('survey.view') || $can('lecturer.analysis')
+        ? [['analisis.php?jenis=entrance', 'Entrance Survey'], ['analisis.php?jenis=exit', 'Exit Survey'], ['analisis.php?jenis=banding', 'Entrance & Exit']]
+        : [];
     if ($can('survey.view')) {
-        $analysis = [['ent.php', 'Entrance Survey'], ['ext.php', 'Exit Survey'], ['entext.php', 'Entrance & Exit'], ['total.php', 'Rekod Borang']];
-    } elseif ($can('lecturer.analysis')) {
-        $analysis = [['entpensyarah.php', 'Entrance Survey'], ['extpensyarah.php', 'Exit Survey'], ['entextpensyarah.php', 'Entrance & Exit']];
+        $analysis[] = ['total.php', 'Rekod Borang'];
     }
     $forms = array_merge($can('form.entrance') ? [['borangent.php', 'Entrance Survey']] : [], $can('form.exit') ? [['borangexit.php', 'Exit Survey']] : []);
     $tabs = $role === 'admin' ? rbac_tabs() : [];
@@ -43,7 +43,10 @@ function shell_items()
 
 function shell_menu()
 {
-    $current = rbac_script() . '.php';
+    $current = $GLOBALS['shell_active'] ?? '';
+    if (strpos($current, '?') === false) {
+        $current = rbac_script() . '.php';
+    }
     foreach (shell_items() as [$label, $icon, $target]) {
         if (is_array($target)) {
             $open = in_array($current, array_column($target, 0), true);
