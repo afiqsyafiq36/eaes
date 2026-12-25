@@ -263,20 +263,32 @@
     const walk = { on: false, x: -21, z: 0, yaw: Math.PI / 2, pitch: -0.05 };
     const keys = new Set();
     let obstacles = [];
-    const blocked = (x, z) => x < -45 || x > 45 || z < -24 || z > 26 ||
-        obstacles.some((b) => x > b.min.x - 0.35 && x < b.max.x + 0.35 && z > b.min.z - 0.35 && z < b.max.z + 0.35);
+    // Kolam berbentuk bulat; jalan raya berada di luar sempadan (z > 17.6)
+    const blocked = (x, z) => x < -45 || x > 45 || z < -24 || z > 17.6 ||
+        Math.hypot(x - 27, z - 1.5) < 5.6 ||
+        obstacles.some((b) => x > b.min.x - 0.4 && x < b.max.x + 0.4 && z > b.min.z - 0.4 && z < b.max.z + 0.4);
+    // Orang lain juga pejal, tetapi sentiasa boleh berundur daripadanya
+    const bumps = (x, z) => [...actors.values()].some((actor) => {
+        const at = actor.group.position;
+        const next = Math.hypot(at.x - x, at.z - z);
+        return next < 0.75 && next < Math.hypot(at.x - walk.x, at.z - walk.z);
+    });
     const step = (delta) => {
         const held = (...codes) => (codes.some((c) => keys.has(c)) ? 1 : 0);
         walk.yaw += (held("ArrowLeft", "KeyQ") - held("ArrowRight", "KeyE")) * 2 * delta;
         const ahead = held("KeyW", "ArrowUp") - held("KeyS", "ArrowDown");
         const side = held("KeyD") - held("KeyA");
         const speed = (held("ShiftLeft", "ShiftRight") ? 8 : 4.5) * delta;
-        const x = walk.x + (Math.sin(walk.yaw) * ahead - Math.cos(walk.yaw) * side) * speed;
-        const z = walk.z + (Math.cos(walk.yaw) * ahead + Math.sin(walk.yaw) * side) * speed;
-        if (!blocked(x, walk.z))
-            walk.x = x;
-        if (!blocked(walk.x, z))
-            walk.z = z;
+        // Dipecahkan kepada langkah kecil supaya tidak terlompat dinding bila frame lambat
+        const parts = Math.max(1, Math.ceil(speed / 0.1));
+        for (let i = 0; i < parts; i++) {
+            const x = walk.x + ((Math.sin(walk.yaw) * ahead - Math.cos(walk.yaw) * side) * speed) / parts;
+            const z = walk.z + ((Math.cos(walk.yaw) * ahead + Math.sin(walk.yaw) * side) * speed) / parts;
+            if (!blocked(x, walk.z) && !bumps(x, walk.z))
+                walk.x = x;
+            if (!blocked(walk.x, z) && !bumps(walk.x, z))
+                walk.z = z;
+        }
     };
     const placeCamera = () => {
         if (walk.on) {
@@ -370,9 +382,19 @@
         if (on) {
             walls.visible = true;
             scene.updateMatrixWorld(true);
-            obstacles = [...walls.children, ...furniture.children]
-                .map((node) => new THREE.Box3().setFromObject(node))
-                .filter((b) => b.max.y > 0.35 && b.min.y < 1.6);
+            // Setiap bahagian objek dikira; lantai dan permaidani yang leper diabaikan
+            const solid = [];
+            const collect = (root, headroom) => root.traverse((node) => {
+                if (!node.isMesh)
+                    return;
+                const b = new THREE.Box3().setFromObject(node);
+                if (b.max.y - b.min.y > 0.08 && b.max.y > -0.3 && b.min.y < headroom)
+                    solid.push(b);
+            });
+            collect(walls, 1.6);
+            collect(furniture, 1.6);
+            collect(outdoors, 0.45); // daun pokok tinggi tidak menghalang, batangnya sahaja
+            obstacles = solid;
             Object.assign(walk, { x: -21, z: 0, yaw: Math.PI / 2, pitch: -0.05 });
             canvas.focus();
         }

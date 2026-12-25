@@ -263,6 +263,14 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
             <button type="button" class="btn btn-default btn-sm" data-view="3d">3D</button>
             <button type="button" class="btn btn-default btn-sm" data-view="top">Pelan atas</button>
             <button type="button" class="btn btn-primary btn-sm" data-view="walk">🚶 Jalan sendiri</button>
+            <select class="form-control input-sm of-time" id="ofTime" aria-label="Suasana masa">
+              <option value="auto">Masa sebenar</option>
+              <option value="8">Pagi</option>
+              <option value="13">Tengah hari</option>
+              <option value="18.5">Petang</option>
+              <option value="22">Malam</option>
+            </select>
+            <span class="of-clock" id="ofClock"></span>
             <label><input type="checkbox" data-layer="walls" checked> Dinding</label>
             <label><input type="checkbox" data-layer="furniture" checked> Perabot</label>
             <label><input type="checkbox" data-layer="outside" checked> Persekitaran</label>

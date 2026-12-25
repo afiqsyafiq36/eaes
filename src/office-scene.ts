@@ -2,6 +2,90 @@
 (() => {
   const win = window as any;
 
+  // Suasana ikut jam peranti: warna langit, kedudukan matahari/bulan, bintang dan lampu
+  const dayNight = (THREE: any, scene: any, mat: (color: number) => any): (() => void) => {
+    // [jam, langit, warna cahaya, matahari, cahaya sekeliling]
+    const frames: [number, number, number, number, number][] = [
+      [0, 0x0b1230, 0x9db4ff, 0.25, 0.55],
+      [5.5, 0x1b2450, 0x9db4ff, 0.25, 0.6],
+      [7, 0xffd2a8, 0xffb066, 1.0, 1.2],
+      [9, 0xcfe6fb, 0xfff1d6, 1.35, 1.8],
+      [13, 0x9fd3ff, 0xffffff, 1.6, 2.0],
+      [16.5, 0xc6defa, 0xffe6b8, 1.35, 1.8],
+      [18.75, 0xff9a6a, 0xff7a3d, 0.9, 1.1],
+      [20, 0x141c42, 0x9db4ff, 0.25, 0.6],
+      [24, 0x0b1230, 0x9db4ff, 0.25, 0.55],
+    ];
+    const lights = scene.children.filter((c: any) => c.isLight);
+    const hemi = lights.find((c: any) => c.isHemisphereLight);
+    const sun = lights.find((c: any) => c.isDirectionalLight);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), new THREE.MeshBasicMaterial({ fog: false }));
+    scene.add(orb);
+    const points: number[] = [];
+    for (let i = 0; i < 350; i++) {
+      const random = (n: number): number => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+      const turn = random(i + 1) * Math.PI * 2;
+      const up = 0.08 + random(i + 500) * 0.9;
+      const flatness = Math.sqrt(1 - up * up);
+      points.push(Math.cos(turn) * flatness * 170, up * 170, Math.sin(turn) * flatness * 170);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+    const stars = new THREE.Points(geometry, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false }));
+    scene.add(stars);
+    const lamps = ([[-12, -6.5], [0, -6.5], [12, -6.5], [-9, 6.5], [9, 6.5]] as [number, number][]).map(([x, z]) => {
+      const lamp = new THREE.PointLight(0xffd9a0, 0, 14, 1.4);
+      lamp.position.set(x, 3, z);
+      scene.add(lamp);
+      return lamp;
+    });
+    const select = document.getElementById("ofTime") as HTMLSelectElement | null;
+    const badge = document.getElementById("ofClock");
+    const mix = (a: number, b: number, t: number): any => new THREE.Color(a).lerp(new THREE.Color(b), t);
+
+    const update = (): void => {
+      const now = new Date();
+      const hour = select && select.value !== "auto" ? Number(select.value) : now.getHours() + now.getMinutes() / 60;
+      const next = frames.findIndex((f) => f[0] > hour);
+      const from = frames[next - 1];
+      const to = frames[next];
+      const t = (hour - from[0]) / (to[0] - from[0]);
+      const background = mix(from[1], to[1], t);
+      scene.background = background;
+      scene.fog.color.copy(background);
+      sun.color.copy(mix(from[2], to[2], t));
+      sun.intensity = from[3] + (to[3] - from[3]) * t;
+      hemi.intensity = from[4] + (to[4] - from[4]) * t;
+
+      // Matahari naik di timur (+x) pukul 7 dan terbenam di barat pukul 19.30; selepas itu bulan
+      const day = hour >= 7 && hour < 19.5;
+      const progress = day ? (hour - 7) / 12.5 : ((hour + 4.5) % 24) / 11.5;
+      const angle = Math.PI * (0.06 + 0.88 * progress);
+      const direction = new THREE.Vector3(Math.cos(angle), Math.sin(angle) * 0.85, 0.3).normalize();
+      orb.position.copy(direction).multiplyScalar(150);
+      orb.material.color.set(!day ? 0xe8eeff : hour < 8.5 || hour > 18 ? 0xffa24d : 0xfff3a6);
+      orb.scale.setScalar(day ? 1 : 0.65);
+      sun.position.copy(direction).multiplyScalar(40);
+      sun.position.y = Math.max(sun.position.y, 10);
+
+      const night = hour >= 19.25 || hour < 6.75;
+      stars.visible = night;
+      lamps.forEach((lamp) => (lamp.intensity = night ? 14 : 0));
+      // Kepala lampu jalan dan skrin monitor menyala pada waktu malam
+      mat(0xffe9a8).emissive.set(night ? 0xffd86b : 0x000000);
+      mat(0x3fd0a0).emissive.set(night ? 0x1f7a5c : 0x000000);
+
+      if (badge) {
+        const name = night ? "🌙 Malam" : hour < 12 ? "🌅 Pagi" : hour < 14 ? "☀️ Tengah hari" : "🌇 Petang";
+        badge.textContent = `${name} · ${now.toLocaleTimeString("ms-MY", { hour: "numeric", minute: "2-digit" })}`;
+        if (select && select.value !== "auto") badge.textContent = `${name} (pratonton)`;
+      }
+    };
+    select?.addEventListener("change", update);
+    update();
+    return update;
+  };
+
   win.eaesDecorate = (THREE: any, scene: any, inside: any, outside: any): ((delta: number) => void) => {
     const materials = new Map<number, any>();
     const mat = (color: number): any => {
@@ -188,9 +272,17 @@
     cyl(outside, 0.09, 0.09, 6, -22, 2.4, 4, 0xb9c0d4);
     box(outside, 2, 1.1, 0.06, -20.95, 4.8, 4, 0x2446c7);
 
+    const sky = dayNight(THREE, scene, mat);
+
     let time = 0;
+    let clock = 0;
     return (delta: number): void => {
       time += delta;
+      clock += delta;
+      if (clock > 30) {
+        clock = 0;
+        sky();
+      }
       moving[0].position.x += delta * 6;
       moving[1].position.x -= delta * 4.5;
       if (moving[0].position.x > 62) moving[0].position.x = -62;
