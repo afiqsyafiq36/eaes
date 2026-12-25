@@ -182,33 +182,7 @@ include "Quser.php";
       <!-- sidebar menu: : style can be found in sidebar.less -->
       <ul class="sidebar-menu" data-widget="tree">
         <li class="header">MENU UTAMA</li>
-        <li>
-          <a href="dashboardpensyarah.php">
-            <i class="fa fa-dashboard"></i> <span>Dashboard</span>
-          </a>
-        </li>
-
-        
-        <li class="active treeview">
-          <a href="#">
-            <i class="fa fa-file-text"></i>
-            <span>Analisis dan Laporan</span>
-            <span class="pull-right-container">
-              <i class="fa fa-angle-left pull-right"></i>
-            </span>
-          </a>
-          <ul class="treeview-menu">
-            <li><a href="entpensyarah.php"><i class="fa fa-circle-o text-aqua"></i> Entrance Survey</a></li>
-            <li class="active"><a href="extpensyarah.php"><i class="fa fa-circle-o text-red"></i> Exit Survey</a></li>
-            <li><a href="entextpensyarah.php"><i class="fa fa-circle-o"></i> Entrance & Exit Survey</a></li>
-          </ul>
-        </li>
-        <li>
-          <a href="rekodpelajarpensyarah.php">
-            <i class="fa fa-inbox"></i> <span>Rekod Pelajar</span>
-          </a>
-        </li>
-
+        <?php require_once __DIR__ . '/shell.php'; shell_menu(); ?>
       </ul>
     </section>
     <!-- /.sidebar -->

@@ -46,9 +46,6 @@ if (($_SESSION['role'] ?? '') === 'admin' && isset($hubung)) {
     if ($hide) {
         echo '<style>' . implode(',', $hide) . '{display:none!important}</style>';
     }
-    // Satu menu sahaja; page lain dicapai melalui tab di dalamnya
-    $tabs = rbac_tabs();
-    $menu = $tabs ? [[$tabs[0][0], 'Access Control', 'fa-key']] : [];
     // Dropdown tukar site jika ada lebih daripada satu
     $sites = site_names($hubung);
     $mine = site_allowed($hubung);
@@ -61,6 +58,5 @@ if (($_SESSION['role'] ?? '') === 'admin' && isset($hubung)) {
         $form = '<form method="post" action="site_switch.php" class="site-switch">' . csrf_field() . '<select name="site" class="form-control input-sm" aria-label="Pilih site" onchange="this.form.submit()">' . $options . '</select></form>';
         echo '<script>document.addEventListener("DOMContentLoaded",function(){(document.querySelector(".main-sidebar .sidebar")||document.body).insertAdjacentHTML("beforeend",' . json_encode($form, JSON_HEX_TAG | JSON_HEX_AMP) . ')})</script>';
     }
-    echo '<script>document.addEventListener("DOMContentLoaded",function(){var list=document.querySelector(".sidebar-menu");if(!list)return;' . json_encode($menu, JSON_HEX_TAG | JSON_HEX_AMP) . '.forEach(function(m){var li=document.createElement("li"),a=document.createElement("a"),i=document.createElement("i"),s=document.createElement("span");a.href=m[0];i.className="fa "+m[2];s.textContent=m[1];a.append(i," ",s);li.append(a);list.append(li)})})</script>';
 }
 })();

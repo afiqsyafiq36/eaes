@@ -3,7 +3,7 @@ require_once __DIR__ . '/auth.php';
 if (session_status() === PHP_SESSION_NONE) session_start();
 // Sudah log masuk (atau dipulihkan oleh "Ingat saya"): terus ke dashboard
 if (in_array($_SESSION['role'] ?? '', ['admin', 'pelajar', 'pensyarah'], true)) {
-    header('Location: dashboard' . $_SESSION['role'] . '.php');
+    header('Location: dashboard.php');
     exit;
 }
 $flash_message = isset($_SESSION['reset_flash']) ? $_SESSION['reset_flash'] : '';

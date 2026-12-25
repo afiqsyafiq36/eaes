@@ -110,40 +110,7 @@ include "Quser.php";
       <!-- sidebar menu: : style can be found in sidebar.less -->
       <ul class="sidebar-menu" data-widget="tree">
         <li class="header">MENU UTAMA</li>
-        <li>
-          <a href="dashboardpelajar.php">
-            <i class="fa fa-dashboard"></i> <span>Dashboard</span>
-          </a>
-        </li>
-
-        
-        <li class="treeview">
-          <a href="#">
-            <i class="fa fa-file-text"></i>
-            <span>Borang</span>
-            <span class="pull-right-container">
-              <i class="fa fa-angle-left pull-right"></i>
-            </span>
-          </a>
-          <ul class="treeview-menu">
-            <li><a href="borangent.php"><i class="fa fa-circle-o text-aqua"></i> Entrance Survey</a></li>
-            <li><a href="borangexit.php"><i class="fa fa-circle-o text-red"></i> Exit Survey</a></li>
-          </ul>
-        </li>
-        <li class="active treeview">
-          <a href="#">
-            <i class="fa fa-inbox"></i>
-            <span>Rekod</span>
-            <span class="pull-right-container">
-              <i class="fa fa-angle-left pull-right"></i>
-            </span>
-          </a>
-          <ul class="treeview-menu">
-            <li class="active"><a href="rekodent.php"><i class="fa fa-circle-o text"></i> Entrance Survey</a></li>
-            <li><a href="rekodext.php"><i class="fa fa-circle-o text"></i> Exit Survey</a></li>
-          </ul>
-        </li>
-
+        <?php require_once __DIR__ . '/shell.php'; shell_menu(); ?>
       </ul>
     </section>
     <!-- /.sidebar -->

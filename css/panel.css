@@ -61,3 +61,10 @@ a.card:hover,a.card:focus{color:inherit;border-color:var(--brand)}
 .filters .chip{border:0;cursor:pointer;padding:7px 14px}
 .filters .chip.active{background:var(--brand);color:#fff}
 #people[data-show=admin] .person-row:not([data-r=admin]),#people[data-show=pensyarah] .person-row:not([data-r=pensyarah]),#people[data-show=pelajar] .person-row:not([data-r=pelajar]){display:none!important}
+.stats-link{display:block;color:inherit}
+.stats-link:hover,.stats-link:focus{color:inherit;border-color:var(--brand)}
+.stats-link strong{display:block;font-size:30px;font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tiles .card{margin:0}
+.bar{display:block;height:8px;border-radius:8px;background:var(--brand);min-width:4px;margin:4px 0 12px}
+.tiles a.card{flex-direction:column;align-items:flex-start}

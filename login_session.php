@@ -43,6 +43,6 @@ function login_complete($db, $type, array $account, $remember, $via)
     } else {
         remember_forget($db);
     }
-    header('Location: dashboard' . $role . '.php');
+    header('Location: dashboard.php');
     exit;
 }

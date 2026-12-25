@@ -136,65 +136,7 @@ if (!$_SESSION['uname']) {
       <!-- sidebar menu: : style can be found in sidebar.less -->
       <ul class="sidebar-menu" data-widget="tree">
         <li class="header">MENU UTAMA</li>
-        <li class="active">
-          <a href="dashboardadmin.php">
-            <i class="fa fa-dashboard"></i> <span>Dashboard</span>
-          </a>
-        </li>
-        <li><a href="overview.php"><i class="fa fa-trophy"></i> <span>Overview</span></a></li>
-        <li><a href="office.php"><i class="fa fa-building"></i> <span>Pejabat Maya</span></a></li>
-
-        
-        <li class="treeview">
-          <a href="#">
-            <i class="fa fa-bar-chart"></i>
-            <span>Analisis</span>
-            <span class="pull-right-container">
-              <i class="fa fa-angle-left pull-right"></i>
-            </span>
-          </a>
-          <ul class="treeview-menu">
-            <li><a href="ent.php"><i class="fa fa-circle-o text-aqua"></i> Entrance Survey</a></li>
-            <li><a href="ext.php"><i class="fa fa-circle-o text-aqua"></i> Exit Survey</a></li>
-            <li><a href="entext.php"><i class="fa fa-circle-o text-red"></i> Entrance & Exit Survey</a></li>
-            <li><a href="total.php"><i class="fa fa-circle-o"></i> Rekod Borang Soal Selidik</a></li>
-          </ul>
-        </li>
-        <li class="treeview">
-          <a href="#">
-            <i class="fa fa-user-plus"></i>
-            <span>Daftar Pengguna</span>
-            <span class="pull-right-container">
-              <i class="fa fa-angle-left pull-right"></i>
-            </span>
-          </a>
-          <ul class="treeview-menu">
-            <li><a href="addPensyarah.php"><i class="fa fa-circle-o"></i> Pensyarah</a></li>
-            <li><a href="addPelajar.php"><i class="fa fa-circle-o"></i> Pelajar</a></li>
-          </ul>
-        </li>
-        <li>
-          <a href="addCourse.php">
-            <i class="fa fa-folder-open"></i> <span>Tambah Kursus</span>
-          </a>
-        </li>
-        
-        
-        <li class="header">PENGURUSAN</li>
-        <li class="treeview">
-          <a href="#">
-            <i class="fa fa-fw fa-file-text-o"></i>
-            <span>Data Maklumat</span>
-            <span class="pull-right-container">
-              <i class="fa fa-angle-left pull-right"></i>
-            </span>
-          </a>
-          <ul class="treeview-menu">
-            <li><a href="detailcourse.php"><i class="fa fa-circle-o text-yellow"></i> Kursus</a></li>
-            <li><a href="detailuser.php"><i class="fa fa-circle-o text-yellow"></i> Pengguna</a></li>
-          </ul>
-        </li>
-
+        <?php require_once __DIR__ . '/shell.php'; shell_menu(); ?>
       </ul>
     </section>
     <!-- /.sidebar -->

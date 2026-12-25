@@ -2,38 +2,58 @@
 /**
  * Rangka page (header + menu navigasi) yang dikongsi oleh page Profil dan Akses Admin.
  */
-function shell_menu($role)
+// Satu menu untuk semua pengguna; setiap item dipaparkan ikut akses
+function shell_items()
 {
-    $menus = [
-        'admin' => [
-            ['dashboardadmin.php', 'Dashboard', 'fa-dashboard'],
-            ['overview.php', 'Overview', 'fa-trophy'],
-            ['office.php', 'Pejabat Maya', 'fa-building'],
-            ['Analisis', 'fa-bar-chart', [['ent.php', 'Entrance Survey'], ['ext.php', 'Exit Survey'], ['entext.php', 'Entrance & Exit'], ['total.php', 'Rekod Borang']]],
-            ['Daftar Pengguna', 'fa-user-plus', [['addPensyarah.php', 'Pensyarah'], ['addPelajar.php', 'Pelajar']]],
-            ['addCourse.php', 'Tambah Kursus', 'fa-folder-open'],
-            ['Data Maklumat', 'fa-file-text-o', [['detailcourse.php', 'Kursus'], ['detailuser.php', 'Pengguna']]],
-        ],
-        'pelajar' => [
-            ['dashboardpelajar.php', 'Dashboard', 'fa-dashboard'],
-            ['Borang', 'fa-file-text', [['borangent.php', 'Entrance Survey'], ['borangexit.php', 'Exit Survey']]],
-            ['Rekod', 'fa-inbox', [['rekodent.php', 'Entrance Survey'], ['rekodext.php', 'Exit Survey']]],
-        ],
-        'pensyarah' => [
-            ['dashboardpensyarah.php', 'Dashboard', 'fa-dashboard'],
-            ['Analisis dan Laporan', 'fa-file-text', [['entpensyarah.php', 'Entrance Survey'], ['extpensyarah.php', 'Exit Survey'], ['entextpensyarah.php', 'Entrance & Exit']]],
-            ['rekodpelajarpensyarah.php', 'Rekod Pelajar', 'fa-inbox'],
-        ],
+    global $hubung;
+    $role = $_SESSION['role'] ?? '';
+    if (!in_array($role, ['admin', 'pelajar', 'pensyarah'], true)) {
+        return [];
+    }
+    $mine = $role === 'admin' ? [] : rbac_user_permissions($hubung, $_SESSION['id'], $role);
+    $can = function ($permission) use ($role, $mine) {
+        return $role === 'admin' ? eaes_can($permission) : in_array($permission, $mine, true);
+    };
+    $analysis = [];
+    if ($can('survey.view')) {
+        $analysis = [['ent.php', 'Entrance Survey'], ['ext.php', 'Exit Survey'], ['entext.php', 'Entrance & Exit'], ['total.php', 'Rekod Borang']];
+    } elseif ($can('lecturer.analysis')) {
+        $analysis = [['entpensyarah.php', 'Entrance Survey'], ['extpensyarah.php', 'Exit Survey'], ['entextpensyarah.php', 'Entrance & Exit']];
+    }
+    $forms = array_merge($can('form.entrance') ? [['borangent.php', 'Entrance Survey']] : [], $can('form.exit') ? [['borangexit.php', 'Exit Survey']] : []);
+    $tabs = $role === 'admin' ? rbac_tabs() : [];
+    // [label, ikon, href atau senarai sub menu]
+    $items = [
+        ['Dashboard', 'fa-dashboard', 'dashboard.php'],
+        ['Overview', 'fa-trophy', $can('office.view') ? 'overview.php' : null],
+        ['Pejabat Maya', 'fa-building', $can('office.view') ? 'office.php' : null],
+        ['Borang', 'fa-file-text', $forms],
+        ['Rekod Saya', 'fa-inbox', $can('record.own') ? [['rekodent.php', 'Entrance Survey'], ['rekodext.php', 'Exit Survey']] : []],
+        ['Analisis', 'fa-bar-chart', $analysis],
+        ['Rekod Pelajar', 'fa-inbox', $can('lecturer.students') ? 'rekodpelajarpensyarah.php' : null],
+        ['Daftar Pengguna', 'fa-user-plus', $can('user.manage') ? [['addPensyarah.php', 'Pensyarah'], ['addPelajar.php', 'Pelajar']] : []],
+        ['Tambah Kursus', 'fa-folder-open', $can('course.manage') ? 'addCourse.php' : null],
+        ['Data Maklumat', 'fa-file-text-o', array_merge($can('course.view') ? [['detailcourse.php', 'Kursus']] : [], $can('user.view') ? [['detailuser.php', 'Pengguna']] : [])],
+        ['Access Control', 'fa-key', $tabs ? $tabs[0][0] : null],
     ];
-    foreach ($menus[$role] as $item) {
-        if (is_array($item[2])) {
-            echo '<li class="treeview"><a href="#"><i class="fa ' . $item[1] . '"></i> <span>' . eh($item[0]) . '</span><span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span></a><ul class="treeview-menu">';
-            foreach ($item[2] as [$href, $label]) {
-                echo '<li><a href="' . $href . '"><i class="fa fa-circle-o"></i> ' . eh($label) . '</a></li>';
+    return array_filter($items, function ($item) {
+        return !empty($item[2]);
+    });
+}
+
+function shell_menu()
+{
+    $current = rbac_script() . '.php';
+    foreach (shell_items() as [$label, $icon, $target]) {
+        if (is_array($target)) {
+            $open = in_array($current, array_column($target, 0), true);
+            echo '<li class="treeview' . ($open ? ' active menu-open' : '') . '"><a href="#"><i class="fa ' . $icon . '"></i> <span>' . eh($label) . '</span><span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span></a><ul class="treeview-menu"' . ($open ? ' style="display:block"' : '') . '>';
+            foreach ($target as [$href, $name]) {
+                echo '<li' . ($href === $current ? ' class="active"' : '') . '><a href="' . $href . '"><i class="fa fa-circle-o"></i> ' . eh($name) . '</a></li>';
             }
             echo '</ul></li>';
         } else {
-            echo '<li><a href="' . $item[0] . '"><i class="fa ' . $item[2] . '"></i> <span>' . eh($item[1]) . '</span></a></li>';
+            echo '<li' . ($target === $current ? ' class="active"' : '') . '><a href="' . $target . '"><i class="fa ' . $icon . '"></i> <span>' . eh($label) . '</span></a></li>';
         }
     }
 }
@@ -56,7 +76,7 @@ function shell_start($title, $active = '')
     $role = $_SESSION['role'];
     $name = $role === 'admin' ? ($_SESSION['uname'] ?? '') : ($_SESSION['fullname'] ?? '');
     $avatar = shell_avatar($hubung);
-    $home = 'dashboard' . $role . '.php';
+    $home = 'dashboard.php';
     $profile = $role === 'admin' ? 'editprofileadmin.php' : "profile$role.php";
     $logout = $role === 'admin' ? 'logoutadmin.php' : 'logoutuser.php';
     $GLOBALS['shell_active'] = $active;
@@ -96,7 +116,7 @@ function shell_start($title, $active = '')
     </div>
     <ul class="sidebar-menu" data-widget="tree">
       <li class="header">MENU UTAMA</li>
-      <?php shell_menu($role); ?>
+      <?php shell_menu(); ?>
     </ul>
   </section></aside>
   <div class="content-wrapper">
