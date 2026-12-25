@@ -264,6 +264,7 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
             <button type="button" class="btn btn-default btn-sm" data-view="top">Pelan atas</button>
             <label><input type="checkbox" data-layer="walls" checked> Dinding</label>
             <label><input type="checkbox" data-layer="furniture" checked> Perabot</label>
+            <label><input type="checkbox" data-layer="outside" checked> Persekitaran</label>
             <label><input type="checkbox" data-layer="names" checked> Label</label>
           </div>
           <div class="of-wrap">
@@ -281,6 +282,7 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
 <script src="./adminlte/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
 <script src="./adminlte/dist/js/adminlte.min.js"></script>
 <script src="js/vendor/three.min.js"></script>
+<script src="js/office-scene.js?v=<?php echo filemtime(__DIR__ . '/js/office-scene.js'); ?>"></script>
 <script src="js/office.js?v=<?php echo filemtime(__DIR__ . '/js/office.js'); ?>"></script>
 </body>
 </html>

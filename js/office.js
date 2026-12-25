@@ -32,15 +32,19 @@
     labels.className = "of-labels";
     stage.append(labels);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xeef1f8);
+    scene.background = new THREE.Color(0xcfe6fb);
+    scene.fog = new THREE.Fog(0xcfe6fb, 90, 190);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const camera = new THREE.PerspectiveCamera(40, 1, 1, 300);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8890aa, 2.2));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x7f9a78, 1.9));
     const sun = new THREE.DirectionalLight(0xffffff, 1.4);
-    sun.position.set(12, 30, 18);
+    sun.position.set(14, 32, 20);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 35, bottom: -35, near: 1, far: 100 });
+    sun.shadow.bias = -0.0008;
     scene.add(sun);
-    const grid = new THREE.GridHelper(70, 35, 0xc3cbe4, 0xdde2f0);
-    grid.position.y = -0.55;
-    scene.add(grid);
     const walls = new THREE.Group();
     const furniture = new THREE.Group();
     const floors = [];
@@ -85,7 +89,7 @@
         const tag = addTag("of-room-tag", room.title);
         tags.push({ node: tag, at: new THREE.Vector3(room.x, WALL + 0.6, back) });
     });
-    // Perabot ringkas
+    // Perabot asas; hiasan tambahan dan persekitaran luar ada dalam office-scene.ts
     const desk = (x, z) => {
         boxAt(furniture, 2.2, 0.12, 1.1, x, 0.85, z, 0xb98a5a);
         [-0.95, 0.95].forEach((dx) => boxAt(furniture, 0.12, 0.8, 0.9, x + dx, 0.4, z, 0x6b7390, 1, false));
@@ -125,6 +129,14 @@
     table(11, 8.8);
     sofa(15.5, 10.2);
     plant(1.2, 10.2);
+    const outdoors = new THREE.Group();
+    scene.add(outdoors);
+    const animate = window.eaesDecorate(THREE, scene, furniture, outdoors);
+    furniture.traverse((node) => {
+        if (node.isMesh)
+            node.castShadow = node.receiveShadow = true;
+    });
+    floors.forEach((floor) => (floor.receiveShadow = true));
     // Watak
     const shirt = { Pelajar: 0x2446c7, Pensyarah: 0x0e8f6a, Admin: 0xb92d3c };
     const part = (group, geometry, color, y, x = 0) => {
@@ -138,8 +150,13 @@
         const group = new THREE.Group();
         const legs = [-0.18, 0.18].map((x) => part(group, new THREE.BoxGeometry(0.24, 0.6, 0.28), 0x222b45, 0.3, x));
         part(group, new THREE.CylinderGeometry(0.34, 0.42, 0.85, 12), (_a = shirt[person.role]) !== null && _a !== void 0 ? _a : 0x2446c7, 1.02);
+        [-0.46, 0.46].forEach((x) => { var _a; return part(group, new THREE.BoxGeometry(0.15, 0.65, 0.18), (_a = shirt[person.role]) !== null && _a !== void 0 ? _a : 0x2446c7, 1.05, x); });
         part(group, new THREE.SphereGeometry(0.33, 16, 12), 0xd08b5b, 1.76);
         part(group, new THREE.SphereGeometry(0.35, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.2), 0x2c1b18, 1.8);
+        group.traverse((node) => {
+            if (node.isMesh)
+                node.castShadow = true;
+        });
         group.userData.legs = legs;
         group.userData.id = person.id;
         group.position.set(-17.5, 0, 0); // masuk melalui pintu koridor
@@ -244,7 +261,7 @@
     const view = { theta: 0.55, phi: 0.82, zoom: 1 };
     const placeCamera = () => {
         const aspect = stage.clientWidth / stage.clientHeight;
-        const radius = (aspect < 1 ? 66 / Math.max(aspect, 0.55) : 48) * view.zoom;
+        const radius = (aspect < 1 ? 70 / Math.max(aspect, 0.55) : 58) * view.zoom;
         camera.position.set(radius * Math.sin(view.phi) * Math.sin(view.theta), radius * Math.cos(view.phi), radius * Math.sin(view.phi) * Math.cos(view.theta));
         camera.lookAt(0, 0, 0);
         camera.updateMatrixWorld();
@@ -276,7 +293,7 @@
         pointers.set(e.pointerId, e);
         dragged += Math.abs(e.clientX - last.clientX) + Math.abs(e.clientY - last.clientY);
         if (pointers.size === 2) {
-            view.zoom = clamp((view.zoom * before) / Math.max(spread(), 1), 0.4, 1.7);
+            view.zoom = clamp((view.zoom * before) / Math.max(spread(), 1), 0.4, 2);
         }
         else {
             view.theta -= (e.clientX - last.clientX) * 0.006;
@@ -306,7 +323,7 @@
     });
     canvas.addEventListener("wheel", (e) => {
         e.preventDefault();
-        view.zoom = clamp(view.zoom * (e.deltaY > 0 ? 1.08 : 0.92), 0.4, 1.7);
+        view.zoom = clamp(view.zoom * (e.deltaY > 0 ? 1.08 : 0.92), 0.4, 2);
     }, { passive: false });
     // Butang pandangan dan lapisan
     document.querySelectorAll("[data-view]").forEach((button) => {
@@ -321,6 +338,8 @@
                 walls.visible = box.checked;
             if (box.dataset.layer === "furniture")
                 furniture.visible = box.checked;
+            if (box.dataset.layer === "outside")
+                outdoors.visible = box.checked;
             if (box.dataset.layer === "names")
                 labels.hidden = !box.checked;
         });
@@ -357,6 +376,8 @@
             group.position.y = walking ? Math.abs(Math.sin(time * 9)) * 0.14 : 0;
             group.userData.legs.forEach((leg, i) => (leg.rotation.x = walking ? Math.sin(time * 9 + i * Math.PI) * 0.6 : 0));
         });
+        if (!calm)
+            animate(delta);
         placeCamera();
         renderer.render(scene, camera);
         tags.forEach((tag) => project(tag.node, tag.at));
