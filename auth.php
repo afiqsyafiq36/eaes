@@ -34,16 +34,18 @@ if (!function_exists('eaes_require')) {
 	function eaes_require(...$roles)
 	{
 		$role = isset($_SESSION['role']) ? $_SESSION['role'] : '';
-		if (!in_array($role, $roles, true)) {
-			$login = 'userlogin.php';
-			header('Location: ' . $login);
+		if ($role === '') {
+			header('Location: userlogin.php');
+			exit;
+		}
+		// Page yang ada permission ditentukan oleh akses akaun, bukan role
+		$script = rbac_script();
+		if (!isset(EAES_PAGE_PERMISSION[$script]) && !isset(EAES_USER_PAGES[$script]) && !in_array($role, $roles, true)) {
+			$profiles = ['admin' => 'editprofileadmin', 'pelajar' => 'profilepelajar', 'pensyarah' => 'profilepensyarah'];
+			header('Location: ' . (in_array($script, $profiles, true) ? $profiles[$role] . '.php' : 'userlogin.php'));
 			exit;
 		}
 		csrf_check();
-		if ($role === 'admin') {
-			rbac_guard($GLOBALS['hubung']);
-		} else {
-			rbac_user_guard($GLOBALS['hubung']);
-		}
+		rbac_guard($GLOBALS['hubung']);
 	}
 }

@@ -50,20 +50,43 @@ function site_of_admin($db, $id)
     return array_map('intval', array_column($rows, 0));
 }
 
+// Semua site sesuatu akaun; kosong bermaksud semua site
+function site_of_account($db, $id)
+{
+    $own = site_of_admin($db, $id);
+    if ($own) {
+        return $own;
+    }
+    $row = mysqli_fetch_row(mysqli_query($db, 'SELECT level, site_id FROM akaun WHERE id = ' . (int) $id));
+    return $row && (int) $row[0] !== 3 ? [(int) $row[1]] : [];
+}
+
 // null bermaksud semua site
 function site_allowed($db)
 {
-    $role = $_SESSION['role'] ?? '';
-    if ($role === 'pensyarah') {
-        return [site_of_user($db, $_SESSION['id'])];
-    }
-    if ($role !== 'admin') {
+    if (empty($_SESSION['role'])) {
         return null;
     }
     if (rbac_position($db, (int) $_SESSION['id'])['code'] === 'engineer') {
         return null;
     }
-    return site_of_admin($db, $_SESSION['id']) ?: null;
+    return site_of_account($db, $_SESSION['id']) ?: null;
+}
+
+// Site untuk rekod survey baharu: site kursus jika dibenarkan, jika tidak site utama pengguna
+function survey_site($db, $code)
+{
+    $stmt = mysqli_prepare($db, 'SELECT site_id FROM kursus WHERE kodkursus = ?');
+    mysqli_stmt_bind_param($stmt, 's', $code);
+    mysqli_stmt_execute($stmt);
+    $course = (int) (mysqli_fetch_row(mysqli_stmt_get_result($stmt))[0] ?? 0);
+    $allowed = site_allowed($db);
+    if ($course && ($allowed === null || in_array($course, $allowed, true))) {
+        return $course;
+    }
+    $row = mysqli_fetch_row(mysqli_query($db, 'SELECT site_id FROM akaun WHERE id = ' . (int) $_SESSION['id']));
+    $main = $row ? (int) $row[0] : 1;
+    return $allowed === null || in_array($main, $allowed, true) ? $main : (int) $allowed[0];
 }
 
 // Syarat SQL untuk senarai: site yang dibenarkan, ditapis oleh pilihan dropdown
@@ -92,7 +115,7 @@ function course_where()
     global $hubung;
     site_setup($hubung);
     if (($_SESSION['role'] ?? '') === 'pelajar') {
-        return 'site_id IN (0,' . site_of_user($hubung, $_SESSION['id']) . ')';
+        return 'site_id IN (' . implode(',', array_merge([0], site_allowed($hubung) ?? [site_of_user($hubung, $_SESSION['id'])])) . ')';
     }
     $sites = site_where('site_id');
     return $sites === '1=1' ? $sites : "(site_id = 0 OR $sites)";
@@ -144,6 +167,6 @@ function site_guard($db)
     $row = mysqli_fetch_row(mysqli_query($db, "SELECT site_id FROM $table WHERE $column = $id"));
     if ($row && !in_array((int) $row[0], $allowed, true)) {
         http_response_code(403);
-        exit('<p style="font:16px sans-serif;padding:24px">Rekod ini bukan dalam site anda. <a href="dashboardadmin.php">Kembali</a></p>');
+        exit('<p style="font:16px sans-serif;padding:24px">Rekod ini bukan dalam site anda. <a href="dashboard.php">Kembali</a></p>');
     }
 }

@@ -30,7 +30,7 @@ if ($action === 'create' || $action === 'rename') {
     }
 } elseif ($action === 'delete' && $id !== 1 && isset($names[$id])) {
     $used = 0;
-    foreach (['user', 'entrance', 'ext', 'admin_sites', 'kursus'] as $table) {
+    foreach (['akaun', 'entrance', 'ext', 'admin_sites', 'kursus'] as $table) {
         $used += (int) rbac_query($hubung, "SELECT COUNT(*) AS n FROM $table WHERE site_id = ?", 'i', $id)[0]['n'];
     }
     if ($used) {
@@ -41,20 +41,7 @@ if ($action === 'create' || $action === 'rename') {
         audit_write($hubung, 'Padam site', $names[$id]);
         $message = 'Site dipadam.';
     }
-} elseif ($action === 'users') {
-    $moved = 0;
-    foreach (rbac_query($hubung, 'SELECT id, fullname, site_id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user') as $user) {
-        $site = (int) ($_POST['u_' . $user['id']] ?? 0);
-        if (isset($names[$site]) && $site !== (int) $user['site_id']) {
-            rbac_query($hubung, 'UPDATE akaun SET site_id = ? WHERE level IN (1,2) AND id = ?', 'ii', $site, (int) $user['id']);
-            // Rekod survey (dikaitkan ikut nama) turut berpindah
-            rbac_query($hubung, 'UPDATE entrance SET site_id = ? WHERE fullname = ?', 'is', $site, $user['fullname']);
-            rbac_query($hubung, 'UPDATE ext SET site_id = ? WHERE fullname = ?', 'is', $site, $user['fullname']);
-            $moved++;
-        }
-    }
-    audit_write($hubung, 'Pindah site pengguna', "$moved pengguna");
-    $message = "$moved pengguna dipindahkan.";
+
 }
 if ($action === 'courses') {
     foreach (rbac_query($hubung, 'SELECT idkursus FROM kursus') as $course) {
@@ -101,13 +88,5 @@ foreach ($courses as $course) {
 }
 echo '<div class="actions"><button class="btn btn-primary" name="action" value="courses">Simpan site kursus</button></div></form></div></details>';
 
-$users = rbac_query($hubung, 'SELECT id, fullname, level, site_id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user ORDER BY fullname');
-$section('<i class="fa fa-users"></i> Site pengguna', count($users), $action === 'users');
-echo '<input class="form-control" type="search" data-filter=".user-row" placeholder="Cari nama..." aria-label="Cari pengguna"><form method="post">' . csrf_field();
-foreach ($users as $user) {
-    echo '<div class="row-line user-row"><div class="grow">' . eh($user['fullname']) . '<small>' . ($user['level'] == '1' ? 'Pelajar' : 'Pensyarah') . '</small></div>';
-    $picker('u_' . (int) $user['id'], $names, (int) $user['site_id']);
-    echo '</div>';
-}
-echo '<div class="actions"><button class="btn btn-primary" name="action" value="users">Simpan site pengguna</button></div></form></div></details>';
+echo '<p class="hint">Site setiap pengguna ditetapkan dalam tab Access Control.</p>';
 rbac_end();

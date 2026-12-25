@@ -1,14 +1,12 @@
 <?php
 // Satu page analisis survey untuk admin dan pensyarah; data ditapis ikut akses site
 require_once __DIR__ . '/auth.php';
-eaes_require('admin', 'pensyarah');
+eaes_require('admin', 'pensyarah', 'pelajar');
 require_once __DIR__ . '/sambung.php';
 require_once __DIR__ . '/shell.php';
 site_setup($hubung);
 
-$allowed = $_SESSION['role'] === 'admin'
-    ? eaes_can('survey.view')
-    : in_array('lecturer.analysis', rbac_user_permissions($hubung, $_SESSION['id'], 'pensyarah'), true);
+$allowed = eaes_can('survey.view') || eaes_can('lecturer.analysis');
 if (!$allowed) {
     http_response_code(403);
     exit('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">Akaun anda tidak diberi akses ke analisis survey. <a href="dashboard.php">Kembali ke Dashboard</a></p>');

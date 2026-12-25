@@ -24,7 +24,8 @@ function login_complete($db, $type, array $account, $remember, $via)
         foreach (['fullname', 'nomatrik', 'sesi', 'level'] as $field) {
             $_SESSION[$field] = $account[$field];
         }
-    } elseif ($via === 'kata laluan') {
+    }
+    if ($via === 'kata laluan') {
         // Log masuk Google tidak mengisi pw_at: tindakan sensitif tetap minta kata laluan
         $_SESSION['pw_at'] = time();
     }

@@ -13,37 +13,40 @@ const EAES_PERMISSIONS = [
     'course.view' => 'Lihat kursus',
     'course.manage' => 'Tambah, edit & padam kursus',
     'office.view' => 'Overview & Pejabat Maya',
-    'admin.manage' => 'Urus akaun admin',
+    'admin.manage' => 'Access Control (urus pengguna & akses)',
     'log.view' => 'Lihat log tindakan',
 ];
 // Khusus System Engineer, tidak boleh diberi kepada position lain
 const EAES_ENGINEER_ONLY = ['role.manage', 'system.view', 'site.manage'];
 
+// Akses borang, rekod sendiri dan pensyarah
+const EAES_USER_PERMISSIONS = [
+    'form.entrance' => 'Isi Entrance Survey',
+    'form.exit' => 'Isi Exit Survey',
+    'record.own' => 'Lihat rekod survey sendiri',
+    'lecturer.analysis' => 'Analisis & laporan (site sendiri)',
+    'lecturer.students' => 'Lihat rekod pelajar',
+];
+// Semua akaun boleh dibuka atau ditutup untuk setiap permission
+const EAES_ALL_PERMISSIONS = EAES_PERMISSIONS + EAES_USER_PERMISSIONS;
+
 // Modul untuk paparan Access Control: tajuk, ikon, permission
 const EAES_MODULES = [
+    ['Borang Survey', 'fa-file-text', ['form.entrance', 'form.exit']],
+    ['Rekod Saya', 'fa-inbox', ['record.own']],
+    ['Analisis Pensyarah', 'fa-line-chart', ['lecturer.analysis', 'lecturer.students']],
     ['Survey', 'fa-bar-chart', ['survey.view', 'survey.delete']],
     ['Pengguna', 'fa-users', ['user.view', 'user.manage', 'user.reset', 'user.delete']],
     ['Kursus', 'fa-book', ['course.view', 'course.manage']],
     ['Overview & Pejabat Maya', 'fa-building', ['office.view']],
     ['Pentadbiran', 'fa-lock', ['admin.manage', 'log.view']],
 ];
-
-// Akses pensyarah dan pelajar. Semua dibenarkan secara lalai; boleh ditutup per pengguna.
-const EAES_USER_PERMISSIONS = [
-    'form.entrance' => 'Isi Entrance Survey',
-    'form.exit' => 'Isi Exit Survey',
-    'record.own' => 'Lihat rekod survey sendiri',
-    'lecturer.analysis' => 'Analisis & laporan survey',
-    'lecturer.students' => 'Lihat rekod pelajar',
-];
-const EAES_USER_MODULES = [
-    'pelajar' => [['Borang Survey', 'fa-file-text', ['form.entrance', 'form.exit']], ['Rekod Saya', 'fa-inbox', ['record.own']]],
-    'pensyarah' => [['Analisis & Laporan', 'fa-bar-chart', ['lecturer.analysis']], ['Rekod Pelajar', 'fa-users', ['lecturer.students']]],
-];
 const EAES_USER_PAGES = [
     'borangent' => 'form.entrance', 'borangexit' => 'form.exit', 'rekodent' => 'record.own', 'rekodext' => 'record.own',
     'rekodpelajarpensyarah' => 'lecturer.students', 'fetch_pelajar' => 'lecturer.students',
 ];
+// Position lalai mengikut role akaun (level)
+const EAES_DEFAULT_POSITION = [1 => 'student', 2 => 'lecturer', 3 => 'super'];
 
 // Page admin yang memerlukan permission (page lain terbuka kepada semua admin)
 const EAES_PAGE_PERMISSION = [
@@ -56,7 +59,7 @@ const EAES_PAGE_PERMISSION = [
     'total' => 'survey.view', 'total2' => 'survey.view',
     'deletesurvey1' => 'survey.delete', 'deletesurvey2' => 'survey.delete', 'resetVisitor' => 'survey.delete',
     'office' => 'office.view', 'overview' => 'office.view', 'overview_data' => 'office.view',
-    'admins' => 'admin.manage', 'auditlog' => 'log.view', 'sites' => 'site.manage',
+    'admins' => 'admin.manage', 'positions' => 'role.manage', 'auditlog' => 'log.view', 'sites' => 'site.manage',
 ];
 // POST yang direkod dalam log
 const EAES_LOGGED = [
@@ -72,7 +75,7 @@ const EAES_LOG_AFTER_CONFIRM = ['resetuser', 'deleteuser', 'deleteadmin', 'delet
 // Tab dalam page Akses Admin yang dibenarkan untuk position semasa
 function rbac_tabs()
 {
-    $tabs = ['admin.manage' => ['admins.php', 'Access Control'], 'site.manage' => ['sites.php', 'Site'], 'log.view' => ['auditlog.php', 'Log']];
+    $tabs = ['admin.manage' => ['admins.php', 'Access Control'], 'role.manage' => ['positions.php', 'Position'], 'site.manage' => ['sites.php', 'Site'], 'log.view' => ['auditlog.php', 'Log']];
     return array_values(array_filter($tabs, 'eaes_can', ARRAY_FILTER_USE_KEY));
 }
 
@@ -107,22 +110,30 @@ function rbac_setup($db)
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS admin_access (admin_id INT PRIMARY KEY, permissions VARCHAR(500) NOT NULL) $options");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS user_access (user_id INT PRIMARY KEY, permissions VARCHAR(500) NOT NULL) $options");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS audit_log (id INT AUTO_INCREMENT PRIMARY KEY, at INT NOT NULL, actor VARCHAR(80) NOT NULL, action VARCHAR(80) NOT NULL, target VARCHAR(160) NOT NULL DEFAULT '', ip VARCHAR(45) NOT NULL DEFAULT '') $options");
-    if (rbac_query($db, 'SELECT 1 FROM positions LIMIT 1')) {
-        return;
-    }
     $all = array_keys(EAES_PERMISSIONS);
     $seed = [
         'engineer' => ['EAES System Engineer', []],
         'super' => ['Super Admin', $all],
         'program' => ['Admin Program', ['survey.view', 'user.view', 'user.manage', 'user.reset', 'course.view', 'course.manage', 'office.view']],
         'viewer' => ['Viewer', ['survey.view', 'user.view', 'course.view', 'office.view']],
+        'lecturer' => ['Pensyarah', ['lecturer.analysis', 'lecturer.students']],
+        'student' => ['Pelajar', ['form.entrance', 'form.exit', 'record.own']],
     ];
+    $have = array_column(rbac_query($db, 'SELECT code FROM positions'), 'code');
     foreach ($seed as $code => [$name, $permissions]) {
+        if (in_array($code, $have, true)) {
+            continue;
+        }
         rbac_query($db, 'INSERT IGNORE INTO positions (code, name) VALUES (?, ?)', 'ss', $code, $name);
         $id = (int) rbac_query($db, 'SELECT id FROM positions WHERE code = ?', 's', $code)[0]['id'];
         foreach ($permissions as $permission) {
             rbac_query($db, 'INSERT IGNORE INTO position_permissions (position_id, permission) VALUES (?, ?)', 'is', $id, $permission);
         }
+    }
+    // Tetapan akses pelajar/pensyarah yang lama dipindah ke jadual yang sama
+    if (rbac_query($db, 'SELECT 1 FROM user_access LIMIT 1')) {
+        mysqli_query($db, 'INSERT IGNORE INTO admin_access (admin_id, permissions) SELECT user_id, permissions FROM user_access');
+        mysqli_query($db, 'DELETE FROM user_access');
     }
 }
 
@@ -134,60 +145,35 @@ function rbac_position_permissions($db, $position)
     return array_column(rbac_query($db, 'SELECT permission FROM position_permissions WHERE position_id = ?', 'i', (int) $position['id']), 'permission');
 }
 
-// Position seorang admin. Jika belum ada System Engineer, admin yang sedang log masuk menjadi yang pertama.
-function rbac_position($db, $admin_id)
+// Position sesuatu akaun. Jika belum ada System Engineer, admin yang sedang log masuk menjadi yang pertama.
+// (Jadual admin_positions, admin_access dan admin_sites dipakai untuk semua akaun.)
+function rbac_position($db, $id)
 {
     rbac_setup($db);
-    $engineers = rbac_query($db, "SELECT 1 FROM admin_positions ap JOIN positions p ON p.id = ap.position_id JOIN (SELECT * FROM akaun WHERE level = 3) a ON a.id = ap.admin_id WHERE p.code = 'engineer' LIMIT 1");
-    if (!$engineers && (int) ($_SESSION['id'] ?? 0) === (int) $admin_id) {
-        rbac_query($db, "REPLACE INTO admin_positions (admin_id, position_id) SELECT ?, id FROM positions WHERE code = 'engineer'", 'i', (int) $admin_id);
+    $level = (int) (rbac_query($db, 'SELECT level FROM akaun WHERE id = ?', 'i', (int) $id)[0]['level'] ?? 1);
+    if ($level === 3 && (int) ($_SESSION['id'] ?? 0) === (int) $id) {
+        $engineers = rbac_query($db, "SELECT 1 FROM admin_positions ap JOIN positions p ON p.id = ap.position_id JOIN akaun a ON a.id = ap.admin_id WHERE p.code = 'engineer' AND a.level = 3 LIMIT 1");
+        if (!$engineers) {
+            rbac_query($db, "REPLACE INTO admin_positions (admin_id, position_id) SELECT ?, id FROM positions WHERE code = 'engineer'", 'i', (int) $id);
+        }
     }
-    // Admin sedia ada tanpa position kekal dengan akses penuh sebagai Super Admin
-    rbac_query($db, "INSERT IGNORE INTO admin_positions (admin_id, position_id) SELECT ?, id FROM positions WHERE code = 'super'", 'i', (int) $admin_id);
-    return rbac_query($db, 'SELECT p.* FROM admin_positions ap JOIN positions p ON p.id = ap.position_id WHERE ap.admin_id = ?', 'i', (int) $admin_id)[0];
+    rbac_query($db, 'INSERT IGNORE INTO admin_positions (admin_id, position_id) SELECT ?, id FROM positions WHERE code = ?', 'is', (int) $id, EAES_DEFAULT_POSITION[$level] ?? 'student');
+    return rbac_query($db, 'SELECT p.* FROM admin_positions ap JOIN positions p ON p.id = ap.position_id WHERE ap.admin_id = ?', 'i', (int) $id)[0];
 }
 
-function rbac_admin_override($db, $admin_id)
+function rbac_admin_override($db, $id)
 {
     rbac_setup($db);
-    $row = rbac_query($db, 'SELECT permissions FROM admin_access WHERE admin_id = ?', 'i', (int) $admin_id)[0] ?? null;
-    return $row ? array_values(array_intersect(array_keys(EAES_PERMISSIONS), explode(',', $row['permissions']))) : null;
+    $row = rbac_query($db, 'SELECT permissions FROM admin_access WHERE admin_id = ?', 'i', (int) $id)[0] ?? null;
+    return $row ? array_values(array_intersect(array_keys(EAES_ALL_PERMISSIONS), explode(',', $row['permissions']))) : null;
 }
 
-// Akses sebenar seorang admin
-function rbac_admin_permissions($db, $admin_id)
+// Akses sebenar sesuatu akaun
+function rbac_admin_permissions($db, $id)
 {
-    $position = rbac_position($db, $admin_id);
-    $override = $position['code'] === 'engineer' ? null : rbac_admin_override($db, $admin_id);
+    $position = rbac_position($db, $id);
+    $override = $position['code'] === 'engineer' ? null : rbac_admin_override($db, $id);
     return $override ?? rbac_position_permissions($db, $position);
-}
-
-function rbac_role_permissions($role)
-{
-    return array_merge([], ...array_column(EAES_USER_MODULES[$role] ?? [], 2));
-}
-
-function rbac_user_permissions($db, $user_id, $role)
-{
-    rbac_setup($db);
-    $all = rbac_role_permissions($role);
-    $row = rbac_query($db, 'SELECT permissions FROM user_access WHERE user_id = ?', 'i', (int) $user_id)[0] ?? null;
-    return $row ? array_values(array_intersect($all, explode(',', $row['permissions']))) : $all;
-}
-
-// Semakan akses untuk pensyarah dan pelajar
-function rbac_user_guard($db)
-{
-    if (!rbac_query($db, 'SELECT 1 FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = ?', 'i', (int) $_SESSION['id'])) {
-        $_SESSION = [];
-        header('Location: userlogin.php');
-        exit;
-    }
-    $needed = EAES_USER_PAGES[rbac_script()] ?? '';
-    if ($needed !== '' && !in_array($needed, rbac_user_permissions($db, $_SESSION['id'], $_SESSION['role']), true)) {
-        http_response_code(403);
-        exit('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">Akaun anda tidak diberi akses ke page ini. <a href="dashboard' . $_SESSION['role'] . '.php">Kembali ke Dashboard</a></p>');
-    }
 }
 
 function rbac_permissions($db)
@@ -202,7 +188,36 @@ function rbac_permissions($db)
 function eaes_can($permission)
 {
     global $hubung;
-    return ($_SESSION['role'] ?? '') === 'admin' && in_array($permission, rbac_permissions($hubung), true);
+    return !empty($_SESSION['role']) && in_array($permission, rbac_permissions($hubung), true);
+}
+
+// Permission yang boleh diberi oleh pengguna semasa kepada orang lain
+function rbac_grantable($db)
+{
+    $mine = rbac_permissions($db);
+    $grant = array_merge($mine, ['form.entrance', 'form.exit', 'record.own']);
+    if (in_array('survey.view', $mine, true)) {
+        $grant[] = 'lecturer.analysis';
+    }
+    if (in_array('user.view', $mine, true)) {
+        $grant[] = 'lecturer.students';
+    }
+    return array_values(array_unique($grant));
+}
+
+// Seseorang hanya boleh urus akaun yang akses dan sitenya tidak melebihi miliknya
+function rbac_manageable($db, $id)
+{
+    $row = rbac_query($db, 'SELECT level, site_id FROM akaun WHERE id = ?', 'i', (int) $id)[0] ?? null;
+    if (!$row || array_diff(rbac_admin_permissions($db, $id), rbac_grantable($db))) {
+        return false;
+    }
+    $mine = site_allowed($db);
+    if ($mine === null) {
+        return true;
+    }
+    $theirs = site_of_account($db, $id);
+    return $theirs && !array_diff($theirs, $mine);
 }
 
 function audit_write($db, $action, $target = '')
@@ -235,27 +250,46 @@ function audit_request($db)
     audit_write($db, EAES_LOGGED[$script], implode(' ', $target));
 }
 
+function rbac_deny($message)
+{
+    http_response_code(403);
+    exit('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">' . $message . ' <a href="dashboard.php">Kembali ke Dashboard</a></p>');
+}
+
 function rbac_guard($db)
 {
     // Akaun yang telah dipadam tidak boleh terus guna session lama
-    if (!rbac_query($db, 'SELECT 1 FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE id = ?', 'i', (int) $_SESSION['id'])) {
+    $levels = ['admin' => 'level = 3', 'pensyarah' => 'level = 2', 'pelajar' => 'level = 1'];
+    if (!rbac_query($db, 'SELECT 1 FROM akaun WHERE id = ? AND ' . $levels[$_SESSION['role']], 'i', (int) $_SESSION['id'])) {
         $_SESSION = [];
         header('Location: userlogin.php');
         exit;
     }
-    $needed = EAES_PAGE_PERMISSION[rbac_script()] ?? '';
+    // Borang dan rekod sendiri dikaitkan ikut nama
+    if (empty($_SESSION['fullname'])) {
+        $_SESSION['fullname'] = $_SESSION['uname'] ?? '';
+    }
+    $script = rbac_script();
+    $needed = EAES_PAGE_PERMISSION[$script] ?? (EAES_USER_PAGES[$script] ?? '');
     if ($needed !== '' && !eaes_can($needed)) {
-        http_response_code(403);
-        exit('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">Position anda tidak mempunyai akses untuk tindakan ini. <a href="dashboardadmin.php">Kembali ke Dashboard</a></p>');
+        rbac_deny('Akaun anda tidak diberi akses ke page ini.');
+    }
+    // Tindakan terhadap akaun lain: tidak boleh sasarkan akaun yang lebih berkuasa
+    $targets = ['resetuser' => 'id_reset', 'deleteuser' => 'id_del', 'simpaneditadmin2' => 'papa2', 'edituser' => 'id_edit'];
+    if (isset($targets[$script])) {
+        $id = (int) ($_POST[$targets[$script]] ?? ($_GET[$targets[$script]] ?? 0));
+        if ($id && ($id === (int) $_SESSION['id'] || !rbac_manageable($db, $id))) {
+            rbac_deny('Anda tidak boleh urus akaun ini.');
+        }
     }
     site_guard($db);
-    if (!in_array(rbac_script(), EAES_LOG_AFTER_CONFIRM, true)) {
+    if (!in_array($script, EAES_LOG_AFTER_CONFIRM, true)) {
         audit_request($db);
     }
 }
 
-// Seseorang hanya boleh urus position yang permissionnya tidak melebihi miliknya
+// Seseorang hanya boleh urus position yang permissionnya boleh diberinya
 function rbac_covers($db, $position)
 {
-    return !array_diff(rbac_position_permissions($db, $position), rbac_permissions($db));
+    return !array_diff(rbac_position_permissions($db, $position), rbac_grantable($db));
 }

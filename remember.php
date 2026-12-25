@@ -140,7 +140,7 @@ function admin_confirm_password($db)
     $name = (string) ($_SESSION['uname'] ?? '');
     $error = '';
     if (isset($_POST['confirm_password'])) {
-        $account = remember_account($db, 'admin', (int) $_SESSION['id']);
+        $account = remember_account($db, $_SESSION['role'], (int) $_SESSION['id']);
         if (login_blocked($db, $name)) {
             $error = 'Terlalu banyak cubaan. Sila cuba lagi selepas 15 minit.';
         } elseif ($account && password_verify((string) $_POST['confirm_password'], $account['password'])) {
@@ -168,7 +168,7 @@ function admin_confirm_password($db)
         }
     }
     auth_password('confirm_password', 'confirm_password', 'Kata laluan', 'current-password');
-    echo '<button type="submit" class="btn">Sahkan</button></form><div class="links"><a href="dashboardadmin.php">← Batal</a></div>';
+    echo '<button type="submit" class="btn">Sahkan</button></form><div class="links"><a href="dashboard.php">← Batal</a></div>';
     auth_end();
     exit;
 }

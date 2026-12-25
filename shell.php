@@ -10,10 +10,7 @@ function shell_items()
     if (!in_array($role, ['admin', 'pelajar', 'pensyarah'], true)) {
         return [];
     }
-    $mine = $role === 'admin' ? [] : rbac_user_permissions($hubung, $_SESSION['id'], $role);
-    $can = function ($permission) use ($role, $mine) {
-        return $role === 'admin' ? eaes_can($permission) : in_array($permission, $mine, true);
-    };
+    $can = 'eaes_can';
     $analysis = $can('survey.view') || $can('lecturer.analysis')
         ? [['analisis.php?jenis=entrance', 'Entrance Survey'], ['analisis.php?jenis=exit', 'Exit Survey'], ['analisis.php?jenis=banding', 'Entrance & Exit']]
         : [];
@@ -21,7 +18,7 @@ function shell_items()
         $analysis[] = ['total.php', 'Rekod Borang'];
     }
     $forms = array_merge($can('form.entrance') ? [['borangent.php', 'Entrance Survey']] : [], $can('form.exit') ? [['borangexit.php', 'Exit Survey']] : []);
-    $tabs = $role === 'admin' ? rbac_tabs() : [];
+    $tabs = rbac_tabs();
     // [label, ikon, href atau senarai sub menu]
     $items = [
         ['Dashboard', 'fa-dashboard', 'dashboard.php'],
@@ -31,7 +28,7 @@ function shell_items()
         ['Rekod Saya', 'fa-inbox', $can('record.own') ? [['rekodent.php', 'Entrance Survey'], ['rekodext.php', 'Exit Survey']] : []],
         ['Analisis', 'fa-bar-chart', $analysis],
         ['Rekod Pelajar', 'fa-inbox', $can('lecturer.students') ? 'rekodpelajarpensyarah.php' : null],
-        ['Daftar Pengguna', 'fa-user-plus', $can('user.manage') ? [['addPensyarah.php', 'Pensyarah'], ['addPelajar.php', 'Pelajar']] : []],
+        ['Daftar Pengguna', 'fa-user-plus', $can('user.manage') && !$can('admin.manage') ? [['addPensyarah.php', 'Pensyarah'], ['addPelajar.php', 'Pelajar']] : []],
         ['Tambah Kursus', 'fa-folder-open', $can('course.manage') ? 'addCourse.php' : null],
         ['Data Maklumat', 'fa-file-text-o', array_merge($can('course.view') ? [['detailcourse.php', 'Kursus']] : [], $can('user.view') ? [['detailuser.php', 'Pengguna']] : [])],
         ['Access Control', 'fa-key', $tabs ? $tabs[0][0] : null],

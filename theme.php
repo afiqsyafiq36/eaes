@@ -5,28 +5,17 @@
 <script src="js/presence.js" defer></script>
 <script src="js/ui.js?v=<?php echo filemtime(__DIR__ . '/js/ui.js'); ?>" defer></script>
 <?php
-// Admin: sorok menu dan butang tanpa akses (server tetap menyemak), tambah menu RBAC
+// Sorok menu dan butang tanpa akses (server tetap menyemak)
 // Dalam fungsi supaya pemboleh ubah di sini tidak menimpa pemboleh ubah page
 (function () {
 global $hubung;
-$role = $_SESSION['role'] ?? '';
-if (isset(EAES_USER_MODULES[$role]) && isset($hubung)) {
-    $mine = rbac_user_permissions($hubung, $_SESSION['id'], $role);
-    $hide = [];
-    foreach (EAES_USER_PAGES as $page => $permission) {
-        if (!in_array($permission, $mine, true)) {
-            $hide[] = '.sidebar-menu a[href="' . $page . '.php"],.small-box a[href="' . $page . '.php"]';
-        }
-    }
-    if ($hide) {
-        echo '<style>' . implode(',', $hide) . '{display:none!important}</style>';
-    }
-}
-if (($_SESSION['role'] ?? '') === 'admin' && isset($hubung)) {
+if (!empty($_SESSION['role']) && isset($hubung)) {
     $links = [
         'user.view' => ['detailuser.php'], 'user.manage' => ['addPensyarah.php', 'addPelajar.php'],
         'survey.view' => ['total.php'], 'course.view' => ['detailcourse.php'],
         'course.manage' => ['addCourse.php'], 'office.view' => ['overview.php', 'office.php'],
+        'form.entrance' => ['borangent.php'], 'form.exit' => ['borangexit.php'], 'record.own' => ['rekodent.php', 'rekodext.php'],
+        'lecturer.students' => ['rekodpelajarpensyarah.php'],
     ];
     $hide = [];
     foreach ($links as $permission => $pages) {
