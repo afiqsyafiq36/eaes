@@ -60,7 +60,7 @@
           <p>Semak maklum balas dan rekod pelajar.</p>
           <span class="go">Log masuk &rarr;</span>
         </a>
-        <a class="card" href="adminlogin.php">
+        <a class="card" href="userlogin.php">
           <span class="emoji" aria-hidden="true">&#128736;</span>
           <h3>Pentadbir</h3>
           <p>Urus pengguna, kursus dan data sistem.</p>

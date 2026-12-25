@@ -35,7 +35,7 @@ if (!function_exists('eaes_require')) {
 	{
 		$role = isset($_SESSION['role']) ? $_SESSION['role'] : '';
 		if (!in_array($role, $roles, true)) {
-			$login = in_array('admin', $roles, true) ? 'adminlogin.php' : 'userlogin.php';
+			$login = 'userlogin.php';
 			header('Location: ' . $login);
 			exit;
 		}

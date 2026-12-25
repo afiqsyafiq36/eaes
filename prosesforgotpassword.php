@@ -17,23 +17,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-$account_type = isset($_POST['account_type']) ? $_POST['account_type'] : 'user';
-if ($account_type !== 'admin' && $account_type !== 'user') {
-	$account_type = 'user';
-}
-
 $_SESSION['reset_email_prefill'] = $email;
 
 if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
 	$_SESSION['reset_flash'] = 'Sila masukkan alamat e-mel yang sah.';
 	$_SESSION['reset_flash_type'] = 'error';
-	header("Location: forgotpassword.php?type=" . urlencode($account_type));
+	header("Location: forgotpassword.php");
 	exit;
 }
 
 ensure_password_resets_table($hubung);
-
-$account = find_account_by_email($hubung, $email, $account_type);
 
 /**
  * Why neutral message: if we say "email not found", attackers can
@@ -41,7 +34,12 @@ $account = find_account_by_email($hubung, $email, $account_type);
  */
 $neutral_message = 'Jika e-mel ini berdaftar, pautan set semula kata laluan telah dihantar. Sila semak peti masuk atau folder spam.';
 
-if ($account) {
+// Satu e-mel boleh ada akaun admin dan akaun pengguna; setiap satu dapat pautan sendiri
+foreach (['admin', 'user'] as $account_type) {
+	$account = find_account_by_email($hubung, $email, $account_type);
+	if (!$account) {
+		continue;
+	}
 	// Invalidate older unused tokens for this account (one active reset at a time)
 	$old_stmt = mysqli_prepare(
 		$hubung,
@@ -102,6 +100,6 @@ if ($account) {
 $_SESSION['reset_flash'] = $neutral_message;
 $_SESSION['reset_flash_type'] = 'success';
 unset($_SESSION['reset_email_prefill']);
-header("Location: forgotpassword.php?type=" . urlencode($account_type));
+header("Location: forgotpassword.php");
 exit;
 ?>

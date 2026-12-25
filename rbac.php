@@ -241,7 +241,7 @@ function rbac_guard($db)
     // Akaun yang telah dipadam tidak boleh terus guna session lama
     if (!rbac_query($db, 'SELECT 1 FROM admin WHERE id = ?', 'i', (int) $_SESSION['id'])) {
         $_SESSION = [];
-        header('Location: adminlogin.php');
+        header('Location: userlogin.php');
         exit;
     }
     $needed = EAES_PAGE_PERMISSION[rbac_script()] ?? '';

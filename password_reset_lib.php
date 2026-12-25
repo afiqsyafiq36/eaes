@@ -237,7 +237,7 @@ function eaes_send_mail($to_email, $username, $subject, $body, $alt_body = '', $
  */
 function login_page_for_type($account_type)
 {
-	return ($account_type === 'admin') ? 'adminlogin.php' : 'userlogin.php';
+	return 'userlogin.php';
 }
 
 /**

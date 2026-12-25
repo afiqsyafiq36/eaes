@@ -6,7 +6,7 @@ eaes_require('admin');
 include "sambung.php";
 if (session_status() === PHP_SESSION_NONE) session_start();
 if (!$_SESSION['uname']) {
-  header("location:adminlogin.php");
+  header("location:userlogin.php");
 }
 
 $admin_id = $_SESSION['id'] ?? 0;

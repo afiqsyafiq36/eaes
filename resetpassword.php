@@ -63,7 +63,7 @@ require_once __DIR__ . '/auth_layout.php';
         <?php auth_flash($flash_message, $flash_type); ?>
         <?php if (!$token_valid) { ?>
           <?php auth_flash($token_error, 'error'); ?>
-          <a class="btn" href="forgotpassword.php?type=<?php echo urlencode($account_type); ?>">Minta pautan baharu</a>
+          <a class="btn" href="forgotpassword.php">Minta pautan baharu</a>
         <?php } else { ?>
           <form action="prosesresetpassword.php" method="post" autocomplete="off"><?php echo csrf_field(); ?>
             <input type="hidden" name="token" value="<?php echo eh($token); ?>">
