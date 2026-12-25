@@ -61,6 +61,7 @@ function auth_end()
     </section>
   </main>
 <?php if (!empty($_SESSION['status'])) { ?>
+  <link rel="stylesheet" href="css/swal.css?v=<?php echo filemtime(__DIR__ . '/css/swal.css'); ?>">
   <script src="js/sweetalert.min.js"></script>
   <script>swal({ title: <?php echo json_encode((string) $_SESSION['status'], JSON_HEX_TAG | JSON_HEX_AMP); ?>, icon: <?php echo json_encode((string) ($_SESSION['status_code'] ?? 'info')); ?> });</script>
 <?php unset($_SESSION['status'], $_SESSION['status_code']); } ?>

@@ -45,6 +45,7 @@
 <!--TimeAgo-->
 <script src="./js/jquery.timeago.js" type="text/javascript"></script>
 <!--Sweet Alert-->
+<link rel="stylesheet" href="css/swal.css?v=<?php echo filemtime(__DIR__ . '/css/swal.css'); ?>">
 <script src="./js/sweetalert.min.js"></script>
 
 <?php

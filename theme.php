@@ -1,6 +1,7 @@
 <?php // Tema EAES: dimuatkan selepas CSS AdminLTE pada setiap page dalaman. ?>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/admin-theme.css?v=<?php echo filemtime(__DIR__ . '/css/admin-theme.css'); ?>">
+<link rel="stylesheet" href="css/swal.css?v=<?php echo filemtime(__DIR__ . '/css/swal.css'); ?>">
 <script src="js/presence.js" defer></script>
 <script src="js/ui.js?v=<?php echo filemtime(__DIR__ . '/js/ui.js'); ?>" defer></script>
 <?php
