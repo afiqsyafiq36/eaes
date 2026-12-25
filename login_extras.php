@@ -76,13 +76,15 @@ function turnstile_widget()
     }
 }
 
-function google_button()
+function google_button($action = 'prosesgoogle.php', $divider = true)
 {
     if (!google_on()) {
         return;
     }
-    echo '<div class="or"><span>atau</span></div>';
-    echo '<form id="googleForm" action="prosesgoogle.php" method="post">' . csrf_field();
+    if ($divider) {
+        echo '<div class="or"><span>atau</span></div>';
+    }
+    echo '<form id="googleForm" action="' . eh($action) . '" method="post">' . csrf_field();
     echo '<input type="hidden" name="credential"><input type="hidden" name="remember" value="">';
     echo '<div id="googleButton" data-client-id="' . eh(extras_config('google_client_id')) . '"></div></form>';
     echo '<script src="js/google-login.js?v=' . filemtime(__DIR__ . '/js/google-login.js') . '" defer></script>';
@@ -149,5 +151,38 @@ function google_account($db, array $claims)
     }
     $account = remember_account($db, 'pelajar', $count['id']);
     remember_query($db, 'INSERT INTO google_links (google_sub, user_id, email) VALUES (?, ?, ?)', 'sis', $sub, (int) $account['id'], trim($account['email']));
+    return $account;
+}
+
+// Admin: tiada padanan email. Akaun Google mesti dihubungkan dahulu dari profil admin.
+function google_admin_table($db)
+{
+    mysqli_query($db, "CREATE TABLE IF NOT EXISTS google_admin_links (
+        google_sub VARCHAR(64) PRIMARY KEY,
+        admin_id INT NOT NULL UNIQUE,
+        email VARCHAR(190) NOT NULL,
+        password_mark CHAR(64) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+
+function google_admin_link($db, $admin_id, array $claims)
+{
+    google_admin_table($db);
+    $account = remember_account($db, 'admin', $admin_id);
+    $sub = (string) $claims['sub'];
+    // Satu akaun Google untuk satu admin
+    remember_query($db, 'DELETE FROM google_admin_links WHERE admin_id = ? OR google_sub = ?', 'is', (int) $admin_id, $sub);
+    remember_query($db, 'INSERT INTO google_admin_links (google_sub, admin_id, email, password_mark) VALUES (?, ?, ?, ?)', 'siss', $sub, (int) $admin_id, (string) ($claims['email'] ?? ''), hash('sha256', $account['password']));
+}
+
+function google_admin_account($db, array $claims)
+{
+    google_admin_table($db);
+    $link = remember_query($db, 'SELECT * FROM google_admin_links WHERE google_sub = ?', 's', (string) $claims['sub']);
+    $account = $link ? remember_account($db, 'admin', $link['admin_id']) : null;
+    // Tukar atau reset kata laluan akan memutuskan hubungan Google
+    if (!$account || !hash_equals($link['password_mark'], hash('sha256', $account['password']))) {
+        return null;
+    }
     return $account;
 }

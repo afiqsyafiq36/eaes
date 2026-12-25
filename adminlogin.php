@@ -27,5 +27,6 @@ require_once __DIR__ . '/login_extras.php';
           <?php turnstile_widget(); ?>
           <button type="submit" class="btn">Log masuk</button>
         </form>
+        <?php google_button('prosesgoogleadmin.php'); ?>
         <div class="links"><a href="index.php">← Laman utama</a></div>
 <?php auth_end(); ?>

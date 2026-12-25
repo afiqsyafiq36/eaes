@@ -330,6 +330,12 @@ $kursus = mysqli_num_rows($ag3);
             </div>
           </div>
 
+          <div class="box box-primary">
+            <div class="box-body">
+              <a class="btn btn-default btn-block" href="google_admin.php"><i class="fa fa-google margin-r-5"></i> Akaun Google</a>
+            </div>
+          </div>
+
           <!-- About Me Box -->
           <div class="box box-primary">
             <div class="box-header with-border">
