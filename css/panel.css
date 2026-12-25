@@ -12,6 +12,7 @@
 .tabs a{flex:1 0 auto;text-align:center;padding:9px 14px;border-radius:10px;font-weight:600;color:var(--muted);white-space:nowrap}
 .tabs a.active{background:#fff;color:var(--brand);box-shadow:0 2px 8px rgba(21,32,54,.12)}
 .person{display:flex;align-items:center;gap:12px}
+.person img.dot{width:42px;object-fit:cover;background:none}
 .person .dot{flex:0 0 42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2446c7,#0e8f9e);color:#fff;font-weight:800;text-transform:uppercase}
 .person .who{flex:1;min-width:0;overflow-wrap:anywhere}
 .person small{display:block;color:var(--muted)}

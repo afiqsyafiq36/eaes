@@ -61,15 +61,27 @@ function shell_menu()
     }
 }
 
+// Gambar profil: fail yang hilang dianggap tiada gambar
+function avatar_file($image)
+{
+    return $image && is_file(__DIR__ . '/' . $image) ? $image : '';
+}
+
 function shell_avatar($db)
 {
     $role = $_SESSION['role'];
-    $table = 'akaun';
-    $row = mysqli_fetch_assoc(mysqli_query($db, "SELECT image FROM $table WHERE id = " . (int) $_SESSION['id']));
-    if (!empty($row['image'])) {
-        return $row['image'];
-    }
-    return ['admin' => './images/ipit.png', 'pelajar' => './img/asg.png', 'pensyarah' => './img/asgp.png'][$role];
+    $row = mysqli_fetch_assoc(mysqli_query($db, 'SELECT image FROM akaun WHERE id = ' . (int) $_SESSION['id']));
+    return avatar_file($row['image'] ?? '')
+        ?: ['admin' => './images/ipit.png', 'pelajar' => './img/asg.png', 'pensyarah' => './img/asgp.png'][$role];
+}
+
+// Bulatan dalam senarai user: gambar kalau ada, jika tidak huruf awal nama
+function person_dot($image, $name)
+{
+    $file = avatar_file($image);
+    return $file
+        ? '<img class="dot" src="' . eh($file) . '" alt="">'
+        : '<span class="dot">' . eh(mb_substr($name, 0, 1)) . '</span>';
 }
 
 // $active: page dalam menu yang perlu ditanda

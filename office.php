@@ -10,12 +10,6 @@ if (!$_SESSION['uname']) {
 }
 
 $admin_id = $_SESSION['id'] ?? 0;
-$imgPath = '';
-$query_admin = mysqli_query($hubung,"SELECT * FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE id = '$admin_id'");
-while($detail = mysqli_fetch_array($query_admin) ) {
-  // Why ?? '': local DB may not have an "image" column / value yet (PHP 8+ warning)
-  $imgPath = $detail['image'] ?? '';
-}
 
 $ciri = mysqli_query($hubung,"SELECT * FROM entrance WHERE " . site_where('site_id') . "");
 $ciri2 = mysqli_query($hubung,"SELECT * FROM ext WHERE " . site_where('site_id') . "");
@@ -109,21 +103,13 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
           <!-- User Account: style can be found in dropdown.less -->
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-              <?php if($imgPath != null) { ?>
-                    <img src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
-              <?php } else { ?>
-                    <img src="./images/ipit.png" class="user-image" alt="User Image">
-              <?php } ?>
+              <img src="<?php require_once __DIR__ . '/shell.php'; echo eh(shell_avatar($hubung)); ?>" class="user-image js-avatar" alt="User Image">
               <span class="hidden-xs"><?php echo eh($_SESSION['uname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
-                <?php if($imgPath != null) { ?>
-                      <img src="<?= eh($imgPath) ?>" class="img-circle" alt="User Image">
-                <?php } else { ?>
-                      <img src="./images/ipit.png" class="img-circle" alt="User Image">
-                <?php } ?>
+                <img src="<?php require_once __DIR__ . '/shell.php'; echo eh(shell_avatar($hubung)); ?>" class="img-circle js-avatar" alt="User Image">
 
                 <p>
                   <?php echo eh($_SESSION['uname']); ?> - System Administrator
@@ -157,11 +143,7 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
       <!-- Sidebar user panel -->
       <div class="user-panel">
         <div class="pull-left image">
-          <?php if($imgPath != null) { ?>
-                <img id="uploaded_image3" src="<?= eh($imgPath) ?>" class="img-circle" alt="User Image">
-          <?php } else { ?>
-                <img id="uploaded_image3" src="./images/ipit.png" class="img-circle" alt="User Image">
-          <?php } ?>
+          <img src="<?php require_once __DIR__ . '/shell.php'; echo eh(shell_avatar($hubung)); ?>" class="img-circle js-avatar" alt="User Image">
         </div>
         <div class="pull-left info">
           <p><?php echo eh($_SESSION['uname']); ?></p>

@@ -144,13 +144,13 @@ include "Quser.php";
           <!-- User Account: style can be found in dropdown.less -->
           <li class="dropdown user user-menu">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-              <img src="<?= eh($imgPath); ?>" class="user-image" alt="User Image">
+              <img src="<?php require_once __DIR__ . '/shell.php'; echo eh(shell_avatar($hubung)); ?>" class="user-image js-avatar" alt="User Image">
               <span class="hidden-xs"><?php echo eh($_SESSION['fullname']); ?></span>
             </a>
             <ul class="dropdown-menu">
               <!-- User image -->
               <li class="user-header">
-                <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
+                <img src="<?php require_once __DIR__ . '/shell.php'; echo eh(shell_avatar($hubung)); ?>" class="img-circle js-avatar" alt="User Image">
 
                 <p>
                   <?php echo eh($_SESSION['uname']); ?> - Student
@@ -184,7 +184,7 @@ include "Quser.php";
       <!-- Sidebar user panel -->
       <div class="user-panel">
         <div class="pull-left image">
-          <img src="<?= eh($imgPath); ?>" class="img-circle" alt="User Image">
+          <img src="<?php require_once __DIR__ . '/shell.php'; echo eh(shell_avatar($hubung)); ?>" class="img-circle js-avatar" alt="User Image">
         </div>
         <div class="pull-left info">
           <p><?php echo wordwrap(eh($_SESSION['fullname']),22,"<br>\n"); ?></p>

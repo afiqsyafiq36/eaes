@@ -23,7 +23,7 @@ $type = 'success';
 $action = (string) ($_POST['action'] ?? '');
 $roles = ['1' => 'pelajar', '2' => 'pensyarah'];
 $uid = (int) ($_GET['uid'] ?? 0);
-$user = $uid && eaes_can('user.view') ? (rbac_query($hubung, 'SELECT id, username, fullname, email, level, site_id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = ?', 'i', $uid)[0] ?? null) : null;
+$user = $uid && eaes_can('user.view') ? (rbac_query($hubung, 'SELECT id, username, fullname, email, level, site_id, image FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE id = ?', 'i', $uid)[0] ?? null) : null;
 if ($user && (!isset($roles[$user['level']]) || ($mySites !== null && !in_array((int) $user['site_id'], $mySites, true)))) {
     $user = null;
 }
@@ -43,7 +43,7 @@ $manageable = function ($adminId) use ($hubung, $mySites, $mine) {
     $theirs = site_of_admin($hubung, $adminId);
     return $theirs && !array_diff($theirs, $mySites);
 };
-$target = $id ? (rbac_query($hubung, 'SELECT id, username, email FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE id = ?', 'i', $id)[0] ?? null) : null;
+$target = $id ? (rbac_query($hubung, 'SELECT id, username, email, image FROM (SELECT * FROM akaun WHERE level = 3) admin WHERE id = ?', 'i', $id)[0] ?? null) : null;
 
 if (in_array($action, ['uaccess', 'ureset'], true)) {
     if (!$user || !eaes_can($action === 'ureset' ? 'user.reset' : 'user.manage')) {
@@ -192,7 +192,7 @@ if ($user) {
     $edit = eaes_can('user.manage');
     $granted = rbac_user_permissions($hubung, $uid, $role);
     echo '<a class="back" href="admins.php"><i class="fa fa-arrow-left"></i> Semua pengguna</a>';
-    echo '<div class="card person"><span class="dot">' . eh(mb_substr($user['fullname'] ?: $user['username'], 0, 1)) . '</span><div class="who"><strong>' . eh($user['fullname'] ?: $user['username']) . '</strong><small>' . eh($user['username'] . ' · ' . $user['email']) . '</small><span class="chip">' . ucfirst($role) . '</span></div></div>';
+    echo '<div class="card person">' . person_dot($user['image'], $user['fullname'] ?: $user['username']) . '<div class="who"><strong>' . eh($user['fullname'] ?: $user['username']) . '</strong><small>' . eh($user['username'] . ' · ' . $user['email']) . '</small><span class="chip">' . ucfirst($role) . '</span></div></div>';
     echo '<form method="post" action="admins.php?uid=' . $uid . '">' . csrf_field();
     echo '<div class="card"><div class="form-group" style="margin:0"><label>System Site access</label><select class="form-control" name="usite"' . ($edit ? '' : ' disabled') . '>';
     foreach ($mySiteNames as $site => $label) {
@@ -224,7 +224,7 @@ if ($target) {
     $engineer = $position['code'] === 'engineer';
     $editable = (int) $target['id'] !== $me && $manageable((int) $target['id']);
     echo '<a class="back" href="admins.php"><i class="fa fa-arrow-left"></i> Semua pengguna</a>';
-    echo '<div class="card person"><span class="dot">' . eh(mb_substr($target['username'], 0, 1)) . '</span><div class="who"><strong>' . eh($target['username']) . '</strong><small>' . eh($target['email']) . '</small><span class="chip">' . eh($position['name']) . '</span>' . (rbac_admin_override($hubung, $target['id']) !== null ? ' <span class="chip">Disesuaikan</span>' : '') . '</div></div>';
+    echo '<div class="card person">' . person_dot($target['image'], $target['username']) . '<div class="who"><strong>' . eh($target['username']) . '</strong><small>' . eh($target['email']) . '</small><span class="chip">' . eh($position['name']) . '</span>' . (rbac_admin_override($hubung, $target['id']) !== null ? ' <span class="chip">Disesuaikan</span>' : '') . '</div></div>';
     if (!$editable) {
         echo '<p class="hint">' . ((int) $target['id'] === $me ? 'Ini akaun anda. Akses sendiri tidak boleh diubah.' : 'Anda tidak boleh ubah akaun ini.') . '</p>';
     }
@@ -279,7 +279,7 @@ echo '</select></div><p class="hint">Kata laluan sementara dipaparkan sekali sel
 if (eaes_can('user.manage')) {
     echo '<div class="actions" style="margin-bottom:12px"><a class="btn btn-default" href="addPensyarah.php"><i class="fa fa-user-plus"></i> Tambah pensyarah</a><a class="btn btn-default" href="addPelajar.php"><i class="fa fa-user-plus"></i> Tambah pelajar</a></div>';
 }
-$users = eaes_can('user.view') ? rbac_query($hubung, "SELECT id, username, fullname, email, level, site_id FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE level IN ('1','2') ORDER BY level DESC, fullname") : [];
+$users = eaes_can('user.view') ? rbac_query($hubung, "SELECT id, username, fullname, email, level, site_id, image FROM (SELECT * FROM akaun WHERE level IN (1,2)) user WHERE level IN ('1','2') ORDER BY level DESC, fullname") : [];
 if ($mySites !== null) {
     $users = array_filter($users, function ($row) use ($mySites) {
         return in_array((int) $row['site_id'], $mySites, true);
@@ -294,15 +294,15 @@ if ($users) {
     echo '</div>';
 }
 echo '<div id="people" data-show="">';
-foreach (rbac_query($hubung, 'SELECT id, username, email FROM (SELECT * FROM akaun WHERE level = 3) admin ORDER BY id') as $admin) {
+foreach (rbac_query($hubung, 'SELECT id, username, email, image FROM (SELECT * FROM akaun WHERE level = 3) admin ORDER BY id') as $admin) {
     $position = rbac_position($hubung, $admin['id']);
-    echo '<a class="card person person-row admin-card" data-r="admin" href="admins.php?id=' . (int) $admin['id'] . '"><span class="dot">' . eh(mb_substr($admin['username'], 0, 1)) . '</span><span class="who"><strong>' . eh($admin['username']) . '</strong>' . ((int) $admin['id'] === $me ? ' (anda)' : '') . '<small>' . eh($admin['email']) . '</small><span class="chip">' . eh($position['name']) . '</span> <span class="chip"><i class="fa fa-map-marker"></i> ' . eh($siteLabel($admin['id'], $position['code'])) . '</span></span><i class="fa fa-angle-right"></i></a>';
+    echo '<a class="card person person-row admin-card" data-r="admin" href="admins.php?id=' . (int) $admin['id'] . '">' . person_dot($admin['image'], $admin['username']) . '<span class="who"><strong>' . eh($admin['username']) . '</strong>' . ((int) $admin['id'] === $me ? ' (anda)' : '') . '<small>' . eh($admin['email']) . '</small><span class="chip">' . eh($position['name']) . '</span> <span class="chip"><i class="fa fa-map-marker"></i> ' . eh($siteLabel($admin['id'], $position['code'])) . '</span></span><i class="fa fa-angle-right"></i></a>';
 }
 
 foreach ($users as $row) {
     $role = $roles[$row['level']];
     $name = $row['fullname'] ?: $row['username'];
-    echo '<a class="card person person-row" data-r="' . $role . '" href="admins.php?uid=' . (int) $row['id'] . '"><span class="dot">' . eh(mb_substr($name, 0, 1)) . '</span><span class="who"><strong>' . eh($name) . '</strong><small>' . eh($row['username'] . ' · ' . $row['email']) . '</small><span class="chip">' . ucfirst($role) . '</span> <span class="chip"><i class="fa fa-map-marker"></i> ' . eh($sites[(int) $row['site_id']] ?? '-') . '</span></span><i class="fa fa-angle-right"></i></a>';
+    echo '<a class="card person person-row" data-r="' . $role . '" href="admins.php?uid=' . (int) $row['id'] . '">' . person_dot($row['image'], $name) . '<span class="who"><strong>' . eh($name) . '</strong><small>' . eh($row['username'] . ' · ' . $row['email']) . '</small><span class="chip">' . ucfirst($role) . '</span> <span class="chip"><i class="fa fa-map-marker"></i> ' . eh($sites[(int) $row['site_id']] ?? '-') . '</span></span><i class="fa fa-angle-right"></i></a>';
 }
 echo '</div>';
 

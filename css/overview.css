@@ -66,3 +66,4 @@
 .of-pad button{height:48px;border:0;border-radius:12px;background:rgba(17,26,51,.75);color:#fff;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none}
 .of-pad button:active{background:#2446c7}
 #ofTime,#ofWeather{font-weight:700}
+img.ov-avatar{object-fit:cover}

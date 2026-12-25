@@ -4,6 +4,7 @@ eaes_require('admin');
 $started = microtime(true);
 require_once __DIR__ . '/sambung.php';
 require_once __DIR__ . '/presence.php';
+require_once __DIR__ . '/shell.php';
 session_write_close();
 mysqli_report(MYSQLI_REPORT_OFF);
 presence_tables($hubung);
@@ -23,18 +24,18 @@ $db_ms = (microtime(true) - $ping) * 1000;
 $now = time();
 $people = ['online' => [], 'idle' => [], 'offline' => []];
 $list = rows($hubung, "
-    SELECT CONCAT('u', u.id) AS id, p.room, u.fullname AS name, IF(u.level = '1', 'Pelajar', 'Pensyarah') AS role, p.last_seen, p.last_active
+    SELECT CONCAT('u', u.id) AS id, p.room, u.image, u.fullname AS name, IF(u.level = '1', 'Pelajar', 'Pensyarah') AS role, p.last_seen, p.last_active
     FROM (SELECT * FROM akaun WHERE level IN (1,2)) u LEFT JOIN presence p ON p.user_id = u.id AND p.role = IF(u.level = '1', 'pelajar', 'pensyarah')
     WHERE " . site_where('u.site_id') . "
     UNION ALL
-    SELECT CONCAT('a', a.id), p.room, a.username, 'Admin', p.last_seen, p.last_active
+    SELECT CONCAT('a', a.id), p.room, a.image, a.username, 'Admin', p.last_seen, p.last_active
     FROM (SELECT * FROM akaun WHERE level = 3) a LEFT JOIN presence p ON p.user_id = a.id AND p.role = 'admin'");
 foreach ($list as $row) {
     $state = 'offline';
     if ($row['last_seen'] !== null && $now - $row['last_seen'] <= PRESENCE_GONE) {
         $state = $now - $row['last_active'] <= PRESENCE_IDLE ? 'online' : 'idle';
     }
-    $people[$state][] = ['name' => (string) $row['name'], 'role' => $row['role'], 'id' => $row['id'], 'room' => $row['room'] ?? 'lobby'];
+    $people[$state][] = ['name' => (string) $row['name'], 'role' => $row['role'], 'id' => $row['id'], 'room' => $row['room'] ?? 'lobby', 'image' => avatar_file($row['image'])];
 }
 
 // Survey

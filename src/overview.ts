@@ -1,6 +1,6 @@
 (() => {
   type State = "online" | "idle" | "offline";
-  interface Person { name: string; role: string }
+  interface Person { name: string; role: string; image: string }
   interface Course { code: string; name: string; entrance: number; exit: number; entranceScore: number; exitScore: number }
   interface Slice { label: string; n: string | number }
   interface Data {
@@ -49,7 +49,9 @@
         const initials = person.name.trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join("").toUpperCase();
         const text = el("span");
         text.append(el("b", "", person.name), el("small", "", person.role));
-        chip.append(el("span", "ov-avatar", initials || "?"), text);
+        const avatar = person.image ? el("img", "ov-avatar") : el("span", "ov-avatar", initials || "?");
+        if (person.image) avatar.setAttribute("src", person.image);
+        chip.append(avatar, text);
         box.append(chip);
       });
       if (people[state].length > 40) box.append(el("p", "ov-empty", `+${people[state].length - 40} lagi`));
