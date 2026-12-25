@@ -25,8 +25,8 @@ if (empty($_SESSION['role']) && !empty($_COOKIE[EAES_REMEMBER_COOKIE])) {
 	remember_restore($hubung);
 }
 
-// Admin perlukan database untuk semakan position (di luar function supaya $hubung global)
-if (($_SESSION['role'] ?? '') === 'admin') {
+// Pengguna log masuk perlukan database untuk semakan akses (di luar function supaya $hubung global)
+if (!empty($_SESSION['role'])) {
 	require_once __DIR__ . '/sambung.php';
 }
 
@@ -42,6 +42,8 @@ if (!function_exists('eaes_require')) {
 		csrf_check();
 		if ($role === 'admin') {
 			rbac_guard($GLOBALS['hubung']);
+		} else {
+			rbac_user_guard($GLOBALS['hubung']);
 		}
 	}
 }

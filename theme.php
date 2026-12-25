@@ -8,6 +8,19 @@
 // Dalam fungsi supaya pemboleh ubah di sini tidak menimpa pemboleh ubah page
 (function () {
 global $hubung;
+$role = $_SESSION['role'] ?? '';
+if (isset(EAES_USER_MODULES[$role]) && isset($hubung)) {
+    $mine = rbac_user_permissions($hubung, $_SESSION['id'], $role);
+    $hide = [];
+    foreach (EAES_USER_PAGES as $page => $permission) {
+        if (!in_array($permission, $mine, true)) {
+            $hide[] = '.sidebar-menu a[href="' . $page . '.php"],.small-box a[href="' . $page . '.php"]';
+        }
+    }
+    if ($hide) {
+        echo '<style>' . implode(',', $hide) . '{display:none!important}</style>';
+    }
+}
 if (($_SESSION['role'] ?? '') === 'admin' && isset($hubung)) {
     $links = [
         'user.view' => ['detailuser.php'], 'user.manage' => ['addPensyarah.php', 'addPelajar.php'],

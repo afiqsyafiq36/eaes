@@ -28,6 +28,24 @@ const EAES_MODULES = [
     ['Pentadbiran', 'fa-lock', ['admin.manage', 'log.view']],
 ];
 
+// Akses pensyarah dan pelajar. Semua dibenarkan secara lalai; boleh ditutup per pengguna.
+const EAES_USER_PERMISSIONS = [
+    'form.entrance' => 'Isi Entrance Survey',
+    'form.exit' => 'Isi Exit Survey',
+    'record.own' => 'Lihat rekod survey sendiri',
+    'lecturer.analysis' => 'Analisis & laporan survey',
+    'lecturer.students' => 'Lihat rekod pelajar',
+];
+const EAES_USER_MODULES = [
+    'pelajar' => [['Borang Survey', 'fa-file-text', ['form.entrance', 'form.exit']], ['Rekod Saya', 'fa-inbox', ['record.own']]],
+    'pensyarah' => [['Analisis & Laporan', 'fa-bar-chart', ['lecturer.analysis']], ['Rekod Pelajar', 'fa-users', ['lecturer.students']]],
+];
+const EAES_USER_PAGES = [
+    'borangent' => 'form.entrance', 'borangexit' => 'form.exit', 'rekodent' => 'record.own', 'rekodext' => 'record.own',
+    'entpensyarah' => 'lecturer.analysis', 'extpensyarah' => 'lecturer.analysis', 'entextpensyarah' => 'lecturer.analysis',
+    'rekodpelajarpensyarah' => 'lecturer.students', 'fetch_pelajar' => 'lecturer.students',
+];
+
 // Page admin yang memerlukan permission (page lain terbuka kepada semua admin)
 const EAES_PAGE_PERMISSION = [
     'detailuser' => 'user.view', 'fetch_user' => 'user.view',
@@ -88,6 +106,7 @@ function rbac_setup($db)
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS admin_positions (admin_id INT PRIMARY KEY, position_id INT NOT NULL) $options");
     // Akses khusus seorang admin; tiada baris bermaksud ikut position
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS admin_access (admin_id INT PRIMARY KEY, permissions VARCHAR(500) NOT NULL) $options");
+    mysqli_query($db, "CREATE TABLE IF NOT EXISTS user_access (user_id INT PRIMARY KEY, permissions VARCHAR(500) NOT NULL) $options");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS audit_log (id INT AUTO_INCREMENT PRIMARY KEY, at INT NOT NULL, actor VARCHAR(80) NOT NULL, action VARCHAR(80) NOT NULL, target VARCHAR(160) NOT NULL DEFAULT '', ip VARCHAR(45) NOT NULL DEFAULT '') $options");
     if (rbac_query($db, 'SELECT 1 FROM positions LIMIT 1')) {
         return;
@@ -142,6 +161,34 @@ function rbac_admin_permissions($db, $admin_id)
     $position = rbac_position($db, $admin_id);
     $override = $position['code'] === 'engineer' ? null : rbac_admin_override($db, $admin_id);
     return $override ?? rbac_position_permissions($db, $position);
+}
+
+function rbac_role_permissions($role)
+{
+    return array_merge([], ...array_column(EAES_USER_MODULES[$role] ?? [], 2));
+}
+
+function rbac_user_permissions($db, $user_id, $role)
+{
+    rbac_setup($db);
+    $all = rbac_role_permissions($role);
+    $row = rbac_query($db, 'SELECT permissions FROM user_access WHERE user_id = ?', 'i', (int) $user_id)[0] ?? null;
+    return $row ? array_values(array_intersect($all, explode(',', $row['permissions']))) : $all;
+}
+
+// Semakan akses untuk pensyarah dan pelajar
+function rbac_user_guard($db)
+{
+    if (!rbac_query($db, 'SELECT 1 FROM user WHERE id = ?', 'i', (int) $_SESSION['id'])) {
+        $_SESSION = [];
+        header('Location: userlogin.php');
+        exit;
+    }
+    $needed = EAES_USER_PAGES[rbac_script()] ?? '';
+    if ($needed !== '' && !in_array($needed, rbac_user_permissions($db, $_SESSION['id'], $_SESSION['role']), true)) {
+        http_response_code(403);
+        exit('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">Akaun anda tidak diberi akses ke page ini. <a href="dashboard' . $_SESSION['role'] . '.php">Kembali ke Dashboard</a></p>');
+    }
 }
 
 function rbac_permissions($db)

@@ -57,3 +57,7 @@ a.card:hover,a.card:focus{color:inherit;border-color:var(--brand)}
 .select2-container--default .select2-selection--multiple{min-height:40px;border:1px solid #d6dcea;border-radius:10px;padding:2px 6px}
 .select2-container--default .select2-selection--multiple .select2-selection__choice{background:var(--brand);border:0;color:#fff;border-radius:8px;padding:4px 8px}
 .select2-container--default .select2-selection--multiple .select2-selection__choice__remove{color:#fff;margin-right:6px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters .chip{border:0;cursor:pointer;padding:7px 14px}
+.filters .chip.active{background:var(--brand);color:#fff}
+#people[data-show=admin] .person-row:not([data-r=admin]),#people[data-show=pensyarah] .person-row:not([data-r=pensyarah]),#people[data-show=pelajar] .person-row:not([data-r=pelajar]){display:none!important}
