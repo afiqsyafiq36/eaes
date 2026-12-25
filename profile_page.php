@@ -51,7 +51,7 @@ function profile_save($db, $role, $table, $me)
     }
     // Email digunakan untuk reset kata laluan dan login Google, jadi perlu pengesahan
     if (strcasecmp($email, (string) $me['email']) !== 0 && !password_verify($current, $me['password'])) {
-        profile_done('Untuk tukar email, isi kata laluan semasa yang betul.', 'error');
+        profile_done('Kata laluan tidak sah. Email tidak ditukar.', 'error');
     }
 
     if ($role === 'admin') {
@@ -135,7 +135,7 @@ function profile_page($db)
     echo '</div><div class="two"><div>';
 
     // Borang 1: maklumat akaun (kata laluan hanya jika email ditukar)
-    echo '<form class="card" method="post" id="infoForm"><h2>Maklumat akaun</h2><p class="hint">Tak perlu kata laluan, kecuali tukar email.</p>' . csrf_field() . '<input type="hidden" name="action" value="info">';
+    echo '<form class="card" method="post" id="infoForm"><h2>Maklumat akaun</h2><p class="hint">Kata laluan hanya diminta jika email ditukar.</p>' . csrf_field() . '<input type="hidden" name="action" value="info">';
     profile_field('Username', '', $me['username'], 'text', '');
     if ($role === 'admin') {
         profile_field('Email', 'email', $me['email'], 'email', 'required id="email" data-old="' . eh($me['email']) . '"');
@@ -145,7 +145,7 @@ function profile_page($db)
         profile_field('Nombor matrik', 'matrik', $me['nomatrik'], 'text', '');
         profile_field('Email', 'email', $me['email'], 'email', 'required id="email" data-old="' . eh($me['email']) . '"');
     }
-    echo '<div class="form-group" id="confirmEmail" hidden><label>Kata laluan semasa (untuk tukar email)</label><input class="form-control" type="password" name="current" autocomplete="current-password"></div>';
+    echo '<input type="hidden" name="current">';
     echo '<button class="btn btn-primary btn-block btn-block-xs">Simpan maklumat</button></form></div><div>';
 
     // Borang 2: kata laluan sahaja
@@ -184,11 +184,27 @@ function profile_page($db)
 <script src="https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script>
 (function () {
-  var email = document.getElementById('email'), confirmBox = document.getElementById('confirmEmail');
-  email.addEventListener('input', function () {
-    var changed = email.value.trim().toLowerCase() !== email.dataset.old.toLowerCase();
-    confirmBox.hidden = !changed;
-    confirmBox.querySelector('input').required = changed;
+  // Tukar email: minta kata laluan melalui dialog sebelum dihantar
+  var form = document.getElementById('infoForm'), email = document.getElementById('email');
+  form.addEventListener('submit', function (event) {
+    if (form.current.value || email.value.trim().toLowerCase() === email.dataset.old.toLowerCase()) return;
+    event.preventDefault();
+    var input = document.createElement('input');
+    input.type = 'password';
+    input.className = 'form-control';
+    input.placeholder = 'Kata laluan semasa';
+    input.autocomplete = 'current-password';
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') document.querySelector('.swal-button--confirm').click();
+    });
+    swal({ title: 'Sahkan tukar email', text: 'Masukkan kata laluan untuk tukar email kepada ' + email.value.trim(), content: input, buttons: ['Batal', 'Sahkan'] })
+      .then(function (ok) {
+        if (!ok) return;
+        if (!input.value) { swal({ title: 'Kata laluan diperlukan.', icon: 'error' }); return; }
+        form.current.value = input.value;
+        form.submit();
+      });
+    setTimeout(function () { input.focus(); }, 100);
   });
   document.getElementById('showPassword').addEventListener('change', function () {
     var show = this.checked;
