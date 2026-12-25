@@ -62,6 +62,15 @@ function login_succeeded($db, $username)
 
 function login_reject($message, $page)
 {
-    echo "<script>alert('" . ejs($message) . "');window.location.href='" . $page . "';</script>";
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    $_SESSION['status'] = $message;
+    $_SESSION['status_code'] = 'error';
+    if (!headers_sent()) {
+        header('Location: ' . $page);
+    } else {
+        echo "<script>window.location.href='" . ejs($page) . "';</script>";
+    }
     exit;
 }

@@ -96,7 +96,7 @@ foreach ($names as $site => $label) {
     echo '<form method="post" class="row-line">' . csrf_field() . '<input type="hidden" name="id" value="' . $site . '"><input class="form-control input-sm grow" name="name" value="' . eh($label) . '" required aria-label="Nama site">';
     echo '<button class="btn btn-sm btn-default" name="action" value="rename">Simpan</button>';
     if ($site !== 1) {
-        echo '<button class="btn btn-sm btn-danger" name="action" value="delete" aria-label="Padam" onclick="return confirm(\'Padam site ini?\')"><i class="fa fa-trash"></i></button>';
+        echo '<button class="btn btn-sm btn-danger" name="action" value="delete" aria-label="Padam" data-confirm="Padam site ini?"><i class="fa fa-trash"></i></button>';
     }
     echo '</form>';
 }

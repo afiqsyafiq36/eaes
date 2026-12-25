@@ -54,8 +54,9 @@ if(isset($_POST['kodkursus'])) {
      $dataExt = "INSERT INTO ext (kodkursus) VALUES ('$kodkursus')"; 
      $hasilExt = mysqli_query($hubung,$dataExt);
      
-     echo "<script>alert('Kursus berjaya ditambah');
-        window.location='addCourse.php'</script>";
+     $_SESSION['status'] = 'Kursus berjaya ditambah';
+     $_SESSION['status_code'] = 'success';
+     echo "<script>window.location='addCourse.php'</script>";
 
 }
 

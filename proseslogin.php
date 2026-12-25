@@ -55,8 +55,8 @@ if (!turnstile_passed()) {
 
 			
 			if ($_SESSION['level'] != $data['level']) {
-				echo "<script>alert('Akses tidak dibenarkan')</script>";
-				echo "<script>window.location.href='userlogin.php';</script>";
+				require_once __DIR__ . '/login_guard.php';
+				login_reject('Akses tidak dibenarkan', 'userlogin.php');
 			}
 			elseif($_SESSION['level'] AND $data['level'] == '1') {
 				

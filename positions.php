@@ -64,7 +64,7 @@ foreach (rbac_query($hubung, "SELECT * FROM positions WHERE code <> 'engineer' O
     }
     echo '<div class="actions"><button class="btn btn-primary" name="action" value="save">Simpan akses</button>';
     if (strpos($row['code'], 'custom_') === 0) {
-        echo '<button class="btn btn-danger" name="action" value="delete" onclick="return confirm(\'Padam position ini?\')">Padam</button>';
+        echo '<button class="btn btn-danger" name="action" value="delete" data-confirm="Padam position ini?">Padam</button>';
     }
     echo '</div></form></div></details>';
 }

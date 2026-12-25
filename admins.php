@@ -98,8 +98,8 @@ foreach ($admins as $admin) {
         echo '<form method="post" class="actions">' . csrf_field() . '<input type="hidden" name="id" value="' . (int) $admin['id'] . '"><select name="position" class="form-control input-sm" aria-label="Position">';
         $options($position['id']);
         echo '</select><button class="btn btn-sm btn-primary" name="action" value="position">Simpan</button>';
-        echo '<button class="btn btn-sm btn-default" name="action" value="reset" onclick="return confirm(\'Reset kata laluan akaun ini?\')"><i class="fa fa-key"></i> Reset</button>';
-        echo '<button class="btn btn-sm btn-danger" name="action" value="delete" aria-label="Padam" onclick="return confirm(\'Padam akaun ini?\')"><i class="fa fa-trash"></i></button></form>';
+        echo '<button class="btn btn-sm btn-default" name="action" value="reset" data-confirm="Reset kata laluan akaun ini?"><i class="fa fa-key"></i> Reset</button>';
+        echo '<button class="btn btn-sm btn-danger" name="action" value="delete" aria-label="Padam" data-confirm="Padam akaun ini?"><i class="fa fa-trash"></i></button></form>';
     } elseif ((int) $admin['id'] === $me) {
         echo '<div class="actions"><a class="btn btn-sm btn-default" href="editprofileadmin.php">Urus profil saya</a></div>';
     }

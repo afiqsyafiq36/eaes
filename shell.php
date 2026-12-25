@@ -76,8 +76,16 @@ function shell_start($title, $active = '')
     <nav class="navbar navbar-static-top">
       <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button"><span class="sr-only">Buka menu</span></a>
       <div class="navbar-custom-menu"><ul class="nav navbar-nav">
-        <li class="user user-menu"><a href="<?php echo $profile; ?>" title="Profil"><img src="<?php echo eh($avatar); ?>" class="user-image js-avatar" alt=""> <span class="hidden-xs"><?php echo eh($name); ?></span></a></li>
-        <li><a href="<?php echo $logout; ?>" title="Log keluar"><i class="fa fa-sign-out"></i></a></li>
+        <li class="dropdown user user-menu">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown"><img src="<?php echo eh($avatar); ?>" class="user-image js-avatar" alt="Menu akaun"> <span class="hidden-xs"><?php echo eh($name); ?></span></a>
+          <ul class="dropdown-menu">
+            <li class="user-header"><img src="<?php echo eh($avatar); ?>" class="img-circle js-avatar" alt=""><p><?php echo eh($name); ?><small><?php echo eh($_SESSION['email'] ?? ''); ?></small></p></li>
+            <li class="user-footer">
+              <div class="pull-left"><a href="<?php echo $profile; ?>" class="btn btn-default btn-flat">Profile</a></div>
+              <div class="pull-right"><a href="<?php echo $logout; ?>" class="btn btn-default btn-flat">Log out</a></div>
+            </li>
+          </ul>
+        </li>
       </ul></div>
     </nav>
   </header>

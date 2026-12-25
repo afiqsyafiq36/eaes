@@ -322,12 +322,6 @@ while($detail = mysqli_fetch_array($query_admin) ) {
 <?php include "importfungsi.php"; ?>
 <!-- script untuk confirm action-->
 <script>
-                            $(document).on('click', ':not(form)[data-confirm]', function(e){
-                              if(!confirm($(this).data('confirm'))){
-                                e.stopImmediatePropagation();
-                                e.preventDefault();
-                              }
-                          });
 </script> 
 
 </body>

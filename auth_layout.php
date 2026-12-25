@@ -60,6 +60,10 @@ function auth_end()
       </div>
     </section>
   </main>
+<?php if (!empty($_SESSION['status'])) { ?>
+  <script src="js/sweetalert.min.js"></script>
+  <script>swal({ title: <?php echo json_encode((string) $_SESSION['status'], JSON_HEX_TAG | JSON_HEX_AMP); ?>, icon: <?php echo json_encode((string) ($_SESSION['status_code'] ?? 'info')); ?> });</script>
+<?php unset($_SESSION['status'], $_SESSION['status_code']); } ?>
 </body>
 </html>
 <?php

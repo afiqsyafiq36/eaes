@@ -53,3 +53,13 @@ textarea.form-control,select[multiple].form-control{height:auto}
 .box-body{overflow-x:auto}
 .pagination>.active>a,.pagination>.active>a:hover{background:var(--brand);border-color:var(--brand)}
 .main-footer{border-top-color:var(--line);color:var(--muted)}
+/* Select2 */
+.select2-container--default .select2-selection--single{height:40px;border:1px solid #d6dcea;border-radius:10px;background:#fff}
+.select2-container--default .select2-selection--single .select2-selection__rendered{line-height:38px;padding-left:12px;padding-right:30px;color:var(--text)}
+.select2-container--default .select2-selection--single .select2-selection__arrow{height:38px;right:6px}
+.select2-container--default.select2-container--open .select2-selection--single,.select2-container--default.select2-container--focus .select2-selection--single{border-color:var(--brand);box-shadow:0 0 0 3px rgba(36,70,199,.15)}
+.select2-dropdown{border:1px solid #d6dcea;border-radius:10px;overflow:hidden;box-shadow:0 12px 28px rgba(21,32,54,.16);z-index:1100}
+.select2-container--default .select2-results__option{padding:9px 12px}
+.select2-container--default .select2-results__option--highlighted[aria-selected]{background:var(--brand)}
+.select2-container--default .select2-search--dropdown .select2-search__field{border:1px solid #d6dcea;border-radius:8px;padding:7px 10px}
+.site-switch{position:fixed;left:10px;bottom:10px;z-index:1050;width:210px}

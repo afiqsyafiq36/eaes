@@ -78,12 +78,6 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 <body>
  <!--script untuk yes or no box-->
 <script>
-                            $(document).on('click', ':not(form)[data-confirm]', function(e){
-                              if(!confirm($(this).data('confirm'))){
-                                e.stopImmediatePropagation();
-                                e.preventDefault();
-                              }
-                          });
 </script> 
 <div id="wrapper">
   <!--navigasi-->

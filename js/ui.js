@@ -1,0 +1,55 @@
+// Seragamkan paparan: popup guna SweetAlert, dropdown guna Select2
+(function () {
+  var base = './adminlte/bower_components/select2/dist/';
+
+  function load(src, done) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = done;
+    document.head.appendChild(s);
+  }
+
+  function ready(fn) {
+    if (document.readyState === 'complete') fn();
+    else window.addEventListener('load', fn);
+  }
+
+  // Ganti confirm() browser: mana-mana butang dengan data-confirm
+  document.addEventListener('click', function (event) {
+    var el = event.target.closest && event.target.closest('[data-confirm]');
+    if (!el || el.matches('a[href^="delete"], a[href^="resetVisitor"]') || !window.swal) return;
+    if (el.dataset.confirmed) { delete el.dataset.confirmed; return; }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    window.swal({ title: el.dataset.confirm, icon: 'warning', buttons: ['Batal', 'Ya, teruskan'], dangerMode: true })
+      .then(function (yes) {
+        if (!yes) return;
+        el.dataset.confirmed = '1';
+        el.click();
+      });
+  }, true);
+
+  ready(function () {
+    if (!window.swal) load('./js/sweetalert.min.js');
+    var $ = window.jQuery;
+    if (!$ || !document.querySelector('select')) return;
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = base + 'css/select2.min.css';
+    // Sebelum tema, supaya warna tema mengatasi gaya asal
+    var theme = document.querySelector('link[href*="admin-theme.css"]');
+    document.head.insertBefore(css, theme);
+    css.onload = function () {
+      load(base + 'js/select2.min.js', function () {
+        $('select').each(function () {
+          var modal = $(this).closest('.modal');
+          $(this).select2({
+            width: this.closest('.row-line') ? '170px' : '100%',
+            minimumResultsForSearch: 8,
+            dropdownParent: modal.length ? modal : $(document.body)
+          });
+        });
+      });
+    };
+  });
+})();

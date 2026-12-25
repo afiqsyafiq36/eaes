@@ -23,10 +23,13 @@ document.addEventListener('click', function (event) {
   event.preventDefault();
   var question = link.getAttribute('data-confirm') || 'Adakah anda pasti?';
   event.stopImmediatePropagation();
-  if (!window.confirm(question)) return;
+  var go = function () {
   var parts = link.getAttribute('href').split('?');
   var data = {};
   new URLSearchParams(parts[1] || '').forEach(function (v, k) { data[k] = v; });
   eaesPost(parts[0], data);
+  };
+  if (!window.swal) { if (window.confirm(question)) go(); return; }
+  window.swal({ title: question, icon: 'warning', buttons: ['Batal', 'Ya, teruskan'], dangerMode: true }).then(function (yes) { if (yes) go(); });
 }, true);
 </script>
