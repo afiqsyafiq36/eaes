@@ -139,6 +139,18 @@ function send_password_reset_email($to_email, $username, $reset_url, $account_la
 	</body>
 	</html>';
 
+	$alt_body = "Set semula kata laluan EAES.\nBuka pautan ini (sah 1 jam):\n" . $reset_url;
+
+	return eaes_send_mail($to_email, $username, $subject, $body, $alt_body);
+}
+
+/**
+ * Send one e-mail through the configured SMTP account. Returns true on success.
+ */
+function eaes_send_mail($to_email, $username, $subject, $body, $alt_body = '', $reply_to = '', $is_html = true)
+{
+	$GLOBALS['eaes_last_mail_error'] = '';
+
 	$config = load_smtp_config();
 	if ($config === null) {
 		$GLOBALS['eaes_last_mail_error'] = 'Fail smtp_config.php tidak dijumpai. Salin dari smtp_config.php.example.';
@@ -193,10 +205,13 @@ function send_password_reset_email($to_email, $username, $reset_url, $account_la
 		$mail->CharSet = 'UTF-8';
 		$mail->setFrom($from_email, $from_name);
 		$mail->addAddress($to_email, $username);
-		$mail->isHTML(true);
+		if ($reply_to !== '') {
+			$mail->addReplyTo($reply_to);
+		}
+		$mail->isHTML($is_html);
 		$mail->Subject = $subject;
 		$mail->Body = $body;
-		$mail->AltBody = "Set semula kata laluan EAES.\nBuka pautan ini (sah 1 jam):\n" . $reset_url;
+		$mail->AltBody = $alt_body;
 
 		$mail->send();
 		return true;

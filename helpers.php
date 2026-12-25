@@ -44,7 +44,18 @@ if (!function_exists('eh')) {
 	}
 
 	// Tindakan yang mengubah data hanya dibenarkan melalui POST
-	function require_post()
+	// Kata laluan sementara rawak (tanpa huruf yang mengelirukan seperti 0/O, 1/l).
+function temp_password($length = 10)
+{
+    $chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    $out = '';
+    for ($i = 0; $i < $length; $i++) {
+        $out .= $chars[random_int(0, strlen($chars) - 1)];
+    }
+    return $out;
+}
+
+function require_post()
 	{
 		if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 			http_response_code(405);

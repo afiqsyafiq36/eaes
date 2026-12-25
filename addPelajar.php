@@ -256,11 +256,10 @@ while($detail = mysqli_fetch_array($query_admin) ) {
                         </div>
 
                         <div class="form-group has-error">
-                          <span class="help-block">Password by default 123</span>
+                          <span class="help-block">Kata laluan sementara dijana dan dipaparkan selepas daftar</span>
                         </div>
 
                         <!-- data input for pelajarh-->
-                        <input type="hidden" name="pass" value="123">
                         <input type="hidden" name="level" value="1">
 
             <!-- submit and reset-->

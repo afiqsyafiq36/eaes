@@ -252,11 +252,10 @@ while($detail = mysqli_fetch_array($query_admin) ) {
                           <input type="text" name="uname" class="form-control" placeholder="Username ini tidak boleh diubah.." required>
                         </div>
                         <div class="form-group has-error">
-                          <span class="help-block">Password by default 123</span>
+                          <span class="help-block">Kata laluan sementara dijana dan dipaparkan selepas daftar</span>
                         </div>
 
                         <!-- data input for pensyarah-->
-                        <input type="hidden" name="pass" class="form-control" value="123">
                         <input type="hidden" name="level" value="2">
 
                         <div class="form-group">

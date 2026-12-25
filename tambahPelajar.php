@@ -14,7 +14,7 @@ if(isset($_POST['fname'])) {
      $email = mysqli_real_escape_string($hubung, $_POST['email'] ?? '');
      $sesi = mysqli_real_escape_string($hubung, $_POST['sesi'] ?? '');
      $username = mysqli_real_escape_string($hubung, $_POST['uname'] ?? '');
-     $password = $_POST['pass'];
+     $password = temp_password();
      $password_hash = password_hash($password, PASSWORD_DEFAULT);
      $level = mysqli_real_escape_string($hubung, $_POST['level'] ?? '');
 
@@ -25,6 +25,8 @@ if(isset($_POST['fname'])) {
 
      $hasil = mysqli_query($hubung,$tambah);
      $added_activity = mysqli_query($hubung,$activity);
+
+     $_SESSION['status'] = "Pendaftaran berjaya. Kata laluan sementara: $password (salin sekarang)";
 
      echo "<script>
         window.location='addPelajar.php'</script>";

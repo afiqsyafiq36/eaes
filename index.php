@@ -94,16 +94,31 @@
       <section class="block" id="pembangun">
         <h2>Pembangun</h2>
         <div class="card dev">
-          <img src="./images/avatar-dev.svg" alt="Avatar Afiq Syafiq" width="120" height="120">
-          <div>
-            <h3>Afiq Syafiq</h3>
-            <p>Pembangun sistem EAES sebagai Projek Tahun Akhir di KV Datuk Seri Abu Zahar Isnin.</p>
-            <p><em>&ldquo;My Life, Opportunity and Learning&rdquo;</em></p>
+          <div class="dev-cover" aria-hidden="true"><code>&lt;?php echo "Hello, saya Afiq"; ?&gt;</code></div>
+          <div class="dev-body">
+            <div class="dev-profile">
+              <img src="./images/avatar-dev.svg" alt="Avatar Afiq Syafiq" width="112" height="112">
+              <h3>Afiq Syafiq</h3>
+              <p class="dev-role">Pembangun sistem EAES</p>
+              <blockquote>&ldquo;My Life, Opportunity and Learning&rdquo;</blockquote>
+              <p>Dibina sebagai Projek Tahun Akhir di KV Datuk Seri Abu Zahar Isnin.</p>
+              <ul class="dev-stack" aria-label="Teknologi projek">
+                <li>PHP</li><li>MySQL</li><li>TypeScript</li><li>Bootstrap</li><li>GitHub Actions</li>
+              </ul>
+            </div>
             <ul class="dev-links">
-              <li><a href="https://github.com/afiqsyafiq36" target="_blank" rel="noopener">GitHub</a></li>
-              <li><a href="https://linkedin.com/in/afiqsyafiq36" target="_blank" rel="noopener">LinkedIn</a></li>
-              <li><a href="https://instagram.com/afiqsyafiq36" target="_blank" rel="noopener">Instagram</a></li>
-              <li><a href="https://zaap.bio/afiqsyafiq36" target="_blank" rel="noopener">Semua pautan</a></li>
+              <li><a href="https://github.com/afiqsyafiq36" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.400-.5-2 2.800-.3 5.5-1.4 5.5-6a4.600 4.600 0 0 0-1.3-3.200 4.200 4.200 0 0 0-.1-3.2s-1.1-.3-3.500 1.300a12 12 0 0 0-6.200 0C6.500 2.800 5.400 3.100 5.400 3.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 9.500c0 4.600 2.700 5.700 5.500 6-.6.6-.6 1.200-.5 2V21"/></svg>
+                <span><strong>GitHub</strong><small>@afiqsyafiq36</small></span></a></li>
+              <li><a href="https://linkedin.com/in/afiqsyafiq36" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v6M8 7.500v.1M12 17v-6M12 13.500a2.500 2.500 0 0 1 5 0V17"/></svg>
+                <span><strong>LinkedIn</strong><small>Profil kerjaya</small></span></a></li>
+              <li><a href="https://instagram.com/afiqsyafiq36" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500v.1"/></svg>
+                <span><strong>Instagram</strong><small>@afiqsyafiq36</small></span></a></li>
+              <li><a href="https://zaap.bio/afiqsyafiq36" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/></svg>
+                <span><strong>Semua pautan</strong><small>zaap.bio</small></span></a></li>
             </ul>
           </div>
         </div>
