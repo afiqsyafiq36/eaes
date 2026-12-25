@@ -4,6 +4,7 @@ eaes_require('admin');
 require_post();
 include "sambung.php";
 if (session_status() === PHP_SESSION_NONE) session_start();
+admin_confirm_password($hubung);
 $temp = temp_password();
 $_SESSION['status'] = "Kata laluan sementara: $temp (salin sekarang, dipaparkan sekali sahaja)";
 $_SESSION['status_code'] = "success";

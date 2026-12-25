@@ -42,6 +42,12 @@ $cek = mysqli_num_rows($query);
 			$_SESSION['sesi'] = $data['sesi'];
 			$_SESSION['level'] = $data['level'];
 
+			if (!empty($_POST['remember']) && $_SESSION['role'] !== '') {
+				remember_issue($hubung, $_SESSION['role'], $data['id']);
+			} else {
+				remember_forget($hubung);
+			}
+
 			
 			if ($_SESSION['level'] != $data['level']) {
 				echo "<script>alert('Akses tidak dibenarkan')</script>";

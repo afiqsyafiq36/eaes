@@ -35,6 +35,12 @@ $cek = mysqli_num_rows($query);
 			$_SESSION['uname'] = $data['username'];
 			$_SESSION['email'] = $data['email'];
 			$_SESSION['id'] = $data['id'];
+			$_SESSION['pw_at'] = time();
+			if (!empty($_POST['remember'])) {
+				remember_issue($hubung, 'admin', $data['id']);
+			} else {
+				remember_forget($hubung);
+			}
 			require_once __DIR__ . '/presence.php';
 			record_login($hubung, 'admin', $data['id']);
 

@@ -14,6 +14,14 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/remember.php';
+
+// Session hilang tetapi peranti ini diingati: log masuk semula secara automatik.
+// sambung.php mesti di-require di luar function supaya $hubung kekal global.
+if (empty($_SESSION['role']) && !empty($_COOKIE[EAES_REMEMBER_COOKIE])) {
+	require_once __DIR__ . '/sambung.php';
+	remember_restore($hubung);
+}
 
 if (!function_exists('eaes_require')) {
 	function eaes_require(...$roles)

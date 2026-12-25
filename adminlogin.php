@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . '/auth.php';
 if (session_status() === PHP_SESSION_NONE) session_start();
+if (($_SESSION['role'] ?? '') === 'admin') {
+    header('Location: dashboardadmin.php');
+    exit;
+}
 $flash_message = isset($_SESSION['reset_flash']) ? $_SESSION['reset_flash'] : '';
 $flash_type = isset($_SESSION['reset_flash_type']) ? $_SESSION['reset_flash_type'] : 'info';
 unset($_SESSION['reset_flash'], $_SESSION['reset_flash_type']);
@@ -16,7 +20,7 @@ require_once __DIR__ . '/auth_layout.php';
           <input id="uname" type="text" name="uname" autocomplete="username" required value="<?php echo eh($saved_username); ?>">
 <?php auth_password('pass', 'pass', 'Kata laluan', 'current-password'); ?>
           <div class="row">
-            <label><input type="checkbox" name="remember" <?php if ($saved_username !== '') { echo 'checked'; } ?>> Ingat saya</label>
+            <label><input type="checkbox" name="remember" <?php if ($saved_username !== '') { echo 'checked'; } ?>> Ingat saya (7 hari)</label>
             <a href="forgotpassword.php?type=admin">Lupa kata laluan?</a>
           </div>
           <button type="submit" class="btn">Log masuk</button>

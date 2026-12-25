@@ -4,6 +4,7 @@ eaes_require('admin');
 require_post();
 include "sambung.php";
 if (session_status() === PHP_SESSION_NONE) session_start();
+admin_confirm_password($hubung);
 
 $id = (int) ($_POST['id_delete'] ?? 0);
 
