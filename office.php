@@ -262,16 +262,28 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
           <div class="of-tools">
             <button type="button" class="btn btn-default btn-sm" data-view="3d">3D</button>
             <button type="button" class="btn btn-default btn-sm" data-view="top">Pelan atas</button>
+            <button type="button" class="btn btn-primary btn-sm" data-view="walk">🚶 Jalan sendiri</button>
             <label><input type="checkbox" data-layer="walls" checked> Dinding</label>
             <label><input type="checkbox" data-layer="furniture" checked> Perabot</label>
             <label><input type="checkbox" data-layer="outside" checked> Persekitaran</label>
             <label><input type="checkbox" data-layer="names" checked> Label</label>
           </div>
           <div class="of-wrap">
-            <div class="of-stage" id="ofStage" role="img" aria-label="Model 3D pejabat menunjukkan kedudukan pengguna"></div>
+            <div class="of-view">
+              <div class="of-stage" id="ofStage" role="img" aria-label="Model 3D pejabat menunjukkan kedudukan pengguna"></div>
+              <div class="of-where" id="ofWhere" aria-live="polite" hidden></div>
+              <div class="of-pad" id="ofPad" hidden>
+                <button type="button" data-key="ArrowLeft" aria-label="Pusing kiri">↺</button>
+                <button type="button" data-key="KeyW" aria-label="Ke depan">▲</button>
+                <button type="button" data-key="ArrowRight" aria-label="Pusing kanan">↻</button>
+                <button type="button" data-key="KeyA" aria-label="Ke kiri">◀</button>
+                <button type="button" data-key="KeyS" aria-label="Ke belakang">▼</button>
+                <button type="button" data-key="KeyD" aria-label="Ke kanan">▶</button>
+              </div>
+            </div>
             <aside class="of-info" id="ofInfo" aria-live="polite"></aside>
           </div>
-          <p class="ov-empty">Seret untuk pusing, scroll atau cubit untuk zoom. Klik bilik atau watak untuk butiran.</p>
+          <p class="ov-empty">Seret untuk pusing, scroll atau cubit untuk zoom. Klik bilik atau watak untuk butiran. Mod jalan: WASD / anak panah untuk bergerak, Shift untuk laju, seret untuk pandang, Esc untuk keluar.</p>
         </div>
       </div>
     </section>

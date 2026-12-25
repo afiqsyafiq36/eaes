@@ -267,7 +267,31 @@ declare const THREE: any;
 
   // Kamera orbit: seret untuk pusing, roda / cubit untuk zoom
   const view = { theta: 0.55, phi: 0.82, zoom: 1 };
+  // Mod pemain: pandangan mata, bergerak sendiri di dalam bangunan
+  const walk = { on: false, x: -21, z: 0, yaw: Math.PI / 2, pitch: -0.05 };
+  const keys = new Set<string>();
+  let obstacles: any[] = [];
+  const blocked = (x: number, z: number): boolean =>
+    x < -45 || x > 45 || z < -24 || z > 26 ||
+    obstacles.some((b) => x > b.min.x - 0.35 && x < b.max.x + 0.35 && z > b.min.z - 0.35 && z < b.max.z + 0.35);
+  const step = (delta: number): void => {
+    const held = (...codes: string[]): number => (codes.some((c) => keys.has(c)) ? 1 : 0);
+    walk.yaw += (held("ArrowLeft", "KeyQ") - held("ArrowRight", "KeyE")) * 2 * delta;
+    const ahead = held("KeyW", "ArrowUp") - held("KeyS", "ArrowDown");
+    const side = held("KeyD") - held("KeyA");
+    const speed = (held("ShiftLeft", "ShiftRight") ? 8 : 4.5) * delta;
+    const x = walk.x + (Math.sin(walk.yaw) * ahead - Math.cos(walk.yaw) * side) * speed;
+    const z = walk.z + (Math.cos(walk.yaw) * ahead + Math.sin(walk.yaw) * side) * speed;
+    if (!blocked(x, walk.z)) walk.x = x;
+    if (!blocked(walk.x, z)) walk.z = z;
+  };
   const placeCamera = (): void => {
+    if (walk.on) {
+      camera.position.set(walk.x, 1.7, walk.z);
+      camera.lookAt(walk.x + Math.sin(walk.yaw) * Math.cos(walk.pitch), 1.7 + Math.sin(walk.pitch), walk.z + Math.cos(walk.yaw) * Math.cos(walk.pitch));
+      camera.updateMatrixWorld();
+      return;
+    }
     const aspect = stage.clientWidth / stage.clientHeight;
     const radius = (aspect < 1 ? 70 / Math.max(aspect, 0.55) : 58) * view.zoom;
     camera.position.set(radius * Math.sin(view.phi) * Math.sin(view.theta), radius * Math.cos(view.phi), radius * Math.sin(view.phi) * Math.cos(view.theta));
@@ -299,6 +323,11 @@ declare const THREE: any;
     const before = pointers.size === 2 ? spread() : 0;
     pointers.set(e.pointerId, e);
     dragged += Math.abs(e.clientX - last.clientX) + Math.abs(e.clientY - last.clientY);
+    if (walk.on) {
+      walk.yaw -= (e.clientX - last.clientX) * 0.005;
+      walk.pitch = clamp(walk.pitch - (e.clientY - last.clientY) * 0.004, -0.8, 0.8);
+      return;
+    }
     if (pointers.size === 2) {
       view.zoom = clamp((view.zoom * before) / Math.max(spread(), 1), 0.4, 2);
     } else {
@@ -330,9 +359,55 @@ declare const THREE: any;
     view.zoom = clamp(view.zoom * (e.deltaY > 0 ? 1.08 : 0.92), 0.4, 2);
   }, { passive: false });
 
+  const pad = document.getElementById("ofPad") as HTMLElement;
+  const where = document.getElementById("ofWhere") as HTMLElement;
+  const setWalk = (on: boolean): void => {
+    walk.on = on;
+    keys.clear();
+    pad.hidden = where.hidden = !on;
+    camera.fov = on ? 70 : 40;
+    camera.near = on ? 0.1 : 1;
+    camera.updateProjectionMatrix();
+    // Dinding jadi lebih pejal apabila berjalan di dalam
+    walls.children.forEach((wallMesh: any) => (wallMesh.material.opacity = on ? 0.8 : 0.28));
+    stage.classList.toggle("is-walking", on);
+    if (on) {
+      walls.visible = true;
+      scene.updateMatrixWorld(true);
+      obstacles = [...walls.children, ...furniture.children]
+        .map((node: any) => new THREE.Box3().setFromObject(node))
+        .filter((b: any) => b.max.y > 0.35 && b.min.y < 1.6);
+      Object.assign(walk, { x: -21, z: 0, yaw: Math.PI / 2, pitch: -0.05 });
+      canvas.focus();
+    }
+  };
+  canvas.tabIndex = 0;
+  const controls = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight"];
+  window.addEventListener("keydown", (e) => {
+    if (!walk.on) return;
+    if (e.code === "Escape") setWalk(false);
+    if (controls.includes(e.code)) {
+      keys.add(e.code);
+      e.preventDefault();
+    }
+  });
+  window.addEventListener("keyup", (e) => keys.delete(e.code));
+  window.addEventListener("blur", () => keys.clear());
+  pad.querySelectorAll<HTMLButtonElement>("[data-key]").forEach((button) => {
+    const code = button.dataset.key as string;
+    button.addEventListener("pointerdown", (e) => {
+      button.setPointerCapture(e.pointerId);
+      keys.add(code);
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((name) => button.addEventListener(name, () => keys.delete(code)));
+    button.addEventListener("contextmenu", (e) => e.preventDefault());
+  });
+
   // Butang pandangan dan lapisan
   document.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((button) => {
     button.addEventListener("click", () => {
+      setWalk(button.dataset.view === "walk");
+      if (walk.on) return;
       const top = button.dataset.view === "top";
       Object.assign(view, { theta: top ? 0 : 0.55, phi: top ? 0.02 : 0.82, zoom: 1 });
     });
@@ -348,6 +423,9 @@ declare const THREE: any;
 
   const project = (node: HTMLElement, at: any): void => {
     const p = at.clone().project(camera);
+    // Sembunyikan label di belakang kamera atau terlalu jauh semasa berjalan
+    const hide = p.z > 1 || (walk.on && camera.position.distanceTo(at) > 14);
+    node.style.visibility = hide ? "hidden" : "visible";
     node.style.transform = `translate(-50%,-100%) translate(${((p.x + 1) / 2) * stage.clientWidth}px,${((1 - p.y) / 2) * stage.clientHeight}px)`;
   };
   const clock = new THREE.Clock();
@@ -378,6 +456,14 @@ declare const THREE: any;
       group.userData.legs.forEach((leg: any, i: number) => (leg.rotation.x = walking ? Math.sin(time * 9 + i * Math.PI) * 0.6 : 0));
     });
     if (!calm) animate(delta);
+    if (walk.on) {
+      step(delta);
+      const room = rooms.find((r) => Math.abs(walk.x - r.x) < r.w / 2 && Math.abs(walk.z - r.z) < r.d / 2);
+      const place = room ? room.title : Math.abs(walk.x) < 18 && Math.abs(walk.z) < 2 ? "Koridor" : "Luar bangunan";
+      const nearby = [...actors.values()].find((a) => Math.hypot(a.group.position.x - walk.x, a.group.position.z - walk.z) < 2.5);
+      const text = `📍 ${place}${nearby ? ` · 👋 ${nearby.person.name} (${stateText[nearby.state]})` : ""}`;
+      if (where.textContent !== text) where.textContent = text;
+    }
     placeCamera();
     renderer.render(scene, camera);
     tags.forEach((tag) => project(tag.node, tag.at));
