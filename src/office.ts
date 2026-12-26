@@ -375,7 +375,7 @@ declare const THREE: any;
       const solid: any[] = [];
       const collect = (root: any, headroom: number): void =>
         root.traverse((node: any) => {
-          if (!node.isMesh) return;
+          if (!node.isMesh || node.userData.ghost) return;
           const b = new THREE.Box3().setFromObject(node);
           if (b.max.y - b.min.y > 0.08 && b.max.y > -0.3 && b.min.y < headroom) solid.push(b);
         });

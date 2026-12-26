@@ -76,7 +76,7 @@
         scene.add(rainbow);
         const twister = new THREE.Group();
         for (let i = 0; i < 18; i++) {
-            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.6 + i * 0.38, 0.35 + i * 0.03, 6, 18), new THREE.MeshLambertMaterial({ color: 0x8a8f99, transparent: true, opacity: 0.7 }));
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.6 + i * 0.38, 0.35 + i * 0.03, 6, 18), new THREE.MeshLambertMaterial({ color: 0x8a8f99, transparent: true, opacity: 0.45, depthWrite: false }));
             ring.rotation.x = Math.PI / 2;
             ring.position.y = i * 1.05;
             twister.add(ring);
@@ -129,6 +129,7 @@
         let base = { sky: new THREE.Color(), hemi: 1 };
         let flash = 0;
         let elapsed = 0;
+        let twisted = 0;
         let refreshed = 0;
         const update = () => {
             var _a, _b;
@@ -203,7 +204,7 @@
             update();
         });
         update();
-        return (delta, camera) => {
+        const animate = (delta, camera) => {
             var _a, _b, _c;
             const sky = list[weather];
             elapsed += delta;
@@ -219,7 +220,10 @@
             if (clouds.visible)
                 clouds.rotation.y += delta * (0.004 + ((_a = sky.wind) !== null && _a !== void 0 ? _a : 0) * 0.002);
             if (twister.visible) {
-                twister.position.set(-8 + Math.sin(elapsed * 0.25) * 9, 0, -20 + Math.cos(elapsed * 0.18) * 3);
+                // Mengelilingi bangunan supaya melalui pokok, kereta, bangku dan lampu
+                const turn = twisted * 0.17 - 2.2;
+                twister.position.set(Math.cos(turn) * 29, 0, Math.sin(turn) * 21);
+                twisted += delta;
                 twister.children.forEach((ring, i) => {
                     ring.position.x = Math.sin(elapsed * 4 + i * 0.5) * i * 0.09;
                     ring.position.z = Math.cos(elapsed * 4 + i * 0.5) * i * 0.09;
@@ -260,5 +264,7 @@
             }
             (fall === "hujan" ? streaks : dots).geometry.attributes.position.needsUpdate = true;
         };
+        animate.state = () => { var _a; return ({ fall: list[weather].fall, wind: (_a = list[weather].wind) !== null && _a !== void 0 ? _a : 0, extra: list[weather].extra, twister: twister.position }); };
+        return animate;
     };
 })();

@@ -367,7 +367,7 @@
             // Setiap bahagian objek dikira; lantai dan permaidani yang leper diabaikan
             const solid = [];
             const collect = (root, headroom) => root.traverse((node) => {
-                if (!node.isMesh)
+                if (!node.isMesh || node.userData.ghost)
                     return;
                 const b = new THREE.Box3().setFromObject(node);
                 if (b.max.y - b.min.y > 0.08 && b.max.y > -0.3 && b.min.y < headroom)

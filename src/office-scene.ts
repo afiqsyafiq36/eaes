@@ -112,6 +112,20 @@
     });
 
     /* ---------- Persekitaran luar ---------- */
+    const life = win.eaesLife(THREE, scene, outside);
+    // Kumpulan berpangsi di aras tanah supaya boleh bergoyang dan diterbangkan
+    const stand = (x: number, z: number, soft: number): any => {
+      const g = new THREE.Group();
+      g.position.set(x, life.ground, z);
+      outside.add(g);
+      return { g, item: life.prop(g, soft) };
+    };
+    const snowSheet = (w: number, d: number, x: number, z: number): any => {
+      const sheet = flat(outside, w, d, x, -0.48, z, 0xf2f6fb);
+      sheet.userData.ghost = true;
+      sheet.visible = false;
+      return sheet;
+    };
     flat(outside, 130, 100, 0, -0.62, 0, 0x9fce8a);
     flat(outside, 43, 29, 0, -0.57, 0, 0xd9d6cc);
     // Laluan masuk dari barat dan gerbang pintu
@@ -140,7 +154,7 @@
     // Tempat letak kereta
     flat(outside, 11, 16, -30, -0.55, -10, 0x6a7188);
     for (let z = -17; z <= -3; z += 3.5) flat(outside, 6, 0.14, -30, -0.52, z, 0xffffff);
-    const car = (color: number): any => {
+    const car = (color: number, x: number, z: number, soft = 0): any => {
       const g = new THREE.Group();
       box(g, 3.2, 0.7, 1.6, 0, 0.55, 0, color);
       box(g, 1.7, 0.65, 1.5, -0.2, 1.2, 0, 0xbfe6f5);
@@ -150,34 +164,45 @@
           cyl(g, 0.36, 0.36, 0.25, x, 0.3, z, 0x1d2233).rotation.x = Math.PI / 2;
         }),
       );
-      g.position.y = -0.52;
+      g.position.set(x, life.ground, z);
       outside.add(g);
+      const item = life.prop(g, soft);
+      life.cap(item, life.slab(1.7, 1.45), -0.2, 1.68, 0);
+      life.cap(item, life.slab(0.8, 1.45), 1.15, 0.97, 0);
       return g;
     };
-    ([[-15.3, 0x2446c7], [-11.8, 0xb92d3c], [-4.8, 0xf2f4fa]] as [number, number][]).forEach(([z, c]) => car(c).position.set(-30, -0.52, z));
-    const moving = [car(0xe59a12), car(0x0e8f9e)];
-    moving[0].position.set(-50, -0.52, 20);
-    moving[1].position.set(40, -0.52, 23);
+    ([[-15.3, 0x2446c7], [-11.8, 0xb92d3c], [-4.8, 0xf2f4fa]] as [number, number][]).forEach(([z, c]) => car(c, -30, z));
+    const moving = [car(0xe59a12, -50, 20, -1), car(0x0e8f9e, 40, 23, -1)];
     moving[1].rotation.y = Math.PI;
     // Pokok, semak, lampu, bangku
     const tree = (x: number, z: number, s: number): void => {
-      cyl(outside, 0.22 * s, 0.3 * s, 1.6 * s, x, 0.2 * s, z, 0x7a5236);
-      ball(outside, 1.15 * s, x, 1.7 * s, z, 0x3c9a5f);
-      ball(outside, 0.85 * s, x + 0.5 * s, 2.4 * s, z + 0.2 * s, 0x4bb170);
+      const { g, item } = stand(x, z, 1);
+      cyl(g, 0.22 * s, 0.3 * s, 1.6 * s, 0, 0.8 * s, 0, 0x7a5236);
+      ball(g, 1.15 * s, 0, 2.3 * s, 0, 0x3c9a5f);
+      ball(g, 0.85 * s, 0.5 * s, 3 * s, 0.2 * s, 0x4bb170);
+      life.cap(item, life.dome(1.2 * s), 0, 2.3 * s, 0);
+      life.cap(item, life.dome(0.9 * s), 0.5 * s, 3 * s, 0.2 * s);
     };
     ([[-24, -20, 1.2], [-17, -18, 1], [-10, -19, 1.3], [-2, -17.5, 0.9], [6, -19, 1.2], [14, -18, 1], [22, -20, 1.4], [27, -11, 1], [26, 14, 1.1], [33, 4, 1.3], [-24, 9, 1.2], [-31, 7, 0.9], [-27, 15, 1.1], [34, -17, 1.2], [-38, -22, 1.3], [39, 13, 1]] as number[][]).forEach(([x, z, s]) => tree(x, z, s));
     for (let x = -16; x <= 16; x += 4) {
-      ball(outside, 0.55, x, -0.25, -13.2, 0x2f9e68);
-      ball(outside, 0.22, x + 1.2, -0.4, -13.2, [0xe0607a, 0xffd34d, 0xb58bf0][Math.abs(x / 4) % 3]);
+      const bush = stand(x, -13.2, 0.7);
+      ball(bush.g, 0.55, 0, 0.35, 0, 0x2f9e68);
+      life.cap(bush.item, life.dome(0.6), 0, 0.35, 0);
+      const flower = stand(x + 1.2, -13.2, 1.6);
+      ball(flower.g, 0.22, 0, 0.2, 0, [0xe0607a, 0xffd34d, 0xb58bf0][Math.abs(x / 4) % 3]);
     }
     [-18, -8, 8, 18].forEach((x) => {
-      cyl(outside, 0.08, 0.1, 3.2, x, 1, 16.2, 0x39446b);
-      ball(outside, 0.28, x, 2.7, 16.2, 0xffe9a8);
+      const { g, item } = stand(x, 16.2, 0.15);
+      cyl(g, 0.08, 0.1, 3.2, 0, 1.6, 0, 0x39446b);
+      ball(g, 0.28, 0, 3.3, 0, 0xffe9a8);
+      life.cap(item, life.dome(0.34), 0, 3.3, 0);
     });
     [6, 12].forEach((x) => {
-      box(outside, 2.4, 0.12, 0.7, x, -0.05, 15, 0xb98a5a);
-      box(outside, 2.4, 0.6, 0.12, x, 0.35, 14.65, 0xb98a5a);
-      [-1, 1].forEach((d) => box(outside, 0.15, 0.5, 0.6, x + d, -0.33, 15, 0x39446b));
+      const { g, item } = stand(x, 15, 0);
+      box(g, 2.4, 0.12, 0.7, 0, 0.55, 0, 0xb98a5a);
+      box(g, 2.4, 0.6, 0.12, 0, 0.95, -0.35, 0xb98a5a);
+      [-1, 1].forEach((d) => box(g, 0.15, 0.5, 0.6, d, 0.27, 0, 0x39446b));
+      life.cap(item, life.slab(2.4, 0.7), 0, 0.68, 0);
     });
     // Kolam dan air pancut
     cyl(outside, 5.2, 5.2, 0.3, 27, -0.5, 1.5, 0xd9d6cc);
@@ -186,14 +211,38 @@
     const drop = ball(outside, 0.35, 27, 0.9, 1.5, 0xbfe6f5);
     // Tiang bendera
     cyl(outside, 0.09, 0.09, 6, -22, 2.4, 4, 0xb9c0d4);
-    box(outside, 2, 1.1, 0.06, -20.95, 4.8, 4, 0x2446c7);
+    const flag = new THREE.Group();
+    flag.position.set(-22, 4.8, 4);
+    outside.add(flag);
+    const cloth = [0, 1, 2, 3].map((i) => box(flag, 0.5, 1.1, 0.06, 0.3 + i * 0.5, 0, 0, 0x2446c7));
+    const white = [
+      snowSheet(14, 3.4, -25, 0), snowSheet(130, 6.5, 0, 21.5), snowSheet(130, 1.6, 0, 26),
+      snowSheet(11, 16, -30, -10), snowSheet(43, 2.5, 0, 13), snowSheet(43, 2.5, 0, -13),
+    ];
+    const gateSnow = box(outside, 1.5, 0.16, 4.9, -19.2, 3.23, 0, 0xf2f6fb);
+    const ice = cyl(outside, 4.72, 4.72, 0.06, 27, -0.28, 1.5, 0xe4f4fb);
+    [gateSnow, ice].forEach((part) => (part.userData.ghost = true));
+    white.push(gateSnow, ice);
 
     const sky: (delta: number, camera: any) => void = win.eaesSky(THREE, scene, mat);
 
     let time = 0;
+    let cover = 0;
     return (delta: number, camera: any): void => {
       time += delta;
       sky(delta, camera);
+      const weather = (sky as any).state();
+      life.update(delta, weather);
+      cover = Math.max(0, Math.min(1, cover + (weather.fall === "salji" ? delta / 7 : -delta / 4)));
+      white.forEach((part) => {
+        part.visible = cover > 0.35;
+      });
+      drop.visible = !ice.visible;
+      cloth.forEach((part, i) => {
+        const speed = 2 + weather.wind * 0.6;
+        part.position.z = Math.sin(time * speed - i * 1.1) * (0.03 + weather.wind * 0.012) * (i + 1) * 0.5;
+        part.position.y = -Math.max(0, 6 - weather.wind) * 0.03 * i;
+      });
       moving[0].position.x += delta * 6;
       moving[1].position.x -= delta * 4.5;
       if (moving[0].position.x > 62) moving[0].position.x = -62;

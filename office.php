@@ -221,6 +221,7 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
 <script src="./adminlte/dist/js/adminlte.min.js"></script>
 <script src="js/vendor/three.min.js"></script>
 <script src="js/office-sky.js?v=<?php echo filemtime(__DIR__ . '/js/office-sky.js'); ?>"></script>
+<script src="js/office-life.js?v=<?php echo filemtime(__DIR__ . '/js/office-life.js'); ?>"></script>
 <script src="js/office-avatar.js?v=<?php echo filemtime(__DIR__ . '/js/office-avatar.js'); ?>"></script>
 <script src="js/office-scene.js?v=<?php echo filemtime(__DIR__ . '/js/office-scene.js'); ?>"></script>
 <script src="js/office.js?v=<?php echo filemtime(__DIR__ . '/js/office.js'); ?>"></script>
