@@ -74,6 +74,13 @@ function profile_save($db, $role, $table, $me)
             remember_query($db, 'UPDATE ext SET fullname = ? WHERE fullname = ?', 'ss', $name, $old);
         }
         $_SESSION['fullname'] = $name;
+        $_SESSION['nomatrik'] = trim((string) ($_POST['matrik'] ?? ''));
+        // Sesi hanya boleh diisi jika masih kosong (contohnya selepas daftar guna Google)
+        $sesi = mb_substr(trim((string) ($_POST['sesi'] ?? '')), 0, 20);
+        if ($sesi !== '' && (string) $me['sesi'] === '') {
+            remember_query($db, 'UPDATE akaun SET sesi = ? WHERE level = 1 AND id = ?', 'si', $sesi, $id);
+            $_SESSION['sesi'] = $sesi;
+        }
         remember_query($db, 'INSERT INTO activity_history (activity, created_date, site_id) VALUES (?, NOW(), ?)', 'si', "Pengguna $name telah mengemaskini maklumat akaun", site_of_user($db, $id));
     }
     $_SESSION['email'] = $email;
@@ -143,6 +150,9 @@ function profile_page($db)
     } else {
         profile_field('Nama penuh', 'fname', $me['fullname']);
         profile_field('Nombor matrik', 'matrik', $me['nomatrik'], 'text', '');
+        if ($role === 'pelajar' && (string) $me['sesi'] === '') {
+            profile_field('Sesi', 'sesi', '', 'text', 'maxlength="20"');
+        }
         profile_field('Email', 'email', $me['email'], 'email', 'required id="email" data-old="' . eh($me['email']) . '"');
     }
     echo '<input type="hidden" name="current">';

@@ -19,10 +19,10 @@ if ($claims && !$account) {
 }
 if (!$account) {
     $_SESSION['reset_flash'] = $claims
-        ? 'Akaun Google ini tidak sepadan dengan mana-mana akaun EAES. Admin perlu hubungkan Google di halaman profil dahulu.'
+        ? 'Akaun Google ini belum berdaftar. Daftar di bawah. (Admin: hubungkan Google dari page profil.)'
         : 'Log masuk Google gagal. Sila cuba lagi atau guna username.';
     $_SESSION['reset_flash_type'] = 'error';
-    header('Location: userlogin.php');
+    header('Location: ' . ($claims ? 'register.php' : 'userlogin.php'));
     exit;
 }
 login_complete($hubung, $type, $account, !empty($_POST['remember']), 'Google');

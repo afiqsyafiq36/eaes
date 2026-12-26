@@ -43,6 +43,7 @@
     const form = document.getElementById("googleForm");
     if (holder && form) {
         load("https://accounts.google.com/gsi/client", () => { var _a; return typeof google !== "undefined" && !!((_a = google.accounts) === null || _a === void 0 ? void 0 : _a.id); }, () => {
+            var _a;
             google.accounts.id.initialize({
                 client_id: holder.dataset.clientId,
                 callback: (response) => {
@@ -52,7 +53,7 @@
                     form.submit();
                 },
             });
-            google.accounts.id.renderButton(holder, { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: Math.min(holder.clientWidth || 320, 400), locale: "ms" });
+            google.accounts.id.renderButton(holder, { theme: "outline", size: "large", text: (_a = holder.dataset.text) !== null && _a !== void 0 ? _a : "signin_with", shape: "pill", width: Math.min(holder.clientWidth || 320, 400), locale: "ms" });
         });
     }
 })();

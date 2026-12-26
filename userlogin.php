@@ -29,5 +29,5 @@ require_once __DIR__ . '/login_extras.php';
           <button type="submit" class="btn">Log masuk</button>
         </form>
         <?php google_button(); ?>
-        <div class="links"><a href="index.php">← Laman utama</a></div>
+        <div class="links"><a href="index.php">← Laman utama</a><a href="register.php">Belum ada akaun? Daftar di sini</a></div>
 <?php auth_end(); ?>

@@ -85,7 +85,7 @@ function turnstile_widget()
     }
 }
 
-function google_button($action = 'prosesgoogle.php', $divider = true)
+function google_button($action = 'prosesgoogle.php', $divider = true, $text = 'signin_with')
 {
     if (!google_on()) {
         return;
@@ -95,7 +95,7 @@ function google_button($action = 'prosesgoogle.php', $divider = true)
     }
     echo '<form id="googleForm" action="' . eh($action) . '" method="post">' . csrf_field();
     echo '<input type="hidden" name="credential"><input type="hidden" name="remember" value="">';
-    echo '<div id="googleButton" data-client-id="' . eh(extras_config('google_client_id')) . '"></div></form>';
+    echo '<div id="googleButton" data-text="' . eh($text) . '" data-client-id="' . eh(extras_config('google_client_id')) . '"></div></form>';
     login_widgets_script();
 }
 

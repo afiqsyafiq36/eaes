@@ -11,7 +11,7 @@ function login_user_account($db, $username)
 }
 
 // Jenis akaun ditentukan oleh sistem, bukan dipilih pengguna
-function login_complete($db, $type, array $account, $remember, $via)
+function login_complete($db, $type, array $account, $remember, $via, $to = 'dashboard.php', $notice = '')
 {
     $role = $type === 'admin' ? 'admin' : ($account['level'] == '1' ? 'pelajar' : 'pensyarah');
     session_regenerate_id(true);
@@ -44,6 +44,10 @@ function login_complete($db, $type, array $account, $remember, $via)
     } else {
         remember_forget($db);
     }
-    header('Location: dashboard.php');
+    if ($notice !== '') {
+        $_SESSION['status'] = $notice;
+        $_SESSION['status_code'] = 'success';
+    }
+    header('Location: ' . $to);
     exit;
 }

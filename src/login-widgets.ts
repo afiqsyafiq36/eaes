@@ -61,7 +61,7 @@ declare const turnstile: any;
             form.submit();
           },
         });
-        google.accounts.id.renderButton(holder, { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: Math.min(holder.clientWidth || 320, 400), locale: "ms" });
+        google.accounts.id.renderButton(holder, { theme: "outline", size: "large", text: holder.dataset.text ?? "signin_with", shape: "pill", width: Math.min(holder.clientWidth || 320, 400), locale: "ms" });
       },
     );
   }

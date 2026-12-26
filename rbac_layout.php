@@ -8,6 +8,13 @@ function rbac_start($title, $message = '', $type = 'success')
     shell_start($title, $tabs[0][0] ?? '');
     echo '<div class="page-head"><h1>Access Control</h1><p>Urus siapa boleh buat apa, dan pada site mana.</p></div><nav class="tabs">';
     foreach ($tabs as [$href, $label]) {
+        if ($href === 'approvals.php') {
+            global $hubung;
+            require_once __DIR__ . '/register_lib.php';
+            register_setup($hubung);
+            $waiting = (int) rbac_query($hubung, 'SELECT COUNT(*) AS n FROM akaun_mohon WHERE ' . site_where('site_id'))[0]['n'];
+            $label .= $waiting ? " ($waiting)" : '';
+        }
         echo '<a href="' . eh($href) . '"' . (str_replace('user_add', 'admins', rbac_script()) . '.php' === $href ? ' class="active"' : '') . '>' . eh($label) . '</a>';
     }
     echo '</nav>';
