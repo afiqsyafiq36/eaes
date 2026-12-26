@@ -138,7 +138,9 @@ declare const THREE: any;
 
   const outdoors = new THREE.Group();
   scene.add(outdoors);
-  const animate: (delta: number, camera: any) => void = (window as any).eaesDecorate(THREE, scene, furniture, outdoors);
+  const animate: ((delta: number, camera: any) => void) & { cleaner: { group: any; label: string } } = (window as any).eaesDecorate(THREE, scene, furniture, outdoors);
+  const cleanerTag = addTag("of-person-tag", "");
+  const me = stage.dataset.me ?? "";
   furniture.traverse((node: any) => {
     if (node.isMesh) node.castShadow = node.receiveShadow = true;
   });
@@ -263,6 +265,7 @@ declare const THREE: any;
   // Orang lain juga pejal, tetapi sentiasa boleh berundur daripadanya
   const bumps = (x: number, z: number): boolean =>
     [...actors.values()].some((actor) => {
+      if (actor.person.id === me) return false;
       const at = actor.group.position;
       const next = Math.hypot(at.x - x, at.z - z);
       return next < 0.75 && next < Math.hypot(at.x - walk.x, at.z - walk.z);
@@ -467,14 +470,23 @@ declare const THREE: any;
       step(delta);
       const room = rooms.find((r) => Math.abs(walk.x - r.x) < r.w / 2 && Math.abs(walk.z - r.z) < r.d / 2);
       const place = room ? room.title : Math.abs(walk.x) < 18 && Math.abs(walk.z) < 2 ? "Koridor" : "Luar bangunan";
-      const nearby = [...actors.values()].find((a) => Math.hypot(a.group.position.x - walk.x, a.group.position.z - walk.z) < 2.5);
+      const nearby = [...actors.values()].find((a) => a.person.id !== me && Math.hypot(a.group.position.x - walk.x, a.group.position.z - walk.z) < 2.5);
       const text = `📍 ${place}${nearby ? ` · 👋 ${nearby.person.name} (${stateText[nearby.state]})` : ""}`;
       if (where.textContent !== text) where.textContent = text;
     }
     placeCamera();
     renderer.render(scene, camera);
     tags.forEach((tag) => project(tag.node, tag.at));
-    actors.forEach((actor) => project(actor.label, above.set(actor.group.position.x, 2.35, actor.group.position.z)));
+    actors.forEach((actor) => {
+      // Semasa berjalan sendiri, anda ialah avatar itu: jangan paparkan salinannya di bilik
+      const self = walk.on && actor.person.id === me;
+      actor.group.visible = !self;
+      project(actor.label, above.set(actor.group.position.x, 2.35, actor.group.position.z));
+      if (self) actor.label.style.visibility = "hidden";
+    });
+    const { group, label } = animate.cleaner;
+    if (cleanerTag.textContent !== label) cleanerTag.textContent = label;
+    project(cleanerTag, above.set(group.position.x, group.position.y + 2.35, group.position.z));
   };
 
   const set = (id: string, text: string): void => {

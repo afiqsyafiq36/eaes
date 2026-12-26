@@ -196,7 +196,7 @@ $countPelawat = (int) ($dPelawat['access_counter'] ?? 0);
           </div>
           <div class="of-wrap">
             <div class="of-view">
-              <div class="of-stage" id="ofStage" role="img" aria-label="Model 3D pejabat menunjukkan kedudukan pengguna"></div>
+              <div class="of-stage" id="ofStage" data-me="<?php echo (($_SESSION['role'] ?? '') === 'admin' ? 'a' : 'u') . (int) $admin_id; ?>" role="img" aria-label="Model 3D pejabat menunjukkan kedudukan pengguna"></div>
               <div class="of-where" id="ofWhere" aria-live="polite" hidden></div>
               <div class="of-pad" id="ofPad" hidden>
                 <button type="button" data-key="ArrowLeft" aria-label="Pusing kiri">↺</button>

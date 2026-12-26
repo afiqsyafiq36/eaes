@@ -169,10 +169,11 @@
       const item = life.prop(g, soft);
       life.cap(item, life.slab(1.7, 1.45), -0.2, 1.68, 0);
       life.cap(item, life.slab(0.8, 1.45), 1.15, 0.97, 0);
+      g.userData.item = item;
       return g;
     };
     ([[-15.3, 0x2446c7], [-11.8, 0xb92d3c], [-4.8, 0xf2f4fa]] as [number, number][]).forEach(([z, c]) => car(c, -30, z));
-    const moving = [car(0xe59a12, -50, 20, -1), car(0x0e8f9e, 40, 23, -1)];
+    const moving = [car(0xe59a12, -50, 20), car(0x0e8f9e, 40, 23)];
     moving[1].rotation.y = Math.PI;
     // Pokok, semak, lampu, bangku
     const tree = (x: number, z: number, s: number): void => {
@@ -206,7 +207,20 @@
     });
     // Kolam dan air pancut
     cyl(outside, 5.2, 5.2, 0.3, 27, -0.5, 1.5, 0xd9d6cc);
-    cyl(outside, 4.7, 4.7, 0.32, 27, -0.48, 1.5, 0x6cc3e8);
+    const water = cyl(outside, 4.7, 4.7, 0.14, 27, -0.29, 1.5, 0x6cc3e8);
+    water.material = new THREE.MeshLambertMaterial({ color: 0x6cc3e8, transparent: true, opacity: 0.6, depthWrite: false });
+    water.castShadow = false;
+    const fish = [0xf7941d, 0xe5484d, 0xffffff, 0xf7941d, 0xffd93d, 0xe5484d, 0x2b2f3d].map((color, i) => {
+      const node = new THREE.Group();
+      ball(node, 0.2, 0, 0, 0, color).scale.set(0.7, 0.55, 1.8);
+      const tail = new THREE.Group();
+      tail.position.z = -0.34;
+      box(tail, 0.05, 0.16, 0.24, 0, 0, -0.1, color);
+      node.add(tail);
+      node.traverse((part: any) => (part.userData.ghost = true));
+      outside.add(node);
+      return { node, tail, radius: 1.3 + (i % 4) * 0.8, phase: i * 0.9, speed: 0.35 + (i % 3) * 0.15 };
+    });
     cyl(outside, 0.5, 0.7, 0.9, 27, 0.1, 1.5, 0xd9d6cc);
     const drop = ball(outside, 0.35, 27, 0.9, 1.5, 0xbfe6f5);
     // Tiang bendera
@@ -220,7 +234,7 @@
       snowSheet(11, 16, -30, -10), snowSheet(43, 2.5, 0, 13), snowSheet(43, 2.5, 0, -13),
     ];
     const gateSnow = box(outside, 1.5, 0.16, 4.9, -19.2, 3.23, 0, 0xf2f6fb);
-    const ice = cyl(outside, 4.72, 4.72, 0.06, 27, -0.28, 1.5, 0xe4f4fb);
+    const ice = cyl(outside, 4.72, 4.72, 0.06, 27, -0.19, 1.5, 0xe4f4fb);
     [gateSnow, ice].forEach((part) => (part.userData.ghost = true));
     white.push(gateSnow, ice);
 
@@ -228,7 +242,7 @@
 
     let time = 0;
     let cover = 0;
-    return (delta: number, camera: any): void => {
+    const animate = (delta: number, camera: any): void => {
       time += delta;
       sky(delta, camera);
       const weather = (sky as any).state();
@@ -243,11 +257,22 @@
         part.position.z = Math.sin(time * speed - i * 1.1) * (0.03 + weather.wind * 0.012) * (i + 1) * 0.5;
         part.position.y = -Math.max(0, 6 - weather.wind) * 0.03 * i;
       });
-      moving[0].position.x += delta * 6;
-      moving[1].position.x -= delta * 4.5;
+      // Kereta yang disambar puting beliung berhenti bergerak sehingga turun semula
+      if (moving[0].userData.item.state === "home") moving[0].position.x += delta * 6;
+      if (moving[1].userData.item.state === "home") moving[1].position.x -= delta * 4.5;
+      fish.forEach((one, i) => {
+        const way = i % 2 ? 1 : -1;
+        const a = one.phase + time * one.speed * way;
+        const leap = Math.max(0, Math.sin(time * 0.7 + i * 2.1) - 0.93) / 0.07; // sekali-sekala melompat
+        one.node.position.set(27 + Math.cos(a) * one.radius, -0.27 + Math.sin(leap * Math.PI * 0.5) * 0.9, 1.5 + Math.sin(a) * one.radius);
+        one.node.rotation.set(-leap * 0.8, Math.atan2(-Math.sin(a) * way, Math.cos(a) * way), 0);
+        one.tail.rotation.y = Math.sin(time * 9 + i) * 0.5;
+      });
       if (moving[0].position.x > 62) moving[0].position.x = -62;
       if (moving[1].position.x < -62) moving[1].position.x = 62;
       drop.position.y = 0.9 + Math.abs(Math.sin(time * 2.4)) * 0.6;
     };
+    animate.cleaner = life.cleaner;
+    return animate;
   };
 })();

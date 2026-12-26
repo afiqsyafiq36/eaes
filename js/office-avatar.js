@@ -25,7 +25,7 @@
         };
         const skin = pick([0xf1c7a0, 0xe0ac7e, 0xc98d5f, 0xa86f48], 0);
         const hair = pick([0x1c1412, 0x2c1b18, 0x4a2f22, 0x6b4423], 3);
-        const top = role === "Admin" ? pick([0xb92d3c, 0x8e2440], 5) : role === "Pensyarah" ? pick([0x0e8f6a, 0x0b6e66], 5) : pick([0x2446c7, 0x3b6fe0, 0x5a43b5], 5);
+        const top = role === "Cleaner" ? 0x0f9bb5 : role === "Admin" ? pick([0xb92d3c, 0x8e2440], 5) : role === "Pensyarah" ? pick([0x0e8f6a, 0x0b6e66], 5) : pick([0x2446c7, 0x3b6fe0, 0x5a43b5], 5);
         const trousers = pick([0x222b45, 0x39446b, 0x4a4a52, 0x6b5a44], 7);
         // Kaki dan lengan berpusing pada pinggul dan bahu
         const legs = [-0.15, 0.15].map((x) => {
@@ -54,7 +54,7 @@
         const smile = add(group, new THREE.TorusGeometry(0.075, 0.014, 6, 14, Math.PI), 0x8a3b32, 0, 1.66, 0.28);
         smile.rotation.z = Math.PI;
         // Rambut: kubah senget ke belakang supaya muka tidak tertutup
-        const style = pick(["pendek", "panjang", "sanggul", "jambul", "topi"], 10);
+        const style = role === "Cleaner" ? "topi" : pick(["pendek", "panjang", "sanggul", "jambul", "topi"], 10);
         const cap = add(group, new THREE.SphereGeometry(0.325, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), style === "topi" ? top : hair, 0, 1.8, -0.015);
         cap.rotation.x = -0.32;
         if (style === "panjang")
