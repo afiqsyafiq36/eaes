@@ -78,3 +78,13 @@ a.chip.active{background:var(--brand);color:#fff}
 .meter i{display:block;height:100%;background:#ef553a}
 .meter.exit i{background:#2446c7}
 @media print{.main-header,.main-sidebar,.no-print,.site-switch{display:none!important}.content-wrapper{margin:0!important}.meter div,.meter i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.title-w-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.title-w-btn h2{font-size:16px;font-weight:800;margin:0}
+#positionTable a{font-weight:700}
+.modal-content{border-radius:16px}
+.modal-body{max-height:65vh;overflow-y:auto}
+.card .table-responsive{border:0;margin:0}
+#positionTable th,#positionTable td{padding:8px 6px;font-size:13px}
+#positionTable a{color:var(--brand)}
+.dataTables_wrapper .dataTables_length .select2-container{width:92px!important}
+@media(max-width:767px){#positionTable th{font-size:10px;letter-spacing:0;padding-right:14px}#positionTable th:after{right:2px!important}}

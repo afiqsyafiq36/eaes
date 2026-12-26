@@ -215,32 +215,44 @@ if ($target) {
     exit;
 }
 
-// Borang tambah pengguna: satu untuk semua role
-$creatable = array_merge(eaes_can('user.manage') ? ['pelajar' => 'Pelajar', 'pensyarah' => 'Pensyarah'] : [], ['admin' => 'Admin']);
-$first = (string) array_key_first($creatable);
-$codes = ['admin' => 'viewer', 'pensyarah' => 'lecturer', 'pelajar' => 'student'];
-$preset = null;
-foreach ($grantable as $option) {
-    if ($option['code'] === $codes[$first]) {
-        $preset = $option;
+if (defined('EAES_ADD_USER')) {
+    // Borang tambah pengguna: satu untuk semua role
+    $creatable = array_merge(eaes_can('user.manage') ? ['pelajar' => 'Pelajar', 'pensyarah' => 'Pensyarah'] : [], ['admin' => 'Admin']);
+    $old = function ($field) {
+        return eh((string) ($_POST[$field] ?? ''));
+    };
+    $first = isset($creatable[$_POST['role'] ?? '']) ? $_POST['role'] : (string) array_key_first($creatable);
+    $codes = ['admin' => 'viewer', 'pensyarah' => 'lecturer', 'pelajar' => 'student'];
+    $preset = null;
+    foreach ($grantable as $option) {
+        if ($option['code'] === $codes[$first]) {
+            $preset = $option;
+        }
     }
+    $preset = $preset ?? reset($grantable);
+    $failed = $action === 'create';
+    if ($failed && $chosen) {
+        $preset = $chosen;
+    }
+    $hidden = $first === 'admin' ? ' hidden' : '';
+    echo '<a class="back" href="admins.php"><i class="fa fa-arrow-left"></i> Semua pengguna</a><div class="card" id="addUser"><h2><i class="fa fa-user-plus"></i> Tambah user</h2><form method="post" action="user_add.php">' . csrf_field();
+    echo '<div class="form-group"><label>Role</label><select class="form-control" name="role" onchange="eaesRole(this)">';
+    foreach ($creatable as $value => $label) {
+        echo '<option value="' . $value . '"' . ($value === $first ? ' selected' : '') . '>' . $label . '</option>';
+    }
+    echo '</select></div><div class="form-group"><label>Username</label><input class="form-control" name="username" value="' . $old('username') . '" required autocomplete="off"></div>';
+    echo '<div class="form-group"><label>Email</label><input class="form-control" type="email" name="email" value="' . $old('email') . '" required></div>';
+    echo '<div class="not-admin"' . $hidden . '><div class="form-group"><label>Nama penuh</label><input class="form-control" name="fullname" value="' . $old('fullname') . '"' . ($hidden ? '' : ' required') . '></div><div class="form-group"><label>No. matrik / staf</label><input class="form-control" name="matrik" value="' . $old('matrik') . '"></div><div class="form-group"><label>Sesi</label><input class="form-control" name="sesi" value="' . $old('sesi') . '"></div></div>';
+    $positionSelect($grantable, (int) $preset['id'], false);
+    $siteSelect($failed ? $wantedSites : array_slice(array_keys($mySiteNames), 0, 1), false, 'Boleh pilih lebih dari satu.');
+    echo '<h2 class="section-title">Akses modul</h2>';
+    module_cards($hubung, $failed ? $wanted : rbac_position_permissions($hubung, $preset), false);
+    echo '<p class="hint">Kata laluan sementara dipaparkan sekali selepas akaun dicipta.</p><button class="btn btn-primary btn-block btn-block-xs" name="action" value="create">Cipta akaun</button></form></div>' . $script;
+    rbac_end();
+    exit;
 }
-$preset = $preset ?? reset($grantable);
-$hidden = $first === 'admin' ? ' hidden' : '';
-echo '<details class="card" id="addUser"><summary><span><i class="fa fa-user-plus"></i> Tambah user</span></summary><div class="inside"><form method="post" action="admins.php">' . csrf_field();
-echo '<div class="form-group"><label>Role</label><select class="form-control" name="role" onchange="eaesRole(this)">';
-foreach ($creatable as $value => $label) {
-    echo '<option value="' . $value . '">' . $label . '</option>';
-}
-echo '</select></div><div class="form-group"><label>Username</label><input class="form-control" name="username" required autocomplete="off"></div>';
-echo '<div class="form-group"><label>Email</label><input class="form-control" type="email" name="email" required></div>';
-echo '<div class="not-admin"' . $hidden . '><div class="form-group"><label>Nama penuh</label><input class="form-control" name="fullname"' . ($hidden ? '' : ' required') . '></div><div class="form-group"><label>No. matrik / staf</label><input class="form-control" name="matrik"></div><div class="form-group"><label>Sesi</label><input class="form-control" name="sesi"></div></div>';
-$positionSelect($grantable, (int) $preset['id'], false);
-$siteSelect(array_slice(array_keys($mySiteNames), 0, 1), false, 'Boleh pilih lebih dari satu.');
-echo '<h2 class="section-title">Akses modul</h2>';
-module_cards($hubung, rbac_position_permissions($hubung, $preset), false);
-echo '<p class="hint">Kata laluan sementara dipaparkan sekali selepas akaun dicipta.</p><button class="btn btn-primary btn-block btn-block-xs" name="action" value="create">Cipta akaun</button></form></div></details>' . $script;
 
+echo '<div class="title-w-btn"><h2>Senarai user</h2><a class="btn btn-primary btn-sm" href="user_add.php"><i class="fa fa-user-plus"></i> Tambah user</a></div>';
 $accounts = rbac_query($hubung, 'SELECT id, username, fullname, email, level, site_id, image FROM akaun WHERE level IN (1,2,3) ORDER BY level DESC, fullname, username');
 $rows = [];
 foreach ($accounts as $row) {

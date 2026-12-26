@@ -59,7 +59,7 @@ const EAES_PAGE_PERMISSION = [
     'total' => 'survey.view', 'total2' => 'survey.view',
     'deletesurvey1' => 'survey.delete', 'deletesurvey2' => 'survey.delete', 'resetVisitor' => 'survey.delete',
     'office' => 'office.view', 'overview' => 'office.view', 'overview_data' => 'office.view',
-    'admins' => 'admin.manage', 'positions' => 'role.manage', 'auditlog' => 'log.view', 'sites' => 'site.manage',
+    'admins' => 'admin.manage', 'user_add' => 'admin.manage', 'positions_list' => 'role.manage', 'positions_list_datatable' => 'role.manage', 'auditlog' => 'log.view', 'sites' => 'site.manage',
 ];
 // POST yang direkod dalam log
 const EAES_LOGGED = [
@@ -75,7 +75,7 @@ const EAES_LOG_AFTER_CONFIRM = ['resetuser', 'deleteuser', 'deleteadmin', 'delet
 // Tab dalam page Akses Admin yang dibenarkan untuk position semasa
 function rbac_tabs()
 {
-    $tabs = ['admin.manage' => ['admins.php', 'Access Control'], 'role.manage' => ['positions.php', 'Position'], 'site.manage' => ['sites.php', 'Site'], 'log.view' => ['auditlog.php', 'Log']];
+    $tabs = ['admin.manage' => ['admins.php', 'Access Control'], 'role.manage' => ['positions_list.php', 'Position'], 'site.manage' => ['sites.php', 'Site'], 'log.view' => ['auditlog.php', 'Log']];
     return array_values(array_filter($tabs, 'eaes_can', ARRAY_FILTER_USE_KEY));
 }
 
