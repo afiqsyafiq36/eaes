@@ -54,10 +54,19 @@ function cost_sites($db, $owner)
     return $own ? array_intersect_key($names, array_flip($own)) : $names;
 }
 
+// System Engineer (akses tertinggi): lihat dan ubah semua rekod, termasuk yang tiada site
+function cost_all_access($db, $owner)
+{
+    return rbac_position($db, $owner)['code'] === 'engineer';
+}
+
 // Syarat untuk PAPARAN: rekod sendiri, serta rekod orang lain dalam system site yang boleh diakses.
 // Rekod tanpa site kekal peribadi. Tambah, ubah, bayar dan padam masih ditapis ikut pemilik sahaja.
 function cost_scope($db, $owner, $prefix = '')
 {
+    if (cost_all_access($db, $owner)) {
+        return '(1=1)';
+    }
     $ids = array_map('intval', array_keys(cost_sites($db, $owner)));
     $shared = $ids ? " OR {$prefix}site_id IN (" . implode(',', $ids) . ')' : '';
     return "({$prefix}owner_id = " . (int) $owner . "$shared)";

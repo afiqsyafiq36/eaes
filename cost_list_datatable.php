@@ -40,7 +40,10 @@ foreach ($rows as $row) {
     $state = $row['paid']
         ? '<span class="label label-success" title="' . eh(cost_date($row['paid_on'])) . '">Dah Bayar</span>'
         : '<button type="button" class="btn btn-xs btn-warning pay-bill" data-id="' . (int) $row['id'] . '" data-name="' . eh($row['name'] . ' · ' . cost_month_name($row['month']) . ' · ' . cost_money($row['amount'])) . '">Bayar</button>';
-    if ((int) $row['owner_id'] !== $owner) {
+    $other = (int) $row['owner_id'] !== $owner;
+    if ($other && cost_all_access($hubung, $owner)) {
+        $name .= '<small class="text-muted">oleh ' . eh($row['owner_name'] ?? '-') . '</small>';
+    } elseif ($other) {
         // Rekod dikongsi: paparan sahaja
         $name = eh($row['name']) . '<small class="text-muted" style="display:block">' . eh($row['category']) . (isset($siteNames[(int) $row['site_id']]) ? ' · ' . eh($siteNames[(int) $row['site_id']]) : '') . ' · oleh ' . eh($row['owner_name'] ?? '-') . '</small>';
         $state = $row['paid'] ? '<span class="label label-success">Dah Bayar</span>' : '<span class="label label-warning">Belum</span>';

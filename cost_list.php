@@ -16,7 +16,15 @@ $done = function ($message, $code = 'success') {
     exit;
 };
 $item = function ($id) use ($hubung, $owner) {
-    return rbac_query($hubung, 'SELECT * FROM cost_items WHERE id = ? AND owner_id = ?', 'ii', (int) $id, $owner)[0] ?? null;
+    $row = rbac_query($hubung, 'SELECT * FROM cost_items WHERE id = ?', 'i', (int) $id)[0] ?? null;
+    return $row && ((int) $row['owner_id'] === $owner || cost_all_access($hubung, $owner)) ? $row : null;
+};
+// Perubahan pada rekod orang lain turut dicatat dalam log pemiliknya
+$logFor = function ($rowOwner, $action, $detail) use ($hubung, $owner) {
+    cost_log($hubung, $owner, $action, $detail);
+    if ($rowOwner !== $owner) {
+        cost_log($hubung, $rowOwner, $action, $detail . ' oleh ' . ($_SESSION['uname'] ?? 'System Engineer'));
+    }
 };
 $sites = cost_sites($hubung, $owner);
 $label = function ($row) {
@@ -41,6 +49,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($post('id') !== '' && !$old) {
             $done('Rekod tidak dijumpai.', 'error');
         }
+        // Rekod kekal milik pemilik asal walaupun diubah oleh System Engineer
+        $rowOwner = $old ? (int) $old['owner_id'] : $owner;
         $date = cost_parse_date($post('date'));
         $category = mb_substr($post('category'), 0, 40);
         $name = mb_substr($post('name'), 0, 80);
@@ -55,11 +65,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         $account = mb_substr($post('account'), 0, 60);
         if ($account === '') {
-            $last = rbac_query($hubung, "SELECT account FROM cost_items WHERE owner_id = ? AND name = ? AND site_id = ? AND account <> '' ORDER BY month DESC LIMIT 1", 'isi', $owner, $name, $site);
+            $last = rbac_query($hubung, "SELECT account FROM cost_items WHERE owner_id = ? AND name = ? AND site_id = ? AND account <> '' ORDER BY month DESC LIMIT 1", 'isi', $rowOwner, $name, $site);
             $account = $last[0]['account'] ?? '';
         }
         // Bil dan bulan yang sama: kemas kini baris sedia ada, bukan tambah berganda
-        $same = rbac_query($hubung, 'SELECT * FROM cost_items WHERE owner_id = ? AND site_id = ? AND month = ? AND category = ? AND name = ?', 'iisss', $owner, $site, $month, $category, $name)[0] ?? null;
+        $same = rbac_query($hubung, 'SELECT * FROM cost_items WHERE owner_id = ? AND site_id = ? AND month = ? AND category = ? AND name = ?', 'iisss', $rowOwner, $site, $month, $category, $name)[0] ?? null;
         if ($old && $same && (int) $same['id'] !== (int) $old['id']) {
             $done('Sudah ada bil dengan nama yang sama untuk bulan itu.', 'error');
         }
@@ -68,11 +78,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $paidOn = $paid ? ($target && $target['paid'] ? $target['paid_on'] : date('Y-m-d')) : null;
         $due = cost_parse_date($post('due'));
         if ($target) {
-            rbac_query($hubung, 'UPDATE cost_items SET site_id = ' . $site . ', month = ?, category = ?, name = ?, account = ?, amount = ?, due = ?, paid = ?, paid_on = ? WHERE id = ? AND owner_id = ?', 'ssssssisii', $month, $category, $name, $account, $amount, $due, $paid, $paidOn, (int) $target['id'], $owner);
+            rbac_query($hubung, 'UPDATE cost_items SET site_id = ' . $site . ', month = ?, category = ?, name = ?, account = ?, amount = ?, due = ?, paid = ?, paid_on = ? WHERE id = ? AND owner_id = ?', 'ssssssisii', $month, $category, $name, $account, $amount, $due, $paid, $paidOn, (int) $target['id'], $rowOwner);
         } else {
             rbac_query($hubung, 'INSERT INTO cost_items (owner_id, site_id, month, category, name, account, amount, due, paid, paid_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', 'iissssssis', $owner, $site, $month, $category, $name, $account, $amount, $due, $paid, $paidOn);
         }
-        cost_log($hubung, $owner, $target ? 'Kemaskini bil' : 'Tambah bil', $label(['name' => $name, 'month' => $month, 'amount' => $amount]) . ($paid ? ' (Dah Bayar)' : ' (Belum)'));
+        $logFor($rowOwner, $target ? 'Kemaskini bil' : 'Tambah bil', $label(['name' => $name, 'month' => $month, 'amount' => $amount]) . ($paid ? ' (Dah Bayar)' : ' (Belum)'));
         $done($target ? 'Bil dikemaskini.' : 'Bil ditambah.');
     }
     if (in_array($action, ['pay', 'unpay', 'delete'], true)) {
@@ -80,34 +90,35 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!$row) {
             $done('Rekod tidak dijumpai.', 'error');
         }
+        $rowOwner = (int) $row['owner_id'];
         if ($action === 'delete') {
-            rbac_query($hubung, 'DELETE FROM cost_receipts WHERE item_id = ? AND owner_id = ?', 'ii', (int) $row['id'], $owner);
-            rbac_query($hubung, 'DELETE FROM cost_items WHERE id = ? AND owner_id = ?', 'ii', (int) $row['id'], $owner);
-            cost_log($hubung, $owner, 'Padam bil', $label($row));
+            rbac_query($hubung, 'DELETE FROM cost_receipts WHERE item_id = ? AND owner_id = ?', 'ii', (int) $row['id'], $rowOwner);
+            rbac_query($hubung, 'DELETE FROM cost_items WHERE id = ? AND owner_id = ?', 'ii', (int) $row['id'], $rowOwner);
+            $logFor($rowOwner, 'Padam bil', $label($row));
             $done('Bil dipadam.');
         }
         if ($action === 'unpay') {
-            rbac_query($hubung, 'UPDATE cost_items SET paid = 0, paid_on = NULL WHERE id = ? AND owner_id = ?', 'ii', (int) $row['id'], $owner);
-            cost_log($hubung, $owner, 'Tanda belum bayar', $label($row));
+            rbac_query($hubung, 'UPDATE cost_items SET paid = 0, paid_on = NULL WHERE id = ? AND owner_id = ?', 'ii', (int) $row['id'], $rowOwner);
+            $logFor($rowOwner, 'Tanda belum bayar', $label($row));
             $done('Ditanda belum bayar.');
         }
         if ($row['amount'] === null) {
             $done('Isi jumlah bil dahulu sebelum tanda dah bayar.', 'error');
         }
         $paidOn = cost_parse_date($post('paid_on')) ?: date('Y-m-d');
-        rbac_query($hubung, 'UPDATE cost_items SET paid = 1, paid_on = ? WHERE id = ? AND owner_id = ?', 'sii', $paidOn, (int) $row['id'], $owner);
+        rbac_query($hubung, 'UPDATE cost_items SET paid = 1, paid_on = ? WHERE id = ? AND owner_id = ?', 'sii', $paidOn, (int) $row['id'], $rowOwner);
         // Resit (pilihan): disimpan dalam database, bukan dalam folder yang boleh dibuka sesiapa
         $note = '';
         $file = $_FILES['receipt'] ?? null;
         if ($file && $file['error'] !== UPLOAD_ERR_NO_FILE) {
             $info = $file['error'] === UPLOAD_ERR_OK && $file['size'] <= 2 * 1048576 ? @getimagesize($file['tmp_name']) : false;
             if ($info && in_array($info['mime'], ['image/jpeg', 'image/png', 'image/webp'], true)) {
-                rbac_query($hubung, 'REPLACE INTO cost_receipts (item_id, owner_id, mime, data) VALUES (?, ?, ?, ?)', 'iiss', (int) $row['id'], $owner, $info['mime'], file_get_contents($file['tmp_name']));
+                rbac_query($hubung, 'REPLACE INTO cost_receipts (item_id, owner_id, mime, data) VALUES (?, ?, ?, ?)', 'iiss', (int) $row['id'], $rowOwner, $info['mime'], file_get_contents($file['tmp_name']));
             } else {
                 $note = ' Resit tidak disimpan: guna gambar JPG/PNG/WebP bawah 2MB.';
             }
         }
-        cost_log($hubung, $owner, 'Dah bayar', $label($row));
+        $logFor($rowOwner, 'Dah bayar', $label($row));
         $done('Ditanda dah bayar.' . $note, $note === '' ? 'success' : 'warning');
     }
     if ($action === 'rule') {
