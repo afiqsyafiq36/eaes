@@ -231,7 +231,7 @@ $(document).ready(function(){
   setInterval(function(){
     // update_last_activity();
     fetch_user();
-  }, 1000);
+  }, 15000);
 
   function fetch_user()
   {

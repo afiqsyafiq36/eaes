@@ -1,6 +1,12 @@
 <?php include __DIR__ . '/csrf_js.php'; ?>
 <!-- jQuery 3 -->
 <script src="./adminlte/bower_components/jquery/dist/jquery.min.js"></script>
+<script>
+// Permintaan AJAX selain GET mesti bawa token CSRF, jika tidak server pulangkan 403
+$.ajaxPrefilter(function (options, original, xhr) {
+  if (!options.crossDomain && !/^(GET|HEAD)$/i.test(options.type)) xhr.setRequestHeader('X-CSRF-Token', '<?php echo csrf_token(); ?>');
+});
+</script>
 <!-- jQuery UI 1.11.4 -->
 <script src="./adminlte/bower_components/jquery-ui/jquery-ui.min.js"></script>
 <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->

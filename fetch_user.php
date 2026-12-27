@@ -59,4 +59,6 @@ while($dataUser = mysqli_fetch_array($kpd)) {
 <?php
 $no++;
 }
-?>
+if ($no === 1) {
+    echo '<tr><td colspan="9" class="text-center text-muted">Tiada pengguna untuk dipaparkan.</td></tr>';
+}

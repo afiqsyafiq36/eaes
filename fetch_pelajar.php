@@ -49,3 +49,6 @@ $no++;
                     <tr>
                     	<td colspan="7">Jumlah pelajar : <?php echo eh($jum); ?> orang</td>
                     </tr>
+if ($jum === 0) {
+    echo '<tr><td colspan="7" class="text-center text-muted">Tiada pengguna untuk dipaparkan.</td></tr>';
+}
