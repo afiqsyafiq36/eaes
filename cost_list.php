@@ -264,7 +264,7 @@ foreach ([0 => 'Semua site'] + $sites as $id => $name) {
         $cards .= '<input class="form-control" readonly value="' . eh($url) . '" aria-label="Link ' . eh($name) . '" onclick="this.select()">'
             . '<button type="button" class="btn btn-primary btn-sm copy-link"><i class="fa fa-clone"></i> Salin</button> '
             . '<button type="button" class="btn btn-default btn-sm show-qr"><i class="fa fa-qrcode"></i> QR Code</button> '
-            . '<a class="btn btn-success btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' . eh(rawurlencode($url)) . '"><i class="fa fa-whatsapp"></i> Share</a> '
+            . '<a class="btn btn-success btn-sm share-link" data-name="' . eh($name) . '" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' . eh(rawurlencode($url)) . '"><i class="fa fa-whatsapp"></i> Share</a> '
             . '<button class="btn btn-default btn-sm pull-right" name="site" value="' . (int) $id . '" data-confirm="Revoke link ini? Link dan QR lama terus tidak boleh digunakan.">Revoke</button><div class="qr-box"></div>';
     } else {
         $cards .= '<div><button class="btn btn-default btn-sm" name="site" value="' . (int) $id . '">Jana link</button></div>';
@@ -296,15 +296,40 @@ $(function () {
     button.textContent = 'Disalin ✓';
   });
   // QR dijana dalam browser: link rahsia tidak dihantar ke mana-mana
+  // PNG dengan sempadan putih supaya boleh diimbas walaupun dalam chat gelap
+  function qrImage(text) {
+    var qr = qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    var size = qr.getModuleCount(), cell = 8, pad = 32, canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size * cell + pad * 2;
+    var draw = canvas.getContext('2d');
+    draw.fillStyle = '#fff';
+    draw.fillRect(0, 0, canvas.width, canvas.height);
+    draw.fillStyle = '#000';
+    for (var row = 0; row < size; row++) {
+      for (var col = 0; col < size; col++) {
+        if (qr.isDark(row, col)) draw.fillRect(pad + col * cell, pad + row * cell, cell, cell);
+      }
+    }
+    return canvas.toDataURL('image/png');
+  }
+  // Share gambar QR bersama link. wa.me hanya boleh teks, jadi guna menu share telefon jika disokong
+  $('#external').on('click', '.share-link', function (event) {
+    var link = $(this).closest('.link-card').find('input')[0].value;
+    var bytes = atob(qrImage(link).split(',')[1]), data = new Uint8Array(bytes.length);
+    for (var i = 0; i < bytes.length; i++) data[i] = bytes.charCodeAt(i);
+    var message = { files: [new File([data], 'qr-external-form.png', { type: 'image/png' })], text: 'Isi rekod bil (' + this.dataset.name + '):\n' + link };
+    if (!navigator.canShare || !navigator.canShare(message)) return;
+    event.preventDefault();
+    navigator.share(message).catch(function () {});
+  });
   $('#external').on('click', '.show-qr', function () {
     var card = $(this).closest('.link-card'), box = card.find('.qr-box');
     if (box.children().length) return box.empty();
-    var qr = qrcode(0, 'M');
-    qr.addData(card.find('input')[0].value);
-    qr.make();
-    var image = qr.createDataURL(6, 24);
+    var image = qrImage(card.find('input')[0].value);
     $('<img alt="QR Code">').attr('src', image).appendTo(box);
-    $('<a class="btn btn-default btn-sm" download="qr-external-form.gif"><i class="fa fa-download"></i> Simpan QR</a>').attr('href', image).appendTo(box);
+    $('<a class="btn btn-default btn-sm" download="qr-external-form.png"><i class="fa fa-download"></i> Simpan QR</a>').attr('href', image).appendTo(box);
   });
   $('#addBill').on('click', function () {
     fill($('#billModal'), { id: '', date: today, site: '0' });

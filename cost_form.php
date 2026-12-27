@@ -104,4 +104,10 @@ $input('Nota (pilihan)', 'note', 'text', 'maxlength="255"');
 echo '<div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>';
 turnstile_widget();
 echo '<button type="submit" class="btn">Hantar</button></form>';
+if (!$fixed) {
+    // Dropdown sama gaya dengan sistem (Select2)
+    $assets = './adminlte/bower_components/';
+    echo '<link rel="stylesheet" href="' . $assets . 'select2/dist/css/select2.min.css"><script src="' . $assets . 'jquery/dist/jquery.min.js"></script><script src="' . $assets . 'select2/dist/js/select2.min.js"></script>'
+        . '<script>$("#site").select2({ width: "100%", minimumResultsForSearch: 8, dropdownParent: $(".auth-card") });</script>';
+}
 auth_end();
