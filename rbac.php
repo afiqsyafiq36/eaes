@@ -35,8 +35,13 @@ const EAES_COST_PERMISSIONS = [
     'cost.logs' => 'Logs',
 ];
 
+// IoT: mengawal peranti fizikal, jadi hanya diberi secara jelas
+const EAES_IOT_PERMISSIONS = [
+    'iot.tools' => 'Tools',
+];
+
 // Semua akaun boleh dibuka atau ditutup untuk setiap permission
-const EAES_ALL_PERMISSIONS = EAES_PERMISSIONS + EAES_USER_PERMISSIONS + EAES_COST_PERMISSIONS;
+const EAES_ALL_PERMISSIONS = EAES_PERMISSIONS + EAES_USER_PERMISSIONS + EAES_COST_PERMISSIONS + EAES_IOT_PERMISSIONS;
 
 // Modul untuk paparan Access Control: tajuk, ikon, permission
 const EAES_MODULES = [
@@ -48,6 +53,7 @@ const EAES_MODULES = [
     ['Kursus', 'fa-book', ['course.view', 'course.manage']],
     ['Overview & Pejabat Maya', 'fa-building', ['office.view']],
     ['Cost & Budget', 'fa-money', ['cost.overview', 'cost.list', 'cost.report', 'cost.logs']],
+    ['IoT', 'fa-wifi', ['iot.tools']],
     ['Pentadbiran', 'fa-lock', ['admin.manage', 'log.view']],
 ];
 const EAES_USER_PAGES = [
@@ -59,6 +65,7 @@ const EAES_DEFAULT_POSITION = [1 => 'student', 2 => 'lecturer', 3 => 'super'];
 
 // Page admin yang memerlukan permission (page lain terbuka kepada semua admin)
 const EAES_PAGE_PERMISSION = [
+    'iot_tools' => 'iot.tools',
     'cost_overview' => 'cost.overview', 'cost_list' => 'cost.list', 'cost_list_datatable' => 'cost.list', 'cost_receipt' => 'cost.list',
     'cost_report' => 'cost.report', 'cost_logs' => 'cost.logs', 'cost_logs_datatable' => 'cost.logs',
     'detailuser' => 'user.view', 'fetch_user' => 'user.view',
@@ -151,7 +158,7 @@ function rbac_setup($db)
 function rbac_position_permissions($db, $position)
 {
     if ($position['code'] === 'engineer') {
-        return array_merge(array_keys(EAES_PERMISSIONS), array_keys(EAES_COST_PERMISSIONS), EAES_ENGINEER_ONLY);
+        return array_merge(array_keys(EAES_PERMISSIONS), array_keys(EAES_COST_PERMISSIONS), array_keys(EAES_IOT_PERMISSIONS), EAES_ENGINEER_ONLY);
     }
     return array_column(rbac_query($db, 'SELECT permission FROM position_permissions WHERE position_id = ?', 'i', (int) $position['id']), 'permission');
 }
