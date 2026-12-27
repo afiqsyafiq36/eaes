@@ -27,11 +27,12 @@ $order = [0 => 'i.month', 1 => 'i.name', 2 => 'i.amount', 3 => 'i.paid'][$reques
 $rows = rbac_query($hubung, "SELECT i.*, r.item_id AS receipt FROM cost_items i LEFT JOIN cost_receipts r ON r.item_id = i.id WHERE $where
     ORDER BY $order {$request['direction']}, i.category, i.id LIMIT {$request['start']}, {$request['length']}", $types, ...$values);
 
+$siteNames = site_names($hubung);
 $data = [];
 foreach ($rows as $row) {
-    $bill = ['id' => (int) $row['id'], 'date' => $row['month'] . '-01', 'category' => $row['category'], 'name' => $row['name'], 'account' => $row['account'],
+    $bill = ['id' => (int) $row['id'], 'site' => (string) $row['site_id'], 'date' => $row['month'] . '-01', 'category' => $row['category'], 'name' => $row['name'], 'account' => $row['account'],
         'amount' => (string) $row['amount'], 'due' => (string) $row['due'], 'paid' => (string) $row['paid'], 'receipt' => $row['receipt'] ? 'cost_receipt.php?id=' . (int) $row['id'] : ''];
-    $name = '<a href="#" class="open-bill" data-bill="' . eh(json_encode($bill)) . '">' . eh($row['name']) . '</a><small class="text-muted" style="display:block">' . eh($row['category']) . ($row['due'] ? ' · due ' . eh(cost_date($row['due'])) : '') . '</small>';
+    $name = '<a href="#" class="open-bill" data-bill="' . eh(json_encode($bill)) . '">' . eh($row['name']) . '</a><small class="text-muted" style="display:block">' . eh($row['category']) . (isset($siteNames[(int) $row['site_id']]) ? ' · ' . eh($siteNames[(int) $row['site_id']]) : '') . ($row['due'] ? ' · due ' . eh(cost_date($row['due'])) : '') . '</small>';
     $state = $row['paid']
         ? '<span class="label label-success" title="' . eh(cost_date($row['paid_on'])) . '">Dah Bayar</span>'
         : '<button type="button" class="btn btn-xs btn-warning pay-bill" data-id="' . (int) $row['id'] . '" data-name="' . eh($row['name'] . ' · ' . cost_month_name($row['month']) . ' · ' . cost_money($row['amount'])) . '">Bayar</button>';

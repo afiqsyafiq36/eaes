@@ -25,6 +25,13 @@ function cost_setup($db)
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS cost_budget (owner_id INT NOT NULL, category VARCHAR(40) NOT NULL, amount DECIMAL(12,2) NOT NULL, PRIMARY KEY (owner_id, category)) $options");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS cost_receipts (item_id INT PRIMARY KEY, owner_id INT NOT NULL, mime VARCHAR(30) NOT NULL, data MEDIUMBLOB NOT NULL) $options");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS cost_logs (id INT AUTO_INCREMENT PRIMARY KEY, owner_id INT NOT NULL, at INT NOT NULL, action VARCHAR(60) NOT NULL, detail VARCHAR(255) NOT NULL DEFAULT '', KEY by_owner (owner_id, at)) $options");
+    // Link external form: satu setiap pemilik bagi setiap site (0 = penghantar pilih site)
+    mysqli_query($db, "CREATE TABLE IF NOT EXISTS cost_links (id INT AUTO_INCREMENT PRIMARY KEY, owner_id INT NOT NULL, site_id INT NOT NULL, token CHAR(48) NOT NULL UNIQUE, created_at INT NOT NULL, UNIQUE KEY one_link (owner_id, site_id)) $options");
+    // Rekod ikut system site (0 = tiada site); nama bil yang sama boleh wujud di site berlainan
+    $column = mysqli_query($db, "SHOW COLUMNS FROM cost_items LIKE 'site_id'");
+    if ($column && mysqli_num_rows($column) === 0) {
+        mysqli_query($db, 'ALTER TABLE cost_items ADD COLUMN site_id INT NOT NULL DEFAULT 0, DROP KEY one_bill, ADD UNIQUE KEY one_bill (owner_id, site_id, month, category, name)');
+    }
 }
 
 // Mula page Cost & Budget: akses sudah disemak oleh eaes_require; pulangkan ID pemilik
@@ -34,6 +41,17 @@ function cost_begin($db)
     $owner = (int) $_SESSION['id'];
     cost_generate($db, $owner);
     return $owner;
+}
+
+// Site yang boleh digunakan oleh sesuatu akaun (System Engineer dan akaun tanpa tetapan: semua)
+function cost_sites($db, $owner)
+{
+    $names = site_names($db);
+    if (rbac_position($db, $owner)['code'] === 'engineer') {
+        return $names;
+    }
+    $own = site_of_account($db, $owner);
+    return $own ? array_intersect_key($names, array_flip($own)) : $names;
 }
 
 function cost_log($db, $owner, $action, $detail = '')
@@ -126,7 +144,7 @@ function cost_parse_row($line)
     if ($amount === false) {
         return null;
     }
-    return ['month' => "$m[1]-$m[2]", 'category' => mb_substr($cells[1], 0, 40), 'name' => mb_substr($cells[2], 0, 80), 'account' => mb_substr($cells[3], 0, 60),
+    return ['site' => $cells[7] ?? '', 'month' => "$m[1]-$m[2]", 'category' => mb_substr($cells[1], 0, 40), 'name' => mb_substr($cells[2], 0, 80), 'account' => mb_substr($cells[3], 0, 60),
         'amount' => $amount, 'due' => cost_parse_date($cells[5]), 'paid' => stripos($cells[6], 'dah') !== false ? 1 : 0];
 }
 

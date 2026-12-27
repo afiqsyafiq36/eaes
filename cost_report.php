@@ -19,9 +19,10 @@ if (($_GET['export'] ?? '') === 'csv') {
     $safe = function ($value) {
         return preg_match('/^[=+\-@\t\r]/', (string) $value) ? "'" . $value : (string) $value;
     };
-    fputcsv($out, ['Bulan', 'Kategori', 'Bil', 'No Akaun', 'Jumlah', 'Due Date', 'Status'], ',', '"', '');
+    fputcsv($out, ['Bulan', 'Kategori', 'Bil', 'No Akaun', 'Jumlah', 'Due Date', 'Status', 'System Site'], ',', '"', '');
+    $siteNames = site_names($hubung);
     foreach ($rows as $row) {
-        fputcsv($out, array_map($safe, [$row['month'], $row['category'], $row['name'], $row['account'], $row['amount'], $row['due'], $row['paid'] ? 'Dah Bayar' : 'Belum']), ',', '"', '');
+        fputcsv($out, array_map($safe, [$row['month'], $row['category'], $row['name'], $row['account'], $row['amount'], $row['due'], $row['paid'] ? 'Dah Bayar' : 'Belum', $siteNames[(int) $row['site_id']] ?? '']), ',', '"', '');
     }
     exit;
 }

@@ -90,3 +90,9 @@ a.chip.active{background:var(--brand);color:#fff}
 @media(max-width:767px){#positionTable th{font-size:10px;letter-spacing:0;padding-right:14px}#positionTable th:after{right:2px!important}}
 .cost-table th,.cost-table td{padding:8px 5px!important;font-size:13px}
 .cost-table a{color:var(--brand);font-weight:700}
+.link-card{border:1px solid #e2e6f0;border-radius:12px;padding:12px;margin-bottom:10px}
+.link-card>b{display:block;margin-bottom:8px}
+.link-card input{margin-bottom:8px;font-size:12px}
+.link-card .btn{margin-bottom:6px}
+.qr-box{text-align:center}
+.qr-box img{display:block;margin:8px auto;max-width:220px;width:100%;image-rendering:pixelated}

@@ -34,6 +34,17 @@ $unpaid = array_values(array_filter($rows, function ($row) {
 }));
 $outstanding = $sum($unpaid) + $sum($arrears);
 
+// Nama site disertakan supaya bil senama di site berlainan tidak mengelirukan
+$siteNames = site_names($hubung);
+$named = function ($list) use ($siteNames) {
+    return array_map(function ($row) use ($siteNames) {
+        $site = $siteNames[(int) $row['site_id']] ?? '';
+        $row['name'] .= $site === '' ? '' : " [$site]";
+        return $row;
+    }, $list);
+};
+[$rows, $arrears, $paid, $unpaid] = [$named($rows), $named($arrears), $named($paid), $named($unpaid)];
+
 // Mesej WhatsApp: format sama dengan sheet lama
 $line = function ($row, $prefix = '') use ($show) {
     return '• ' . $prefix . $row['name'] . ($show && $row['account'] !== '' ? ' (' . $row['account'] . ')' : '') . ': ' . cost_money($row['amount']);
@@ -77,7 +88,7 @@ echo '<a class="btn btn-success btn-block" style="margin-bottom:16px;min-height:
 
 if ($soon) {
     echo '<div class="card"><h2>Due &amp; lewat</h2>';
-    foreach ($soon as $row) {
+    foreach ($named($soon) as $row) {
         $late = $row['due'] < date('Y-m-d');
         echo '<div class="row-line"><div class="grow">' . eh($row['name']) . '<small>' . eh(cost_month_name($row['month']) . ' · due ' . cost_date($row['due'])) . '</small></div><span class="label label-' . ($late ? 'danger' : 'warning') . '">' . ($late ? 'Lewat' : 'Hampir due') . '</span><b>' . cost_money($row['amount']) . '</b></div>';
     }

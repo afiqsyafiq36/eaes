@@ -18,12 +18,24 @@ $done = function ($message, $code = 'success') {
 $item = function ($id) use ($hubung, $owner) {
     return rbac_query($hubung, 'SELECT * FROM cost_items WHERE id = ? AND owner_id = ?', 'ii', (int) $id, $owner)[0] ?? null;
 };
+$sites = cost_sites($hubung, $owner);
 $label = function ($row) {
     return $row['name'] . ' ' . cost_month_name($row['month']) . ' ' . cost_money($row['amount']);
 };
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = $post('action');
+    if ($action === 'link') {
+        $site = (int) $post('site');
+        if ($site !== 0 && !isset($sites[$site])) {
+            $done('Site tidak dibenarkan.', 'error');
+        }
+        // Jana semula = link lama terus mati
+        rbac_query($hubung, 'REPLACE INTO cost_links (owner_id, site_id, token, created_at) VALUES (?, ?, ?, ?)', 'iisi', $owner, $site, bin2hex(random_bytes(24)), time());
+        cost_log($hubung, $owner, 'Jana link external', $site ? $sites[$site] : 'Semua site');
+        header('Location: cost_list.php?external=1');
+        exit;
+    }
     if ($action === 'save') {
         $old = $post('id') !== '' ? $item($post('id')) : null;
         if ($post('id') !== '' && !$old) {
@@ -37,13 +49,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $done('Isi tarikh bil, kategori, nama bil dan jumlah yang sah.', 'error');
         }
         $month = substr($date, 0, 7);
+        $site = (int) $post('site');
+        if ($site !== 0 && !isset($sites[$site]) && !($old && (int) $old['site_id'] === $site)) {
+            $done('Site tidak dibenarkan.', 'error');
+        }
         $account = mb_substr($post('account'), 0, 60);
         if ($account === '') {
-            $last = rbac_query($hubung, "SELECT account FROM cost_items WHERE owner_id = ? AND name = ? AND account <> '' ORDER BY month DESC LIMIT 1", 'is', $owner, $name);
+            $last = rbac_query($hubung, "SELECT account FROM cost_items WHERE owner_id = ? AND name = ? AND site_id = ? AND account <> '' ORDER BY month DESC LIMIT 1", 'isi', $owner, $name, $site);
             $account = $last[0]['account'] ?? '';
         }
         // Bil dan bulan yang sama: kemas kini baris sedia ada, bukan tambah berganda
-        $same = rbac_query($hubung, 'SELECT * FROM cost_items WHERE owner_id = ? AND month = ? AND category = ? AND name = ?', 'isss', $owner, $month, $category, $name)[0] ?? null;
+        $same = rbac_query($hubung, 'SELECT * FROM cost_items WHERE owner_id = ? AND site_id = ? AND month = ? AND category = ? AND name = ?', 'iisss', $owner, $site, $month, $category, $name)[0] ?? null;
         if ($old && $same && (int) $same['id'] !== (int) $old['id']) {
             $done('Sudah ada bil dengan nama yang sama untuk bulan itu.', 'error');
         }
@@ -52,9 +68,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $paidOn = $paid ? ($target && $target['paid'] ? $target['paid_on'] : date('Y-m-d')) : null;
         $due = cost_parse_date($post('due'));
         if ($target) {
-            rbac_query($hubung, 'UPDATE cost_items SET month = ?, category = ?, name = ?, account = ?, amount = ?, due = ?, paid = ?, paid_on = ? WHERE id = ? AND owner_id = ?', 'ssssssisii', $month, $category, $name, $account, $amount, $due, $paid, $paidOn, (int) $target['id'], $owner);
+            rbac_query($hubung, 'UPDATE cost_items SET site_id = ' . $site . ', month = ?, category = ?, name = ?, account = ?, amount = ?, due = ?, paid = ?, paid_on = ? WHERE id = ? AND owner_id = ?', 'ssssssisii', $month, $category, $name, $account, $amount, $due, $paid, $paidOn, (int) $target['id'], $owner);
         } else {
-            rbac_query($hubung, 'INSERT INTO cost_items (owner_id, month, category, name, account, amount, due, paid, paid_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', 'issssssis', $owner, $month, $category, $name, $account, $amount, $due, $paid, $paidOn);
+            rbac_query($hubung, 'INSERT INTO cost_items (owner_id, site_id, month, category, name, account, amount, due, paid, paid_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', 'iissssssis', $owner, $site, $month, $category, $name, $account, $amount, $due, $paid, $paidOn);
         }
         cost_log($hubung, $owner, $target ? 'Kemaskini bil' : 'Tambah bil', $label(['name' => $name, 'month' => $month, 'amount' => $amount]) . ($paid ? ' (Dah Bayar)' : ' (Belum)'));
         $done($target ? 'Bil dikemaskini.' : 'Bil ditambah.');
@@ -143,11 +159,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 continue;
             }
             // Rekod sedia ada tidak ditimpa, jadi selamat untuk paste dua kali
-            if (rbac_query($hubung, 'SELECT 1 FROM cost_items WHERE owner_id = ? AND month = ? AND category = ? AND name = ?', 'isss', $owner, $row['month'], $row['category'], $row['name'])) {
+            if (rbac_query($hubung, 'SELECT 1 FROM cost_items WHERE owner_id = ? AND site_id = ? AND month = ? AND category = ? AND name = ?', 'iisss', $owner, (int) array_search($row['site'], $sites, true), $row['month'], $row['category'], $row['name'])) {
                 $exists++;
                 continue;
             }
-            rbac_query($hubung, 'INSERT INTO cost_items (owner_id, month, category, name, account, amount, due, paid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', 'issssssi', $owner, $row['month'], $row['category'], $row['name'], $row['account'], $row['amount'], $row['due'], $row['paid']);
+            rbac_query($hubung, 'INSERT INTO cost_items (owner_id, site_id, month, category, name, account, amount, due, paid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', 'iissssssi', $owner, (int) array_search($row['site'], $sites, true), $row['month'], $row['category'], $row['name'], $row['account'], $row['amount'], $row['due'], $row['paid']);
             $added++;
         }
         $result = "Import: $added ditambah, $exists sudah wujud, $bad tidak difahami.";
@@ -185,6 +201,7 @@ $close = '<button type="button" class="btn btn-default" data-dismiss="modal">Bat
       <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#rules">Bil berulang</button>
       <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#budget">Bajet</button>
       <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#import">Import</button>
+      <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#external"><i class="fa fa-link"></i> External Form</button>
     </div>
   </div>
   <form method="get" class="filters">
@@ -203,7 +220,7 @@ $close = '<button type="button" class="btn btn-default" data-dismiss="modal">Bat
 $category = $input('category', 'text', 'list="categoryList" maxlength="40" required');
 $name = $input('name', 'text', 'list="nameList" maxlength="80" required');
 $modal('billModal', 'Bil', '<button class="sr-only" name="action" value="save" tabindex="-1">Simpan</button><input type="hidden" name="id">'
-    . $group('Tarikh bil (tentukan bulan)', $input('date', 'date', 'required')) . $group('Kategori', $category) . $group('Nama bil', $name)
+    . $group('System site', cost_select('site', [0 => 'Tiada site'] + $sites, 0)) . $group('Tarikh bil (tentukan bulan)', $input('date', 'date', 'required')) . $group('Kategori', $category) . $group('Nama bil', $name)
     . $group('No akaun (kosong = guna yang lama)', $input('account', 'text', 'maxlength="60"')) . $group('Jumlah (RM)', $input('amount', 'number', 'step="0.01" min="0" inputmode="decimal"'))
     . $group('Due date', $input('due', 'date')) . $group('Status', cost_select('paid', ['0' => 'Belum', '1' => 'Dah Bayar'], '0'))
     . '<p id="receiptLink"></p>',
@@ -232,8 +249,33 @@ $modal('import', 'Import dari Google Sheets', '<p class="hint">Buka tab Rekod, p
     . '<textarea class="form-control" name="rows" rows="8" required placeholder="2026-12 Dis, Rumah, TM, no akaun, 95.00, , Dah Bayar"></textarea>',
     $close . '<button class="btn btn-primary" name="action" value="import">Import</button>');
 
+// External Form: satu kad bagi setiap system site
+$links = [];
+foreach (rbac_query($hubung, 'SELECT site_id, token FROM cost_links WHERE owner_id = ?', 'i', $owner) as $row) {
+    $links[(int) $row['site_id']] = $row['token'];
+}
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+$base = ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '') . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/') . '/cost_form.php?k=';
+$cards = '<p class="hint">Sesiapa yang ada link boleh hantar rekod tanpa login, dan terus masuk ke List anda. Mereka tidak nampak data anda. Kalau link tersebar, tekan Revoke.</p>';
+foreach ([0 => 'Semua site'] + $sites as $id => $name) {
+    $cards .= '<div class="link-card"><b>' . eh($name) . '</b>';
+    if (isset($links[$id])) {
+        $url = $base . $links[$id];
+        $cards .= '<input class="form-control" readonly value="' . eh($url) . '" aria-label="Link ' . eh($name) . '" onclick="this.select()">'
+            . '<button type="button" class="btn btn-primary btn-sm copy-link"><i class="fa fa-clone"></i> Salin</button> '
+            . '<button type="button" class="btn btn-default btn-sm show-qr"><i class="fa fa-qrcode"></i> QR Code</button> '
+            . '<a class="btn btn-success btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' . eh(rawurlencode($url)) . '"><i class="fa fa-whatsapp"></i> Share</a> '
+            . '<button class="btn btn-default btn-sm pull-right" name="site" value="' . (int) $id . '" data-confirm="Revoke link ini? Link dan QR lama terus tidak boleh digunakan.">Revoke</button><div class="qr-box"></div>';
+    } else {
+        $cards .= '<div><button class="btn btn-default btn-sm" name="site" value="' . (int) $id . '">Jana link</button></div>';
+    }
+    $cards .= '</div>';
+}
+$modal('external', 'External Form', '<input type="hidden" name="action" value="link"><button type="button" class="sr-only" tabindex="-1"></button>' . $cards, $close);
+
 $query = http_build_query(['month' => $month, 'status' => $status]);
 ob_start();
+echo '<script src="js/qrcode.js"></script>';
 echo cost_table_script('#costTable', 'cost_list_datatable.php?' . $query, [[0, 'desc']]);
 ?>
 <script>
@@ -246,8 +288,26 @@ $(function () {
     modal.find('select').trigger('change.select2');
     modal.modal('show');
   }
+  if (/[?&]external=1/.test(location.search)) $('#external').modal('show');
+  $('#external').on('click', '.copy-link', function () {
+    var input = $(this).siblings('input')[0], button = this;
+    input.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(input.value); else document.execCommand('copy');
+    button.textContent = 'Disalin ✓';
+  });
+  // QR dijana dalam browser: link rahsia tidak dihantar ke mana-mana
+  $('#external').on('click', '.show-qr', function () {
+    var card = $(this).closest('.link-card'), box = card.find('.qr-box');
+    if (box.children().length) return box.empty();
+    var qr = qrcode(0, 'M');
+    qr.addData(card.find('input')[0].value);
+    qr.make();
+    var image = qr.createDataURL(6, 24);
+    $('<img alt="QR Code">').attr('src', image).appendTo(box);
+    $('<a class="btn btn-default btn-sm" download="qr-external-form.gif"><i class="fa fa-download"></i> Simpan QR</a>').attr('href', image).appendTo(box);
+  });
   $('#addBill').on('click', function () {
-    fill($('#billModal'), { id: '', date: today });
+    fill($('#billModal'), { id: '', date: today, site: '0' });
     $('#billModal button[value=delete]').hide();
     $('#receiptLink').empty();
   });
