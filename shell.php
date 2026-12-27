@@ -31,6 +31,12 @@ function shell_items()
         ['Daftar Pengguna', 'fa-user-plus', $can('user.manage') && !$can('admin.manage') ? [['addPensyarah.php', 'Pensyarah'], ['addPelajar.php', 'Pelajar']] : []],
         ['Tambah Kursus', 'fa-folder-open', $can('course.manage') ? 'addCourse.php' : null],
         ['Data Maklumat', 'fa-file-text-o', array_merge($can('course.view') ? [['detailcourse.php', 'Kursus']] : [], $can('user.view') ? [['detailuser.php', 'Pengguna']] : [])],
+        ['Cost & Budget', 'fa-money', array_merge(
+            $can('cost.overview') ? [['cost_overview.php', 'Overview']] : [],
+            $can('cost.list') ? [['cost_list.php', 'List']] : [],
+            $can('cost.report') ? [['cost_report.php', 'Report']] : [],
+            $can('cost.logs') ? [['cost_logs.php', 'Logs']] : []
+        )],
         ['Access Control', 'fa-key', $tabs ? $tabs[0][0] : null],
     ];
     return array_filter($items, function ($item) {

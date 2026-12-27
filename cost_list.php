@@ -1,0 +1,270 @@
+<?php
+// Cost & Budget: senarai bil, tambah/edit, bil berulang, bajet dan import
+require_once __DIR__ . '/auth.php';
+eaes_require('admin');
+require_once __DIR__ . '/sambung.php';
+require_once __DIR__ . '/cost_lib.php';
+$owner = cost_begin($hubung);
+
+$post = function ($key) {
+    return trim((string) (is_string($_POST[$key] ?? '') ? ($_POST[$key] ?? '') : ''));
+};
+$done = function ($message, $code = 'success') {
+    $_SESSION['status'] = $message;
+    $_SESSION['status_code'] = $code;
+    header('Location: cost_list.php');
+    exit;
+};
+$item = function ($id) use ($hubung, $owner) {
+    return rbac_query($hubung, 'SELECT * FROM cost_items WHERE id = ? AND owner_id = ?', 'ii', (int) $id, $owner)[0] ?? null;
+};
+$label = function ($row) {
+    return $row['name'] . ' ' . cost_month_name($row['month']) . ' ' . cost_money($row['amount']);
+};
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $action = $post('action');
+    if ($action === 'save') {
+        $old = $post('id') !== '' ? $item($post('id')) : null;
+        if ($post('id') !== '' && !$old) {
+            $done('Rekod tidak dijumpai.', 'error');
+        }
+        $date = cost_parse_date($post('date'));
+        $category = mb_substr($post('category'), 0, 40);
+        $name = mb_substr($post('name'), 0, 80);
+        $amount = cost_parse_amount($post('amount'));
+        if (!$date || $category === '' || $name === '' || $amount === false) {
+            $done('Isi tarikh bil, kategori, nama bil dan jumlah yang sah.', 'error');
+        }
+        $month = substr($date, 0, 7);
+        $account = mb_substr($post('account'), 0, 60);
+        if ($account === '') {
+            $last = rbac_query($hubung, "SELECT account FROM cost_items WHERE owner_id = ? AND name = ? AND account <> '' ORDER BY month DESC LIMIT 1", 'is', $owner, $name);
+            $account = $last[0]['account'] ?? '';
+        }
+        // Bil dan bulan yang sama: kemas kini baris sedia ada, bukan tambah berganda
+        $same = rbac_query($hubung, 'SELECT * FROM cost_items WHERE owner_id = ? AND month = ? AND category = ? AND name = ?', 'isss', $owner, $month, $category, $name)[0] ?? null;
+        if ($old && $same && (int) $same['id'] !== (int) $old['id']) {
+            $done('Sudah ada bil dengan nama yang sama untuk bulan itu.', 'error');
+        }
+        $target = $old ?: $same;
+        $paid = $post('paid') === '1' ? 1 : 0;
+        $paidOn = $paid ? ($target && $target['paid'] ? $target['paid_on'] : date('Y-m-d')) : null;
+        $due = cost_parse_date($post('due'));
+        if ($target) {
+            rbac_query($hubung, 'UPDATE cost_items SET month = ?, category = ?, name = ?, account = ?, amount = ?, due = ?, paid = ?, paid_on = ? WHERE id = ? AND owner_id = ?', 'ssssssisii', $month, $category, $name, $account, $amount, $due, $paid, $paidOn, (int) $target['id'], $owner);
+        } else {
+            rbac_query($hubung, 'INSERT INTO cost_items (owner_id, month, category, name, account, amount, due, paid, paid_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', 'issssssis', $owner, $month, $category, $name, $account, $amount, $due, $paid, $paidOn);
+        }
+        cost_log($hubung, $owner, $target ? 'Kemaskini bil' : 'Tambah bil', $label(['name' => $name, 'month' => $month, 'amount' => $amount]) . ($paid ? ' (Dah Bayar)' : ' (Belum)'));
+        $done($target ? 'Bil dikemaskini.' : 'Bil ditambah.');
+    }
+    if (in_array($action, ['pay', 'unpay', 'delete'], true)) {
+        $row = $item($post('id'));
+        if (!$row) {
+            $done('Rekod tidak dijumpai.', 'error');
+        }
+        if ($action === 'delete') {
+            rbac_query($hubung, 'DELETE FROM cost_receipts WHERE item_id = ? AND owner_id = ?', 'ii', (int) $row['id'], $owner);
+            rbac_query($hubung, 'DELETE FROM cost_items WHERE id = ? AND owner_id = ?', 'ii', (int) $row['id'], $owner);
+            cost_log($hubung, $owner, 'Padam bil', $label($row));
+            $done('Bil dipadam.');
+        }
+        if ($action === 'unpay') {
+            rbac_query($hubung, 'UPDATE cost_items SET paid = 0, paid_on = NULL WHERE id = ? AND owner_id = ?', 'ii', (int) $row['id'], $owner);
+            cost_log($hubung, $owner, 'Tanda belum bayar', $label($row));
+            $done('Ditanda belum bayar.');
+        }
+        if ($row['amount'] === null) {
+            $done('Isi jumlah bil dahulu sebelum tanda dah bayar.', 'error');
+        }
+        $paidOn = cost_parse_date($post('paid_on')) ?: date('Y-m-d');
+        rbac_query($hubung, 'UPDATE cost_items SET paid = 1, paid_on = ? WHERE id = ? AND owner_id = ?', 'sii', $paidOn, (int) $row['id'], $owner);
+        // Resit (pilihan): disimpan dalam database, bukan dalam folder yang boleh dibuka sesiapa
+        $note = '';
+        $file = $_FILES['receipt'] ?? null;
+        if ($file && $file['error'] !== UPLOAD_ERR_NO_FILE) {
+            $info = $file['error'] === UPLOAD_ERR_OK && $file['size'] <= 2 * 1048576 ? @getimagesize($file['tmp_name']) : false;
+            if ($info && in_array($info['mime'], ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                rbac_query($hubung, 'REPLACE INTO cost_receipts (item_id, owner_id, mime, data) VALUES (?, ?, ?, ?)', 'iiss', (int) $row['id'], $owner, $info['mime'], file_get_contents($file['tmp_name']));
+            } else {
+                $note = ' Resit tidak disimpan: guna gambar JPG/PNG/WebP bawah 2MB.';
+            }
+        }
+        cost_log($hubung, $owner, 'Dah bayar', $label($row));
+        $done('Ditanda dah bayar.' . $note, $note === '' ? 'success' : 'warning');
+    }
+    if ($action === 'rule') {
+        $category = mb_substr($post('category'), 0, 40);
+        $name = mb_substr($post('name'), 0, 80);
+        $amount = cost_parse_amount($post('amount'));
+        $day = (int) $post('due_day');
+        if ($category === '' || $name === '' || $amount === false || $day < 0 || $day > 31) {
+            $done('Isi kategori dan nama bil; hari due antara 1 dan 31.', 'error');
+        }
+        $rule = ['category' => $category, 'name' => $name, 'account' => mb_substr($post('account'), 0, 60), 'amount' => $amount, 'due_day' => $day ?: null];
+        rbac_query($hubung, 'INSERT INTO cost_recurring (owner_id, category, name, account, amount, due_day, made_month) VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE account = VALUES(account), amount = VALUES(amount), due_day = VALUES(due_day)', 'issssis', $owner, $category, $name, $rule['account'], $amount, $rule['due_day'], date('Y-m'));
+        cost_insert_blank($hubung, $owner, date('Y-m'), $rule);
+        cost_log($hubung, $owner, 'Simpan bil berulang', "$name ($category)");
+        $done('Bil berulang disimpan. Ia akan muncul setiap bulan.');
+    }
+    if ($action === 'rule_delete') {
+        $rule = rbac_query($hubung, 'SELECT * FROM cost_recurring WHERE id = ? AND owner_id = ?', 'ii', (int) $post('id'), $owner)[0] ?? null;
+        if ($rule) {
+            rbac_query($hubung, 'DELETE FROM cost_recurring WHERE id = ? AND owner_id = ?', 'ii', (int) $rule['id'], $owner);
+            cost_log($hubung, $owner, 'Padam bil berulang', $rule['name']);
+        }
+        $done('Bil berulang dibuang. Rekod sedia ada kekal.');
+    }
+    if ($action === 'budget') {
+        $category = mb_substr($post('category'), 0, 40);
+        $amount = cost_parse_amount($post('amount'));
+        if ($category === '' || $amount === false) {
+            $done('Isi kategori dan jumlah yang sah.', 'error');
+        }
+        if ($amount === null) {
+            rbac_query($hubung, 'DELETE FROM cost_budget WHERE owner_id = ? AND category = ?', 'is', $owner, $category);
+        } else {
+            rbac_query($hubung, 'REPLACE INTO cost_budget (owner_id, category, amount) VALUES (?, ?, ?)', 'iss', $owner, $category, $amount);
+        }
+        cost_log($hubung, $owner, 'Tetapkan bajet', "$category " . cost_money($amount));
+        $done('Bajet disimpan.');
+    }
+    if ($action === 'import') {
+        $added = $exists = $bad = 0;
+        foreach (array_slice(preg_split('/\r\n|\r|\n/', (string) ($_POST['rows'] ?? '')), 0, 2000) as $text) {
+            if (trim($text) === '' || stripos(trim($text), 'Bulan') === 0) {
+                continue;
+            }
+            $row = cost_parse_row($text);
+            if (!$row) {
+                $bad++;
+                continue;
+            }
+            // Rekod sedia ada tidak ditimpa, jadi selamat untuk paste dua kali
+            if (rbac_query($hubung, 'SELECT 1 FROM cost_items WHERE owner_id = ? AND month = ? AND category = ? AND name = ?', 'isss', $owner, $row['month'], $row['category'], $row['name'])) {
+                $exists++;
+                continue;
+            }
+            rbac_query($hubung, 'INSERT INTO cost_items (owner_id, month, category, name, account, amount, due, paid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', 'issssssi', $owner, $row['month'], $row['category'], $row['name'], $row['account'], $row['amount'], $row['due'], $row['paid']);
+            $added++;
+        }
+        $result = "Import: $added ditambah, $exists sudah wujud, $bad tidak difahami.";
+        cost_log($hubung, $owner, 'Import', $result);
+        $done($result, $bad ? 'warning' : 'success');
+    }
+    $done('Tindakan tidak dikenali.', 'error');
+}
+
+$categories = cost_categories($hubung, $owner);
+$months = array_column(rbac_query($hubung, 'SELECT DISTINCT month FROM cost_items WHERE owner_id = ? ORDER BY month DESC', 'i', $owner), 'month');
+$rules = rbac_query($hubung, 'SELECT * FROM cost_recurring WHERE owner_id = ? ORDER BY category, name', 'i', $owner);
+$budgets = rbac_query($hubung, 'SELECT * FROM cost_budget WHERE owner_id = ? ORDER BY category', 'i', $owner);
+$names = array_column(rbac_query($hubung, 'SELECT DISTINCT name FROM cost_items WHERE owner_id = ? ORDER BY name', 'i', $owner), 'name');
+$month = in_array($_GET['month'] ?? '', $months, true) ? $_GET['month'] : '';
+$status = in_array($_GET['status'] ?? '', ['paid', 'unpaid'], true) ? $_GET['status'] : '';
+
+cost_start('List', 'Semua bil anda. Tekan nama bil untuk edit.');
+$modal = function ($id, $title, $body, $footer, $extra = '') {
+    echo '<div class="modal fade" id="' . $id . '" tabindex="-1" role="dialog"><div class="modal-dialog"><form method="post" action="cost_list.php" class="modal-content" ' . $extra . '>' . csrf_field()
+        . '<div class="modal-header"><button type="button" class="close" data-dismiss="modal">&times;</button><h4 class="modal-title">' . $title . '</h4></div><div class="modal-body">' . $body . '</div><div class="modal-footer">' . $footer . '</div></form></div></div>';
+};
+$group = function ($text, $input) {
+    return '<div class="form-group"><label>' . $text . '</label>' . $input . '</div>';
+};
+$input = function ($name, $type = 'text', $extra = '') {
+    return '<input class="form-control" type="' . $type . '" name="' . $name . '" ' . $extra . '>';
+};
+$close = '<button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>';
+?>
+<div class="card">
+  <div class="title-w-btn" style="flex-wrap:wrap">
+    <button type="button" class="btn btn-primary" id="addBill"><i class="fa fa-plus"></i> Tambah bil</button>
+    <div>
+      <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#rules">Bil berulang</button>
+      <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#budget">Bajet</button>
+      <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#import">Import</button>
+    </div>
+  </div>
+  <form method="get" class="filters">
+    <?php echo cost_select('month', ['' => 'Semua bulan'] + ($months ? array_combine($months, array_map('cost_month_name', $months)) : []), $month, 'aria-label="Bulan" style="width:auto;flex:1" onchange="this.form.submit()"');
+    echo cost_select('status', ['' => 'Semua status', 'unpaid' => 'Belum', 'paid' => 'Dah Bayar'], $status, 'aria-label="Status" style="width:auto;flex:1" onchange="this.form.submit()"'); ?>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped table-condensed table-hover cost-table" id="costTable" width="100%">
+      <thead><tr><th>Bulan</th><th>Bil</th><th>Jumlah</th><th>Status</th></tr></thead><tbody></tbody>
+    </table>
+  </div>
+</div>
+<datalist id="categoryList"><?php foreach ($categories as $name) { echo '<option value="' . eh($name) . '">'; } ?></datalist>
+<datalist id="nameList"><?php foreach ($names as $name) { echo '<option value="' . eh($name) . '">'; } ?></datalist>
+<?php
+$category = $input('category', 'text', 'list="categoryList" maxlength="40" required');
+$name = $input('name', 'text', 'list="nameList" maxlength="80" required');
+$modal('billModal', 'Bil', '<button class="sr-only" name="action" value="save" tabindex="-1">Simpan</button><input type="hidden" name="id">'
+    . $group('Tarikh bil (tentukan bulan)', $input('date', 'date', 'required')) . $group('Kategori', $category) . $group('Nama bil', $name)
+    . $group('No akaun (kosong = guna yang lama)', $input('account', 'text', 'maxlength="60"')) . $group('Jumlah (RM)', $input('amount', 'number', 'step="0.01" min="0" inputmode="decimal"'))
+    . $group('Due date', $input('due', 'date')) . $group('Status', cost_select('paid', ['0' => 'Belum', '1' => 'Dah Bayar'], '0'))
+    . '<p id="receiptLink"></p>',
+    '<button class="btn btn-danger pull-left" name="action" value="delete" formnovalidate data-confirm="Padam bil ini?">Padam</button>' . $close . '<button class="btn btn-primary" name="action" value="save">Simpan</button>');
+$modal('payModal', 'Dah bayar', '<input type="hidden" name="id"><p id="payName"></p>' . $group('Tarikh bayar', $input('paid_on', 'date', 'required'))
+    . $group('Gambar resit (pilihan, bawah 2MB)', $input('receipt', 'file', 'accept="image/jpeg,image/png,image/webp"')),
+    $close . '<button class="btn btn-success" name="action" value="pay">Sahkan</button>', 'enctype="multipart/form-data"');
+
+$list = '';
+foreach ($rules as $rule) {
+    $list .= '<div class="row-line"><div class="grow">' . eh($rule['name']) . '<small>' . eh($rule['category'] . ($rule['due_day'] ? ' · due ' . $rule['due_day'] . 'hb' : '') . ($rule['amount'] !== null ? ' · ' . cost_money($rule['amount']) : '')) . '</small></div>'
+        . '<button class="btn btn-default btn-sm" name="id" value="' . (int) $rule['id'] . '" formnovalidate onclick="this.form.elements.action.value=\'rule_delete\'">Buang</button></div>';
+}
+$modal('rules', 'Bil berulang', '<input type="hidden" name="action" value="rule"><button class="sr-only" tabindex="-1">Simpan</button>' . $list . '<p class="hint" style="margin-top:12px">Tambah, atau isi nama yang sama untuk kemas kini. Jumlah kosong = isi setiap bulan.</p>'
+    . $group('Kategori', $category) . $group('Nama bil', $name) . $group('No akaun', $input('account', 'text', 'maxlength="60"'))
+    . $group('Jumlah tetap (RM, pilihan)', $input('amount', 'number', 'step="0.01" min="0"')) . $group('Hari due setiap bulan (pilihan)', $input('due_day', 'number', 'min="1" max="31"')),
+    $close . '<button class="btn btn-primary">Simpan</button>');
+
+$list = '';
+foreach ($budgets as $row) {
+    $list .= '<div class="row-line"><div class="grow">' . eh($row['category']) . '</div><b>' . cost_money($row['amount']) . '</b></div>';
+}
+$modal('budget', 'Bajet bulanan', $list . '<p class="hint" style="margin-top:12px">Kosongkan jumlah untuk buang bajet.</p>' . $group('Kategori', $category) . $group('Had sebulan (RM)', $input('amount', 'number', 'step="0.01" min="0"')),
+    $close . '<button class="btn btn-primary" name="action" value="budget">Simpan</button>');
+$modal('import', 'Import dari Google Sheets', '<p class="hint">Buka tab Rekod, pilih baris data (Bulan hingga Status), Copy, kemudian Paste di bawah. Rekod yang sudah wujud tidak ditimpa.</p>'
+    . '<textarea class="form-control" name="rows" rows="8" required placeholder="2026-12 Dis, Rumah, TM, no akaun, 95.00, , Dah Bayar"></textarea>',
+    $close . '<button class="btn btn-primary" name="action" value="import">Import</button>');
+
+$query = http_build_query(['month' => $month, 'status' => $status]);
+ob_start();
+echo cost_table_script('#costTable', 'cost_list_datatable.php?' . $query, [[0, 'desc']]);
+?>
+<script>
+$(function () {
+  var today = <?php echo json_encode(date('Y-m-d')); ?>;
+  function fill(modal, values) {
+    var form = modal.find('form')[0];
+    form.reset();
+    Object.keys(values).forEach(function (key) { form.elements[key].value = values[key]; });
+    modal.find('select').trigger('change.select2');
+    modal.modal('show');
+  }
+  $('#addBill').on('click', function () {
+    fill($('#billModal'), { id: '', date: today });
+    $('#billModal button[value=delete]').hide();
+    $('#receiptLink').empty();
+  });
+  $('#costTable').on('click', '.open-bill', function (event) {
+    event.preventDefault();
+    var bill = JSON.parse(this.dataset.bill), link = bill.receipt;
+    delete bill.receipt;
+    fill($('#billModal'), bill);
+    $('#billModal button[value=delete]').show();
+    $('#receiptLink').empty();
+    if (link) $('<a target="_blank">Lihat resit</a>').attr('href', link).appendTo('#receiptLink');
+  });
+  $('#costTable').on('click', '.pay-bill', function () {
+    fill($('#payModal'), { id: this.dataset.id, paid_on: today });
+    $('#payName').text(this.dataset.name);
+  });
+});
+</script>
+<?php
+shell_end(ob_get_clean());

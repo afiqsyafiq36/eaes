@@ -27,8 +27,16 @@ const EAES_USER_PERMISSIONS = [
     'lecturer.analysis' => 'Analisis & laporan (site sendiri)',
     'lecturer.students' => 'Lihat rekod pelajar',
 ];
+// Cost & Budget: satu permission bagi setiap menu. Tiada position lalai yang mendapatnya kecuali System Engineer.
+const EAES_COST_PERMISSIONS = [
+    'cost.overview' => 'Overview',
+    'cost.list' => 'List',
+    'cost.report' => 'Report',
+    'cost.logs' => 'Logs',
+];
+
 // Semua akaun boleh dibuka atau ditutup untuk setiap permission
-const EAES_ALL_PERMISSIONS = EAES_PERMISSIONS + EAES_USER_PERMISSIONS;
+const EAES_ALL_PERMISSIONS = EAES_PERMISSIONS + EAES_USER_PERMISSIONS + EAES_COST_PERMISSIONS;
 
 // Modul untuk paparan Access Control: tajuk, ikon, permission
 const EAES_MODULES = [
@@ -39,6 +47,7 @@ const EAES_MODULES = [
     ['Pengguna', 'fa-users', ['user.view', 'user.manage', 'user.reset', 'user.delete']],
     ['Kursus', 'fa-book', ['course.view', 'course.manage']],
     ['Overview & Pejabat Maya', 'fa-building', ['office.view']],
+    ['Cost & Budget', 'fa-money', ['cost.overview', 'cost.list', 'cost.report', 'cost.logs']],
     ['Pentadbiran', 'fa-lock', ['admin.manage', 'log.view']],
 ];
 const EAES_USER_PAGES = [
@@ -50,6 +59,8 @@ const EAES_DEFAULT_POSITION = [1 => 'student', 2 => 'lecturer', 3 => 'super'];
 
 // Page admin yang memerlukan permission (page lain terbuka kepada semua admin)
 const EAES_PAGE_PERMISSION = [
+    'cost_overview' => 'cost.overview', 'cost_list' => 'cost.list', 'cost_list_datatable' => 'cost.list', 'cost_receipt' => 'cost.list',
+    'cost_report' => 'cost.report', 'cost_logs' => 'cost.logs', 'cost_logs_datatable' => 'cost.logs',
     'detailuser' => 'user.view', 'fetch_user' => 'user.view',
     'addPelajar' => 'user.manage', 'addPensyarah' => 'user.manage', 'tambahPelajar' => 'user.manage',
     'tambahPensyarah' => 'user.manage', 'edituser' => 'user.manage', 'simpaneditadmin2' => 'user.manage',
@@ -140,7 +151,7 @@ function rbac_setup($db)
 function rbac_position_permissions($db, $position)
 {
     if ($position['code'] === 'engineer') {
-        return array_merge(array_keys(EAES_PERMISSIONS), EAES_ENGINEER_ONLY);
+        return array_merge(array_keys(EAES_PERMISSIONS), array_keys(EAES_COST_PERMISSIONS), EAES_ENGINEER_ONLY);
     }
     return array_column(rbac_query($db, 'SELECT permission FROM position_permissions WHERE position_id = ?', 'i', (int) $position['id']), 'permission');
 }
@@ -195,7 +206,8 @@ function eaes_can($permission)
 function rbac_grantable($db)
 {
     $mine = rbac_permissions($db);
-    $grant = array_merge($mine, ['form.entrance', 'form.exit', 'record.own']);
+    // Cost & Budget boleh diberi kepada sesiapa: setiap akaun hanya nampak rekodnya sendiri
+    $grant = array_merge($mine, ['form.entrance', 'form.exit', 'record.own'], array_keys(EAES_COST_PERMISSIONS));
     if (in_array('survey.view', $mine, true)) {
         $grant[] = 'lecturer.analysis';
     }

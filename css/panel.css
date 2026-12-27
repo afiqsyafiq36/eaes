@@ -88,3 +88,5 @@ a.chip.active{background:var(--brand);color:#fff}
 #positionTable a{color:var(--brand)}
 .dataTables_wrapper .dataTables_length .select2-container{width:92px!important}
 @media(max-width:767px){#positionTable th{font-size:10px;letter-spacing:0;padding-right:14px}#positionTable th:after{right:2px!important}}
+.cost-table th,.cost-table td{padding:8px 5px!important;font-size:13px}
+.cost-table a{color:var(--brand);font-weight:700}
