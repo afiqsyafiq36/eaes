@@ -51,6 +51,14 @@
             minimumResultsForSearch: tags ? 0 : 8,
             dropdownParent: modal.length ? (group.length ? group : modal) : $(document.body)
           });
+          // Select2 mengunci scroll semua elemen induk semasa dropdown terbuka, jadi modal nampak
+          // tersekat di telefon. Lepaskan kunci itu; dropdown ada dalam form-group dan ikut scroll sekali.
+          if (modal.length) {
+            $(this).on('select2:open', function () {
+              var select = this;
+              setTimeout(function () { $(select).next('.select2').parents().off('scroll.select2'); }, 0);
+            });
+          }
         });
       });
     };
