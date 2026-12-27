@@ -71,3 +71,7 @@ textarea.form-control,select[multiple].form-control{height:auto}
 .select2-container--default.select2-container--open .select2-dropdown--below{margin-top:6px;border-top:1px solid #d6dcea;border-radius:10px}
 .select2-container--default.select2-container--open .select2-dropdown--above{margin-top:-6px;border-bottom:1px solid #d6dcea;border-radius:10px}
 .form-group{position:relative}
+/* Datepicker */
+.datepicker.datepicker-dropdown{border-radius:12px;z-index:1100!important;padding:8px}
+.datepicker table tr td,.datepicker table tr th{width:36px;height:36px;border-radius:8px}
+.datepicker table tr td.active,.datepicker table tr td.active:hover{background:var(--brand)!important;text-shadow:none}

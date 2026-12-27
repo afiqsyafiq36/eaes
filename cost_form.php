@@ -100,14 +100,15 @@ echo '<label for="category">Kategori</label>' . cost_select('category', ['' => '
 $input('Nama bil', 'name', 'text', 'required maxlength="80"');
 $input('Jumlah (RM)', 'amount', 'number', 'required step="0.01" min="0" inputmode="decimal"');
 // Lalai hari ini (masa Malaysia), boleh ditukar
-echo '<label for="date">Tarikh bil</label><input id="date" type="date" name="date" value="' . eh($field('date') ?: date('Y-m-d')) . '" required>';
-$input('Due date (pilihan)', 'due', 'date', '');
+echo '<label for="date">Tarikh bil</label><input id="date" type="text" name="date" value="' . eh($field('date') ?: date('d/m/Y')) . '" required ' . COST_DATE_ATTR . '>';
+$input('Due date (pilihan)', 'due', 'text', COST_DATE_ATTR);
 $input('Nota (pilihan)', 'note', 'text', 'maxlength="255"');
 echo '<div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>';
 turnstile_widget();
 echo '<button type="submit" class="btn">Hantar</button></form>';
 // Dropdown sama gaya dengan sistem (Select2)
 $assets = './adminlte/bower_components/';
-echo '<link rel="stylesheet" href="' . $assets . 'select2/dist/css/select2.min.css"><script src="' . $assets . 'jquery/dist/jquery.min.js"></script><script src="' . $assets . 'select2/dist/js/select2.min.js"></script>'
-    . '<script>$(".auth-card select").each(function () { var tags = this.dataset.tags === "1"; $(this).select2({ width: "100%", tags: tags, minimumResultsForSearch: tags ? 0 : 8, dropdownParent: $(".auth-card") }); });</script>';
+echo '<link rel="stylesheet" href="' . $assets . 'bootstrap-datepicker/dist/css/bootstrap-datepicker.standalone.min.css"><link rel="stylesheet" href="' . $assets . 'select2/dist/css/select2.min.css"><script src="' . $assets . 'jquery/dist/jquery.min.js"></script><script src="' . $assets . 'select2/dist/js/select2.min.js"></script>'
+    . '<script>$(".auth-card select").each(function () { var tags = this.dataset.tags === "1"; $(this).select2({ width: "100%", tags: tags, minimumResultsForSearch: tags ? 0 : 8, dropdownParent: $(".auth-card") }); });</script>'
+    . '<script src="' . $assets . 'bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script><script src="js/cost-date.js?v=' . filemtime(__DIR__ . '/js/cost-date.js') . '"></script>';
 auth_end();

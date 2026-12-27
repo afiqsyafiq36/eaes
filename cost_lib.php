@@ -74,6 +74,14 @@ function cost_date($value)
     return $value ? date('j/n/Y', strtotime($value)) : '';
 }
 
+// Atribut medan tarikh (hari/bulan/tahun); inputmode none supaya papan kekunci telefon tidak muncul
+const COST_DATE_ATTR = 'data-date inputmode="none" autocomplete="off" placeholder="hh/bb/tttt" pattern="\\d{1,2}/\\d{1,2}/\\d{4}"';
+
+function cost_date_input($value)
+{
+    return $value ? date('d/m/Y', strtotime($value)) : '';
+}
+
 function cost_due_date($month, $day)
 {
     if (!$day) {

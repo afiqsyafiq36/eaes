@@ -222,12 +222,12 @@ $pickList = function ($name, $options, $placeholder) {
 $category = $pickList('category', $categories, 'Pilih atau taip kategori');
 $name = $pickList('name', $names, 'Pilih atau taip nama bil');
 $modal('billModal', 'Bil', '<button class="sr-only" name="action" value="save" tabindex="-1">Simpan</button><input type="hidden" name="id">'
-    . $group('System site', cost_select('site', [0 => 'Tiada site'] + $sites, 0)) . $group('Tarikh bil (tentukan bulan)', $input('date', 'date', 'required')) . $group('Kategori', $category) . $group('Nama bil', $name)
+    . $group('System site', cost_select('site', [0 => 'Tiada site'] + $sites, 0)) . $group('Tarikh bil (tentukan bulan)', $input('date', 'text', 'required ' . COST_DATE_ATTR)) . $group('Kategori', $category) . $group('Nama bil', $name)
     . $group('No akaun (kosong = guna yang lama)', $input('account', 'text', 'maxlength="60"')) . $group('Jumlah (RM)', $input('amount', 'number', 'step="0.01" min="0" inputmode="decimal"'))
-    . $group('Due date', $input('due', 'date')) . $group('Status', cost_select('paid', ['0' => 'Belum', '1' => 'Dah Bayar'], '0'))
+    . $group('Due date', $input('due', 'text', COST_DATE_ATTR)) . $group('Status', cost_select('paid', ['0' => 'Belum', '1' => 'Dah Bayar'], '0'))
     . '<p id="receiptLink"></p>',
     '<button class="btn btn-danger pull-left" name="action" value="delete" formnovalidate data-confirm="Padam bil ini?">Padam</button>' . $close . '<button class="btn btn-primary" name="action" value="save">Simpan</button>');
-$modal('payModal', 'Dah bayar', '<input type="hidden" name="id"><p id="payName"></p>' . $group('Tarikh bayar', $input('paid_on', 'date', 'required'))
+$modal('payModal', 'Dah bayar', '<input type="hidden" name="id"><p id="payName"></p>' . $group('Tarikh bayar', $input('paid_on', 'text', 'required ' . COST_DATE_ATTR))
     . $group('Gambar resit (pilihan, bawah 2MB)', $input('receipt', 'file', 'accept="image/jpeg,image/png,image/webp"')),
     $close . '<button class="btn btn-success" name="action" value="pay">Sahkan</button>', 'enctype="multipart/form-data"');
 
@@ -277,12 +277,14 @@ $modal('external', 'External Form', '<input type="hidden" name="action" value="l
 
 $query = http_build_query(['month' => $month, 'status' => $status]);
 ob_start();
+echo '<link rel="stylesheet" href="./adminlte/bower_components/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css">';
+echo '<script src="./adminlte/bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script><script src="js/cost-date.js?v=' . filemtime(__DIR__ . '/js/cost-date.js') . '"></script>';
 echo '<script src="js/qrcode.js"></script>';
 echo cost_table_script('#costTable', 'cost_list_datatable.php?' . $query, [[0, 'desc']]);
 ?>
 <script>
 $(function () {
-  var today = <?php echo json_encode(date('Y-m-d')); ?>;
+  var today = <?php echo json_encode(date('d/m/Y')); ?>;
   function fill(modal, values) {
     var form = modal.find('form')[0];
     form.reset();
@@ -294,6 +296,7 @@ $(function () {
       }
       field.value = values[key];
     });
+    form.querySelectorAll('input[data-date]').forEach(function (input) { $(input).datepicker('update'); });
     modal.find('select').trigger('change.select2');
     modal.modal('show');
   }

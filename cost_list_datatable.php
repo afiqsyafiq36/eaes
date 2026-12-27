@@ -30,8 +30,8 @@ $rows = rbac_query($hubung, "SELECT i.*, r.item_id AS receipt FROM cost_items i 
 $siteNames = site_names($hubung);
 $data = [];
 foreach ($rows as $row) {
-    $bill = ['id' => (int) $row['id'], 'site' => (string) $row['site_id'], 'date' => $row['month'] . '-01', 'category' => $row['category'], 'name' => $row['name'], 'account' => $row['account'],
-        'amount' => (string) $row['amount'], 'due' => (string) $row['due'], 'paid' => (string) $row['paid'], 'receipt' => $row['receipt'] ? 'cost_receipt.php?id=' . (int) $row['id'] : ''];
+    $bill = ['id' => (int) $row['id'], 'site' => (string) $row['site_id'], 'date' => cost_date_input($row['month'] . '-01'), 'category' => $row['category'], 'name' => $row['name'], 'account' => $row['account'],
+        'amount' => (string) $row['amount'], 'due' => cost_date_input($row['due']), 'paid' => (string) $row['paid'], 'receipt' => $row['receipt'] ? 'cost_receipt.php?id=' . (int) $row['id'] : ''];
     $name = '<a href="#" class="open-bill" data-bill="' . eh(json_encode($bill)) . '">' . eh($row['name']) . '</a><small class="text-muted" style="display:block">' . eh($row['category']) . (isset($siteNames[(int) $row['site_id']]) ? ' · ' . eh($siteNames[(int) $row['site_id']]) : '') . ($row['due'] ? ' · due ' . eh(cost_date($row['due'])) : '') . '</small>';
     $state = $row['paid']
         ? '<span class="label label-success" title="' . eh(cost_date($row['paid_on'])) . '">Dah Bayar</span>'
