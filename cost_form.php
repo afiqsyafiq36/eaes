@@ -99,7 +99,8 @@ $choices = array_unique(array_filter(['Rumah', 'Personal', mb_substr($field('cat
 echo '<label for="category">Kategori</label>' . cost_select('category', ['' => 'Pilih atau taip kategori'] + array_combine($choices, $choices), $field('category'), 'id="category" data-tags="1" required');
 $input('Nama bil', 'name', 'text', 'required maxlength="80"');
 $input('Jumlah (RM)', 'amount', 'number', 'required step="0.01" min="0" inputmode="decimal"');
-$input('Tarikh bil', 'date', 'date');
+// Lalai hari ini (masa Malaysia), boleh ditukar
+echo '<label for="date">Tarikh bil</label><input id="date" type="date" name="date" value="' . eh($field('date') ?: date('Y-m-d')) . '" required>';
 $input('Due date (pilihan)', 'due', 'date', '');
 $input('Nota (pilihan)', 'note', 'text', 'maxlength="255"');
 echo '<div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>';
