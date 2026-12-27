@@ -36,6 +36,21 @@ if (!empty($_SESSION['role']) && isset($hubung)) {
     if ($hide) {
         echo '<style>' . implode(',', $hide) . '{display:none!important}</style>';
     }
+    // Loceng notifikasi di sebelah kiri gambar profil, dan bilangan permohonan pada menu Access Control
+    require_once __DIR__ . '/notif_lib.php';
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP;
+    $tabs = rbac_tabs();
+    echo '<script>document.addEventListener("DOMContentLoaded",function(){'
+        . 'var menu=document.querySelector(".main-header .navbar-custom-menu > ul");'
+        . 'if(!menu)return;'
+        . 'menu.insertAdjacentHTML("afterbegin",' . json_encode(notif_bell($hubung), $flags) . ');'
+        . 'var waiting=' . (int) notif_waiting($hubung) . ',link=document.querySelector(' . json_encode('.sidebar-menu a[href="' . ($tabs[0][0] ?? '') . '"]', $flags) . ');'
+        . 'if(waiting&&link)link.insertAdjacentHTML("beforeend",\'<small class="menu-count">\'+waiting+"</small>");'
+        . 'menu.querySelector(".notif > a").addEventListener("click",function(){'
+        . 'var badge=this.querySelector(".notif-count"),fresh=badge?+badge.dataset.fresh:0;if(!fresh)return;'
+        . 'fetch("notif_seen.php",{method:"POST",credentials:"same-origin",headers:{"X-CSRF-Token":' . json_encode(csrf_token()) . '}});'
+        . 'var left=(parseInt(badge.textContent,10)||0)-fresh;badge.dataset.fresh=0;if(left>0)badge.textContent=left;else badge.remove();'
+        . '});});</script>';
     // Dropdown tukar site jika ada lebih daripada satu
     $sites = site_names($hubung);
     $mine = site_allowed($hubung);
