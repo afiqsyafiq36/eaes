@@ -1,7 +1,7 @@
 <?php
 function visitor($record) {
   global $hubung;
-  include "sambung.php";
+  require_once __DIR__ . "/sambung.php";
   $db_table = "visitor";
   $counter_page = "access_page";
   $counter_field = "access_counter";
