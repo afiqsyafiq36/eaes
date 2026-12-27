@@ -6,7 +6,7 @@ require_once __DIR__ . '/sambung.php';
 require_once __DIR__ . '/cost_lib.php';
 $owner = cost_begin($hubung);
 
-$months = array_column(rbac_query($hubung, 'SELECT DISTINCT month FROM cost_items WHERE owner_id = ? ORDER BY month DESC', 'i', $owner), 'month');
+$months = array_column(rbac_query($hubung, 'SELECT DISTINCT month FROM cost_items WHERE ' . cost_scope($hubung, $owner) . ' AND id > ? ORDER BY month DESC', 'i', 0), 'month');
 $months = $months ?: [date('Y-m')];
 $month = in_array($_GET['month'] ?? '', $months, true) ? $_GET['month'] : (in_array(date('Y-m'), $months, true) ? date('Y-m') : $months[0]);
 $categories = cost_categories($hubung, $owner);
@@ -19,10 +19,10 @@ $pick = function ($rows) use ($category) {
         return $row['category'] === $category;
     }));
 };
-$all = rbac_query($hubung, 'SELECT * FROM cost_items WHERE owner_id = ? AND month = ? ORDER BY category, id', 'is', $owner, $month);
+$all = rbac_query($hubung, 'SELECT * FROM cost_items WHERE ' . cost_scope($hubung, $owner) . ' AND month = ? ORDER BY category, id', 's', $month);
 $rows = $pick($all);
 // Tunggakan: bil bulan-bulan sebelumnya yang belum dibayar (tidak termasuk bulan dipilih, jadi tidak dikira dua kali)
-$arrears = $pick(rbac_query($hubung, 'SELECT * FROM cost_items WHERE owner_id = ? AND month < ? AND paid = 0 AND amount IS NOT NULL ORDER BY month, id', 'is', $owner, $month));
+$arrears = $pick(rbac_query($hubung, 'SELECT * FROM cost_items WHERE ' . cost_scope($hubung, $owner) . ' AND month < ? AND paid = 0 AND amount IS NOT NULL ORDER BY month, id', 's', $month));
 $sum = function ($list) {
     return array_sum(array_column($list, 'amount'));
 };
@@ -63,13 +63,13 @@ if ($split > 1) {
 }
 
 // Bil belum bayar yang lewat atau due dalam 7 hari
-$soon = rbac_query($hubung, 'SELECT * FROM cost_items WHERE owner_id = ? AND paid = 0 AND due IS NOT NULL AND due <= ? ORDER BY due LIMIT 20', 'is', $owner, date('Y-m-d', strtotime('+7 days')));
+$soon = rbac_query($hubung, 'SELECT * FROM cost_items WHERE ' . cost_scope($hubung, $owner) . ' AND paid = 0 AND due IS NOT NULL AND due <= ? ORDER BY due LIMIT 20', 's', date('Y-m-d', strtotime('+7 days')));
 $budgets = [];
 foreach (rbac_query($hubung, 'SELECT category, amount FROM cost_budget WHERE owner_id = ?', 'i', $owner) as $row) {
     $budgets[$row['category']] = (float) $row['amount'];
 }
 
-cost_start('Overview', 'Bil bulan ini, tunggakan dan bajet. Hanya anda yang nampak rekod ini.');
+cost_start('Overview', 'Bil bulan ini, tunggakan dan bajet. Rekod anda dan rekod system site yang anda ada akses.');
 echo '<form class="card filters" method="get">';
 echo cost_select('month', array_combine($months, array_map('cost_month_name', $months)), $month, 'aria-label="Bulan" style="flex:1 1 130px;width:auto" onchange="this.form.submit()"');
 echo cost_select('category', ['' => 'Semua kategori'] + array_combine($categories, $categories), $category, 'aria-label="Kategori" style="flex:1 1 130px;width:auto" onchange="this.form.submit()"');

@@ -1,6 +1,6 @@
 <?php
 /**
- * Cost & Budget. Setiap rekod milik satu akaun (owner_id): semua query mesti ditapis ikut pemilik,
+ * Cost & Budget. Setiap rekod milik satu akaun (owner_id): paparan guna cost_scope(), perubahan ditapis ikut pemilik,
  * supaya pengguna lain (termasuk admin) tidak nampak bil orang lain dalam sistem.
  */
 require_once __DIR__ . '/shell.php';
@@ -52,6 +52,15 @@ function cost_sites($db, $owner)
     }
     $own = site_of_account($db, $owner);
     return $own ? array_intersect_key($names, array_flip($own)) : $names;
+}
+
+// Syarat untuk PAPARAN: rekod sendiri, serta rekod orang lain dalam system site yang boleh diakses.
+// Rekod tanpa site kekal peribadi. Tambah, ubah, bayar dan padam masih ditapis ikut pemilik sahaja.
+function cost_scope($db, $owner, $prefix = '')
+{
+    $ids = array_map('intval', array_keys(cost_sites($db, $owner)));
+    $shared = $ids ? " OR {$prefix}site_id IN (" . implode(',', $ids) . ')' : '';
+    return "({$prefix}owner_id = " . (int) $owner . "$shared)";
 }
 
 function cost_log($db, $owner, $action, $detail = '')
@@ -158,7 +167,7 @@ function cost_parse_row($line)
 
 function cost_categories($db, $owner)
 {
-    $rows = rbac_query($db, 'SELECT category FROM cost_items WHERE owner_id = ? UNION SELECT category FROM cost_recurring WHERE owner_id = ?', 'ii', $owner, $owner);
+    $rows = rbac_query($db, 'SELECT category FROM cost_items WHERE ' . cost_scope($db, $owner) . ' UNION SELECT category FROM cost_recurring WHERE owner_id = ?', 'i', $owner);
     $names = array_unique(array_merge(['Rumah', 'Personal'], array_column($rows, 'category')));
     sort($names);
     return $names;

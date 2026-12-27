@@ -7,9 +7,9 @@ require_once __DIR__ . '/cost_lib.php';
 $owner = cost_begin($hubung);
 $request = cost_table_request();
 
-$where = 'i.owner_id = ?';
-$types = 'i';
-$values = [$owner];
+$where = cost_scope($hubung, $owner, 'i.');
+$types = '';
+$values = [];
 if (preg_match('/^\d{4}-\d{2}$/', (string) ($_GET['month'] ?? ''))) {
     $where .= ' AND i.month = ?';
     $types .= 's';
@@ -18,13 +18,17 @@ if (preg_match('/^\d{4}-\d{2}$/', (string) ($_GET['month'] ?? ''))) {
 if (in_array($_GET['status'] ?? '', ['paid', 'unpaid'], true)) {
     $where .= ' AND i.paid = ' . ($_GET['status'] === 'paid' ? 1 : 0);
 }
+// rbac_query memerlukan sekurang-kurangnya satu parameter
+$where .= ' AND i.id > ?';
+$types .= 'i';
+$values[] = 0;
 $total = (int) rbac_query($hubung, "SELECT COUNT(*) AS n FROM cost_items i WHERE $where", $types, ...$values)[0]['n'];
 $where .= ' AND (i.name LIKE ? OR i.category LIKE ?)';
 $types .= 'ss';
 array_push($values, $request['search'], $request['search']);
 $filtered = (int) rbac_query($hubung, "SELECT COUNT(*) AS n FROM cost_items i WHERE $where", $types, ...$values)[0]['n'];
 $order = [0 => 'i.month', 1 => 'i.name', 2 => 'i.amount', 3 => 'i.paid'][$request['column']] ?? 'i.month';
-$rows = rbac_query($hubung, "SELECT i.*, r.item_id AS receipt FROM cost_items i LEFT JOIN cost_receipts r ON r.item_id = i.id WHERE $where
+$rows = rbac_query($hubung, "SELECT i.*, r.item_id AS receipt, a.username AS owner_name FROM cost_items i LEFT JOIN cost_receipts r ON r.item_id = i.id LEFT JOIN akaun a ON a.id = i.owner_id WHERE $where
     ORDER BY $order {$request['direction']}, i.category, i.id LIMIT {$request['start']}, {$request['length']}", $types, ...$values);
 
 $siteNames = site_names($hubung);
@@ -36,6 +40,11 @@ foreach ($rows as $row) {
     $state = $row['paid']
         ? '<span class="label label-success" title="' . eh(cost_date($row['paid_on'])) . '">Dah Bayar</span>'
         : '<button type="button" class="btn btn-xs btn-warning pay-bill" data-id="' . (int) $row['id'] . '" data-name="' . eh($row['name'] . ' · ' . cost_month_name($row['month']) . ' · ' . cost_money($row['amount'])) . '">Bayar</button>';
+    if ((int) $row['owner_id'] !== $owner) {
+        // Rekod dikongsi: paparan sahaja
+        $name = eh($row['name']) . '<small class="text-muted" style="display:block">' . eh($row['category']) . (isset($siteNames[(int) $row['site_id']]) ? ' · ' . eh($siteNames[(int) $row['site_id']]) : '') . ' · oleh ' . eh($row['owner_name'] ?? '-') . '</small>';
+        $state = $row['paid'] ? '<span class="label label-success">Dah Bayar</span>' : '<span class="label label-warning">Belum</span>';
+    }
     $data[] = [eh(cost_month_name($row['month'])), $name, eh(cost_money($row['amount'])), $state];
 }
 cost_table_reply($total, $filtered, $data);

@@ -6,10 +6,10 @@ require_once __DIR__ . '/sambung.php';
 require_once __DIR__ . '/cost_lib.php';
 $owner = cost_begin($hubung);
 
-$years = array_column(rbac_query($hubung, 'SELECT DISTINCT LEFT(month, 4) AS y FROM cost_items WHERE owner_id = ? ORDER BY y DESC', 'i', $owner), 'y');
+$years = array_column(rbac_query($hubung, 'SELECT DISTINCT LEFT(month, 4) AS y FROM cost_items WHERE ' . cost_scope($hubung, $owner) . ' AND id > ? ORDER BY y DESC', 'i', 0), 'y');
 $years = $years ?: [date('Y')];
 $year = in_array($_GET['year'] ?? '', $years, true) ? $_GET['year'] : $years[0];
-$rows = rbac_query($hubung, 'SELECT * FROM cost_items WHERE owner_id = ? AND LEFT(month, 4) = ? ORDER BY month, category, id', 'is', $owner, $year);
+$rows = rbac_query($hubung, 'SELECT * FROM cost_items WHERE ' . cost_scope($hubung, $owner) . ' AND LEFT(month, 4) = ? ORDER BY month, category, id', 's', $year);
 
 if (($_GET['export'] ?? '') === 'csv') {
     header('Content-Type: text/csv; charset=utf-8');

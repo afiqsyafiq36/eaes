@@ -174,14 +174,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 $categories = cost_categories($hubung, $owner);
-$months = array_column(rbac_query($hubung, 'SELECT DISTINCT month FROM cost_items WHERE owner_id = ? ORDER BY month DESC', 'i', $owner), 'month');
+$months = array_column(rbac_query($hubung, 'SELECT DISTINCT month FROM cost_items WHERE ' . cost_scope($hubung, $owner) . ' AND id > ? ORDER BY month DESC', 'i', 0), 'month');
 $rules = rbac_query($hubung, 'SELECT * FROM cost_recurring WHERE owner_id = ? ORDER BY category, name', 'i', $owner);
 $budgets = rbac_query($hubung, 'SELECT * FROM cost_budget WHERE owner_id = ? ORDER BY category', 'i', $owner);
 $names = array_column(rbac_query($hubung, 'SELECT DISTINCT name FROM cost_items WHERE owner_id = ? ORDER BY name', 'i', $owner), 'name');
 $month = in_array($_GET['month'] ?? '', $months, true) ? $_GET['month'] : '';
 $status = in_array($_GET['status'] ?? '', ['paid', 'unpaid'], true) ? $_GET['status'] : '';
 
-cost_start('List', 'Semua bil anda. Tekan nama bil untuk edit.');
+cost_start('List', 'Bil anda dan bil system site anda. Tekan nama bil anda untuk edit.');
 $modal = function ($id, $title, $body, $footer, $extra = '') {
     echo '<div class="modal fade" id="' . $id . '" tabindex="-1" role="dialog"><div class="modal-dialog"><form method="post" action="cost_list.php" class="modal-content" ' . $extra . '>' . csrf_field()
         . '<div class="modal-header"><button type="button" class="close" data-dismiss="modal">&times;</button><h4 class="modal-title">' . $title . '</h4></div><div class="modal-body">' . $body . '</div><div class="modal-footer">' . $footer . '</div></form></div></div>';
