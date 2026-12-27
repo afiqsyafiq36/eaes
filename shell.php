@@ -38,6 +38,7 @@ function shell_items()
             $can('cost.logs') ? [['cost_logs.php', 'Logs']] : []
         )],
         ['IoT', 'fa-wifi', $can('iot.tools') ? [['iot_tools.php', 'Tools']] : []],
+        ['Settings', 'fa-cog', $can('cost.settings') ? 'settings.php' : null],
         ['Access Control', 'fa-key', $tabs ? $tabs[0][0] : null],
     ];
     return array_filter($items, function ($item) {

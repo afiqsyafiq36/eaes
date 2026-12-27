@@ -33,6 +33,7 @@ const EAES_COST_PERMISSIONS = [
     'cost.list' => 'List',
     'cost.report' => 'Report',
     'cost.logs' => 'Logs',
+    'cost.settings' => 'Settings',
 ];
 
 // IoT: mengawal peranti fizikal, jadi hanya diberi secara jelas
@@ -52,7 +53,7 @@ const EAES_MODULES = [
     ['Pengguna', 'fa-users', ['user.view', 'user.manage', 'user.reset', 'user.delete']],
     ['Kursus', 'fa-book', ['course.view', 'course.manage']],
     ['Overview & Pejabat Maya', 'fa-building', ['office.view']],
-    ['Cost & Budget', 'fa-money', ['cost.overview', 'cost.list', 'cost.report', 'cost.logs']],
+    ['Cost & Budget', 'fa-money', ['cost.overview', 'cost.list', 'cost.report', 'cost.logs', 'cost.settings']],
     ['IoT', 'fa-wifi', ['iot.tools']],
     ['Pentadbiran', 'fa-lock', ['admin.manage', 'log.view']],
 ];
@@ -65,6 +66,7 @@ const EAES_DEFAULT_POSITION = [1 => 'student', 2 => 'lecturer', 3 => 'super'];
 
 // Page admin yang memerlukan permission (page lain terbuka kepada semua admin)
 const EAES_PAGE_PERMISSION = [
+    'settings' => 'cost.settings',
     'iot_tools' => 'iot.tools',
     'cost_overview' => 'cost.overview', 'cost_list' => 'cost.list', 'cost_list_datatable' => 'cost.list', 'cost_receipt' => 'cost.list',
     'cost_report' => 'cost.report', 'cost_logs' => 'cost.logs', 'cost_logs_datatable' => 'cost.logs',

@@ -233,3 +233,29 @@ function cost_table_script($selector, $url, $order)
   });
 });</script>';
 }
+
+// ---- Rules untuk tangkap teks notification transaksi ----
+function cost_capture_setup($db)
+{
+    $db->query('CREATE TABLE IF NOT EXISTS cost_capture_rules (id INT AUTO_INCREMENT PRIMARY KEY, owner_id INT NOT NULL, site_id INT NOT NULL DEFAULT 0, keyword VARCHAR(60) NOT NULL, category VARCHAR(40) NOT NULL, name VARCHAR(80) NOT NULL, KEY (owner_id)) DEFAULT CHARSET=utf8mb4');
+    // Cap jari setiap notification yang sudah direkod, supaya tidak dikira dua kali
+    $db->query('CREATE TABLE IF NOT EXISTS cost_capture_seen (owner_id INT NOT NULL, hash CHAR(64) NOT NULL, at INT NOT NULL, PRIMARY KEY (owner_id, hash)) DEFAULT CHARSET=utf8mb4');
+}
+
+// Pulangkan [rule, amount] atau mesej sebab kenapa tidak ditangkap
+function cost_capture_match($text, $rules)
+{
+    if (preg_match('/\b(OTP|TAC|PIN|password|kata laluan)\b/i', $text)) {
+        return 'Teks ini nampak macam kod keselamatan (OTP/TAC), jadi tidak diproses.';
+    }
+    if (!preg_match('/\bRM\s?(\d{1,3}(?:,\d{3})+|\d{1,9})(\.\d{1,2})?(?!\d)/i', $text, $m)) {
+        return 'Tiada jumlah RM dalam teks.';
+    }
+    $amount = (float) (str_replace(',', '', $m[1]) . ($m[2] ?? ''));
+    foreach ($rules as $rule) {
+        if ($amount > 0 && mb_stripos($text, $rule['keyword']) !== false) {
+            return [$rule, $amount];
+        }
+    }
+    return 'Tiada rule yang sepadan. Tambah rule dengan kata kunci daripada teks ini.';
+}
