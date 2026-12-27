@@ -97,3 +97,14 @@ textarea.form-control,select[multiple].form-control{height:auto}
 .notif-new b{font-weight:800}
 .notif-new>a::after{content:"";flex:none;width:8px;height:8px;margin:6px 0 0 auto;border-radius:50%;background:var(--brand)}
 .notif-item>a>span{flex:1}
+/* Panel loceng ikut tema: header gradient sama dengan menu profil, badan dan sudut sama dengan kad */
+.skin-blue .main-header .navbar .nav>li.notif.open>a{background:rgba(255,255,255,.16);color:#fff}
+.navbar-nav>.notif>.dropdown-menu{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(17,26,51,.22);overflow-x:hidden}
+.notif-head{background:linear-gradient(135deg,#172a86,#2446c7);color:#fff;border-bottom:0;padding:14px 16px;position:sticky;top:0;z-index:1}
+.notif-all{color:#fff;background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12px}
+.navbar-nav>.notif>.dropdown-menu>.notif-item>a:hover,.navbar-nav>.notif>.dropdown-menu>.notif-item>a:focus{background:var(--bg)}
+.notif-item i{width:34px;height:34px;flex:none;margin-top:0;border-radius:10px;background:#e8edfb;line-height:34px}
+.notif-new{background:var(--bg);box-shadow:inset 3px 0 0 var(--brand)}
+.notif-item:last-child>a{border-bottom:0}
+.notif-empty{text-align:center}
+@media (max-width:767px){.navbar-nav>.notif.open>.dropdown-menu{border-radius:16px}}
