@@ -1,7 +1,7 @@
 <?php
 /**
  * Loceng notifikasi. Semuanya dikira daripada data semasa, jadi hilang sendiri bila tindakan sudah dibuat.
- * Hanya "rekod external baharu" perlu tanda sudah dilihat (jadual notif_seen).
+ * Akaun Google baharu dan rekod external perlu tanda sudah dilihat (jadual notif_seen).
  */
 require_once __DIR__ . '/register_lib.php';
 require_once __DIR__ . '/cost_lib.php';
@@ -33,11 +33,23 @@ function notif_items($db)
     if ($waiting) {
         $items[] = ['fa-user-plus', "$waiting permohonan daftar", 'Menunggu kelulusan', 'approvals.php', $waiting, false];
     }
+    notif_setup($db);
+    $owner = (int) $_SESSION['id'];
+    $seen = (int) (rbac_query($db, 'SELECT at FROM notif_seen WHERE user_id = ?', 'i', $owner)[0]['at'] ?? 0);
+    // Akaun yang daftar terus melalui Google (tidak perlu kelulusan), ikut site admin
+    if (eaes_can('user.manage')) {
+        rbac_setup($db);
+        $page = eaes_can('user.view') ? 'detailuser.php' : 'approvals.php';
+        $rows = rbac_query($db, "SELECT l.at, a.fullname FROM audit_log l JOIN akaun a ON a.username = l.target AND a.level IN (1,2)
+            WHERE l.action = 'Daftar Google' AND l.at > ? AND " . site_where('a.site_id') . ' ORDER BY l.at DESC, l.id DESC LIMIT 5', 'i', time() - 7 * 86400);
+        foreach ($rows as $row) {
+            $items[] = ['fa-google', 'Akaun baharu (Google)', $row['fullname'] . ' · ' . date('j/n g:i a', (int) $row['at']), $page, (int) $row['at'] > $seen ? 1 : 0, true];
+        }
+    }
     if (!eaes_can('cost.list') && !eaes_can('cost.overview') && !eaes_can('cost.logs')) {
         return $items;
     }
     cost_setup($db);
-    $owner = (int) $_SESSION['id'];
     cost_generate($db, $owner);
     $billPage = eaes_can('cost.overview') ? 'cost_overview.php' : (eaes_can('cost.list') ? 'cost_list.php?status=unpaid' : '');
     if ($billPage !== '') {
@@ -57,8 +69,6 @@ function notif_items($db)
             }
         }
     }
-    notif_setup($db);
-    $seen = (int) (rbac_query($db, 'SELECT at FROM notif_seen WHERE user_id = ?', 'i', $owner)[0]['at'] ?? 0);
     $logPage = eaes_can('cost.logs') ? 'cost_logs.php' : (eaes_can('cost.list') ? 'cost_list.php' : '');
     if ($logPage !== '') {
         // Rekod baharu dikira; yang sudah dilihat kekal dalam senarai selama 3 hari

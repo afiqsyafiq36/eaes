@@ -54,5 +54,7 @@ $account = google_account($hubung, $claims);
 if (!$account) {
     $back('Akaun dicipta. Sila log masuk dengan Google.', 'userlogin.php');
 }
+// Untuk loceng notifikasi admin dan tab Log
+audit_write($hubung, 'Daftar Google', $account['username']);
 $welcome = 'Akaun dicipta. Username anda: ' . $account['username'] . '. Lengkapkan nombor matrik dan sesi.';
 login_complete($hubung, 'user', $account, false, 'Google', 'profilepelajar.php', $welcome);
