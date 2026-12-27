@@ -1,7 +1,8 @@
 <?php
 /**
- * Loceng notifikasi. Semuanya dikira daripada data semasa, jadi hilang sendiri bila tindakan sudah dibuat.
- * Akaun Google baharu dan rekod external perlu tanda sudah dilihat (jadual notif_seen).
+ * Loceng notifikasi. Senarai dikira daripada data semasa, jadi hilang sendiri bila tindakan sudah dibuat.
+ * "Sudah dibaca" disimpan setiap pengguna mengikut kunci item: bila klik item atau "Tandai semua dibaca".
+ * Kunci item gabungan (permohonan, bil) berubah bila isinya berubah, jadi ia kembali belum dibaca.
  */
 require_once __DIR__ . '/register_lib.php';
 require_once __DIR__ . '/cost_lib.php';
@@ -11,7 +12,7 @@ function notif_setup($db)
     static $done = false;
     if (!$done) {
         $done = true;
-        mysqli_query($db, 'CREATE TABLE IF NOT EXISTS notif_seen (user_id INT PRIMARY KEY, at INT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        mysqli_query($db, 'CREATE TABLE IF NOT EXISTS notif_read (user_id INT NOT NULL, item_key VARCHAR(64) NOT NULL, at INT NOT NULL, PRIMARY KEY (user_id, item_key)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
     }
 }
 
@@ -25,25 +26,25 @@ function notif_waiting($db)
     return (int) rbac_query($db, 'SELECT COUNT(*) AS n FROM akaun_mohon WHERE ' . site_where('site_id'))[0]['n'];
 }
 
-// Senarai [ikon, tajuk, butiran, pautan, bilangan, baharu (hilang selepas dilihat)]
+// Senarai [ikon, tajuk, butiran, pautan, bilangan, kunci]
 function notif_items($db)
 {
     $items = [];
     $waiting = notif_waiting($db);
     if ($waiting) {
-        $items[] = ['fa-user-plus', "$waiting permohonan daftar", 'Menunggu kelulusan', 'approvals.php', $waiting, false];
+        $last = (int) rbac_query($db, 'SELECT MAX(id) AS n FROM akaun_mohon WHERE ' . site_where('site_id'))[0]['n'];
+        $items[] = ['fa-user-plus', "$waiting permohonan daftar", 'Menunggu kelulusan', 'approvals.php', $waiting, "mohon:$last"];
     }
     notif_setup($db);
     $owner = (int) $_SESSION['id'];
-    $seen = (int) (rbac_query($db, 'SELECT at FROM notif_seen WHERE user_id = ?', 'i', $owner)[0]['at'] ?? 0);
     // Akaun yang daftar terus melalui Google (tidak perlu kelulusan), ikut site admin
     if (eaes_can('user.manage')) {
         rbac_setup($db);
         $page = eaes_can('user.view') ? 'detailuser.php' : 'approvals.php';
-        $rows = rbac_query($db, "SELECT l.at, a.fullname FROM audit_log l JOIN akaun a ON a.username = l.target AND a.level IN (1,2)
+        $rows = rbac_query($db, "SELECT l.id, l.at, a.fullname FROM audit_log l JOIN akaun a ON a.username = l.target AND a.level IN (1,2)
             WHERE l.action = 'Daftar Google' AND l.at > ? AND " . site_where('a.site_id') . ' ORDER BY l.at DESC, l.id DESC LIMIT 5', 'i', time() - 7 * 86400);
         foreach ($rows as $row) {
-            $items[] = ['fa-google', 'Akaun baharu (Google)', $row['fullname'] . ' · ' . date('j/n g:i a', (int) $row['at']), $page, (int) $row['at'] > $seen ? 1 : 0, true];
+            $items[] = ['fa-google', 'Akaun baharu (Google)', $row['fullname'] . ' · ' . date('j/n g:i a', (int) $row['at']), $page, 1, 'google:' . (int) $row['id']];
         }
     }
     if (!eaes_can('cost.list') && !eaes_can('cost.overview') && !eaes_can('cost.logs')) {
@@ -60,38 +61,58 @@ function notif_items($db)
         ];
         foreach ($groups as [$icon, $label, $condition, $values]) {
             $types = 'i' . str_repeat('s', count($values));
-            $rows = rbac_query($db, "SELECT name, due FROM cost_items WHERE owner_id = ? AND paid = 0 AND due IS NOT NULL AND $condition ORDER BY due", $types, $owner, ...$values);
+            $rows = rbac_query($db, "SELECT id, name, due FROM cost_items WHERE owner_id = ? AND paid = 0 AND due IS NOT NULL AND $condition ORDER BY due", $types, $owner, ...$values);
             if ($rows) {
                 $names = array_map(function ($row) {
                     return $row['name'] . ' (' . date('j/n', strtotime($row['due'])) . ')';
                 }, array_slice($rows, 0, 3));
-                $items[] = [$icon, count($rows) . " $label", implode(', ', $names) . (count($rows) > 3 ? '…' : ''), $billPage, count($rows), false];
+                $items[] = [$icon, count($rows) . " $label", implode(', ', $names) . (count($rows) > 3 ? '…' : ''), $billPage, count($rows), "$icon:" . md5(implode(',', array_column($rows, 'id')))];
             }
         }
     }
     $logPage = eaes_can('cost.logs') ? 'cost_logs.php' : (eaes_can('cost.list') ? 'cost_list.php' : '');
     if ($logPage !== '') {
-        // Rekod baharu dikira; yang sudah dilihat kekal dalam senarai selama 3 hari
-        foreach (rbac_query($db, "SELECT at, detail FROM cost_logs WHERE owner_id = ? AND action = 'Rekod external' AND at > ? ORDER BY at DESC, id DESC LIMIT 5", 'ii', $owner, time() - 3 * 86400) as $row) {
-            $new = (int) $row['at'] > $seen;
-            $items[] = ['fa-inbox', 'Rekod external', $row['detail'] . ' · ' . date('j/n g:i a', (int) $row['at']), $logPage, $new ? 1 : 0, true];
+        // Rekod external kekal dalam senarai selama 3 hari
+        foreach (rbac_query($db, "SELECT id, at, detail FROM cost_logs WHERE owner_id = ? AND action = 'Rekod external' AND at > ? ORDER BY at DESC, id DESC LIMIT 5", 'ii', $owner, time() - 3 * 86400) as $row) {
+            $items[] = ['fa-inbox', 'Rekod external', $row['detail'] . ' · ' . date('j/n g:i a', (int) $row['at']), $logPage, 1, 'luar:' . (int) $row['id']];
         }
     }
     return $items;
+}
+
+// Kunci item yang sudah dibaca oleh pengguna semasa
+function notif_read_keys($db)
+{
+    notif_setup($db);
+    return array_column(rbac_query($db, 'SELECT item_key FROM notif_read WHERE user_id = ?', 'i', (int) $_SESSION['id']), 'item_key');
+}
+
+// Tandai satu item, atau semua item semasa jika $key null
+function notif_mark($db, $key = null)
+{
+    $keys = array_column(notif_items($db), 5);
+    $keys = $key === null ? $keys : array_intersect($keys, [$key]);
+    notif_setup($db);
+    foreach ($keys as $one) {
+        rbac_query($db, 'REPLACE INTO notif_read (user_id, item_key, at) VALUES (?, ?, ?)', 'isi', (int) $_SESSION['id'], $one, time());
+    }
+    rbac_query($db, 'DELETE FROM notif_read WHERE user_id = ? AND at < ?', 'ii', (int) $_SESSION['id'], time() - 90 * 86400);
 }
 
 // HTML loceng untuk disisipkan di header
 function notif_bell($db)
 {
     $items = notif_items($db);
-    $count = array_sum(array_column($items, 4));
+    $read = notif_read_keys($db);
+    $count = 0;
     $list = '';
-    foreach ($items as [$icon, $title, $detail, $href, $number, $fresh]) {
-        $list .= '<li class="notif-item' . ($fresh && $number ? ' notif-new' : '') . '"><a href="' . eh($href) . '"><i class="fa ' . $icon . '"></i><span><b>' . eh($title) . '</b><small>' . eh($detail) . '</small></span></a></li>';
+    foreach ($items as [$icon, $title, $detail, $href, $number, $key]) {
+        $unread = !in_array($key, $read, true);
+        $count += $unread ? $number : 0;
+        $list .= '<li class="notif-item' . ($unread ? ' notif-new' : '') . '" data-key="' . eh($key) . '" data-number="' . (int) $number . '"><a href="' . eh($href) . '"><i class="fa ' . $icon . '"></i><span><b>' . eh($title) . '</b><small>' . eh($detail) . '</small></span></a></li>';
     }
-    return '<li class="dropdown notif"><a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-label="Notifikasi (' . $count . ')"><i class="fa fa-bell-o"></i>'
-        . ($count ? '<span class="notif-count" data-fresh="' . array_sum(array_map(function ($item) {
-            return $item[5] ? $item[4] : 0;
-        }, $items)) . '">' . ($count > 99 ? '99+' : $count) . '</span>' : '')
-        . '</a><ul class="dropdown-menu"><li class="notif-head">Notifikasi</li>' . ($list ?: '<li class="notif-empty">Tiada notifikasi baharu.</li>') . '</ul></li>';
+    return '<li class="dropdown notif"><a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-label="Notifikasi"><i class="fa fa-bell-o"></i>'
+        . ($count ? '<span class="notif-count" data-count="' . $count . '">' . ($count > 99 ? '99+' : $count) . '</span>' : '')
+        . '</a><ul class="dropdown-menu"><li class="notif-head">Notifikasi' . ($count ? '<button type="button" class="notif-all">Tandai semua dibaca</button>' : '') . '</li>'
+        . ($list ?: '<li class="notif-empty">Tiada notifikasi.</li>') . '</ul></li>';
 }

@@ -46,10 +46,15 @@ if (!empty($_SESSION['role']) && isset($hubung)) {
         . 'menu.insertAdjacentHTML("afterbegin",' . json_encode(notif_bell($hubung), $flags) . ');'
         . 'var waiting=' . (int) notif_waiting($hubung) . ',link=document.querySelector(' . json_encode('.sidebar-menu a[href="' . ($tabs[0][0] ?? '') . '"]', $flags) . ');'
         . 'if(waiting&&link)link.insertAdjacentHTML("beforeend",\'<small class="menu-count">\'+waiting+"</small>");'
-        . 'menu.querySelector(".notif > a").addEventListener("click",function(){'
-        . 'var badge=this.querySelector(".notif-count"),fresh=badge?+badge.dataset.fresh:0;if(!fresh)return;'
-        . 'fetch("notif_seen.php",{method:"POST",credentials:"same-origin",headers:{"X-CSRF-Token":' . json_encode(csrf_token()) . '}});'
-        . 'var left=(parseInt(badge.textContent,10)||0)-fresh;badge.dataset.fresh=0;if(left>0)badge.textContent=left;else badge.remove();'
+        . 'var csrf=' . json_encode(csrf_token()) . ',bell=menu.querySelector(".notif");'
+        . 'function send(data){fetch("notif_read.php",{method:"POST",credentials:"same-origin",keepalive:true,headers:{"X-CSRF-Token":csrf},body:new URLSearchParams(data)});}'
+        . 'function read(item){if(!item.classList.contains("notif-new"))return 0;item.classList.remove("notif-new");return +item.dataset.number;}'
+        . 'function lower(by){var badge=bell.querySelector(".notif-count");if(!badge||!by)return;var left=badge.dataset.count-by;badge.dataset.count=left;'
+        . 'if(left>0)badge.textContent=left>99?"99+":left;else{badge.remove();var all=bell.querySelector(".notif-all");if(all)all.remove();}}'
+        . 'bell.querySelector(".dropdown-menu").addEventListener("click",function(event){'
+        . 'if(event.target.closest(".notif-all")){event.preventDefault();event.stopPropagation();send({all:1});var total=0;'
+        . 'bell.querySelectorAll(".notif-item").forEach(function(item){total+=read(item);});lower(total);return;}'
+        . 'var item=event.target.closest(".notif-item");if(!item)return;var number=read(item);if(number){send({key:item.dataset.key});lower(number);}'
         . '});});</script>';
     // Dropdown tukar site jika ada lebih daripada satu
     $sites = site_names($hubung);

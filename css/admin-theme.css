@@ -91,3 +91,9 @@ textarea.form-control,select[multiple].form-control{height:auto}
   .navbar-nav>.notif.open>.dropdown-menu{position:fixed;top:100px;left:8px;right:8px;width:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
 }
 .notif-item a b{color:#152036}.notif-head{color:#152036}
+.notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.notif-all{border:0;background:none;padding:4px 0;color:var(--brand);font-size:13px;font-weight:700}
+.notif-item b{font-weight:500}
+.notif-new b{font-weight:800}
+.notif-new>a::after{content:"";flex:none;width:8px;height:8px;margin:6px 0 0 auto;border-radius:50%;background:var(--brand)}
+.notif-item>a>span{flex:1}

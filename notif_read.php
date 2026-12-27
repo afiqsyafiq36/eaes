@@ -1,5 +1,5 @@
 <?php
-// Tanda rekod external sebagai sudah dilihat bila loceng dibuka
+// Tandai notifikasi sebagai dibaca: satu item (key) atau semua (all)
 require_once __DIR__ . '/auth.php';
 eaes_require('admin', 'pelajar', 'pensyarah');
 require_once __DIR__ . '/sambung.php';
@@ -8,6 +8,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     http_response_code(405);
     exit;
 }
-notif_setup($hubung);
-rbac_query($hubung, 'REPLACE INTO notif_seen (user_id, at) VALUES (?, ?)', 'ii', (int) $_SESSION['id'], time());
+if (!empty($_POST['all'])) {
+    notif_mark($hubung);
+} elseif (is_string($_POST['key'] ?? null)) {
+    notif_mark($hubung, $_POST['key']);
+}
 http_response_code(204);
