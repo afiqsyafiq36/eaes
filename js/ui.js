@@ -42,11 +42,14 @@
     css.onload = function () {
       load(base + 'js/select2.min.js', function () {
         $('select').each(function () {
-          var modal = $(this).closest('.modal');
+          // Dalam modal, dropdown diletak dalam form-group supaya kedudukannya betul walaupun modal discroll
+          var modal = $(this).closest('.modal'), group = $(this).closest('.form-group');
+          var tags = this.dataset.tags === '1';
           $(this).select2({
             width: this.closest('.row-line') ? '170px' : '100%',
-            minimumResultsForSearch: 8,
-            dropdownParent: modal.length ? modal : $(document.body)
+            tags: tags,
+            minimumResultsForSearch: tags ? 0 : 8,
+            dropdownParent: modal.length ? (group.length ? group : modal) : $(document.body)
           });
         });
       });

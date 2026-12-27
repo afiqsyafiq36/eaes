@@ -214,11 +214,13 @@ $close = '<button type="button" class="btn btn-default" data-dismiss="modal">Bat
     </table>
   </div>
 </div>
-<datalist id="categoryList"><?php foreach ($categories as $name) { echo '<option value="' . eh($name) . '">'; } ?></datalist>
-<datalist id="nameList"><?php foreach ($names as $name) { echo '<option value="' . eh($name) . '">'; } ?></datalist>
 <?php
-$category = $input('category', 'text', 'list="categoryList" maxlength="40" required');
-$name = $input('name', 'text', 'list="nameList" maxlength="80" required');
+// Select2 dengan "tags": pilih yang sedia ada atau taip yang baru
+$pickList = function ($name, $options, $placeholder) {
+    return cost_select($name, ['' => $placeholder] + ($options ? array_combine($options, $options) : []), '', 'data-tags="1" required');
+};
+$category = $pickList('category', $categories, 'Pilih atau taip kategori');
+$name = $pickList('name', $names, 'Pilih atau taip nama bil');
 $modal('billModal', 'Bil', '<button class="sr-only" name="action" value="save" tabindex="-1">Simpan</button><input type="hidden" name="id">'
     . $group('System site', cost_select('site', [0 => 'Tiada site'] + $sites, 0)) . $group('Tarikh bil (tentukan bulan)', $input('date', 'date', 'required')) . $group('Kategori', $category) . $group('Nama bil', $name)
     . $group('No akaun (kosong = guna yang lama)', $input('account', 'text', 'maxlength="60"')) . $group('Jumlah (RM)', $input('amount', 'number', 'step="0.01" min="0" inputmode="decimal"'))
@@ -284,7 +286,14 @@ $(function () {
   function fill(modal, values) {
     var form = modal.find('form')[0];
     form.reset();
-    Object.keys(values).forEach(function (key) { form.elements[key].value = values[key]; });
+    Object.keys(values).forEach(function (key) {
+      var field = form.elements[key];
+      // Nilai baharu yang belum ada dalam senarai (cth. baru dihantar melalui external form)
+      if (field.dataset && field.dataset.tags && !$(field).find('option').filter(function () { return this.value === values[key]; }).length) {
+        $(field).append(new Option(values[key], values[key]));
+      }
+      field.value = values[key];
+    });
     modal.find('select').trigger('change.select2');
     modal.modal('show');
   }

@@ -54,8 +54,8 @@ textarea.form-control,select[multiple].form-control{height:auto}
 .pagination>.active>a,.pagination>.active>a:hover{background:var(--brand);border-color:var(--brand)}
 .main-footer{border-top-color:var(--line);color:var(--muted)}
 /* Select2 */
-.select2-container--default .select2-selection--single{height:40px;border:1px solid #d6dcea;border-radius:10px;background:#fff}
-.select2-container--default .select2-selection--single .select2-selection__rendered{line-height:38px;padding-left:12px;padding-right:30px;color:var(--text)}
+.select2-container--default .select2-selection--single{padding:0;height:40px;border:1px solid #d6dcea;border-radius:10px;background:#fff}
+.select2-container--default .select2-selection--single .select2-selection__rendered{margin:0;line-height:38px;padding:0 30px 0 12px;color:var(--text)}
 .select2-container--default .select2-selection--single .select2-selection__arrow{height:38px;right:6px}
 .select2-container--default.select2-container--open .select2-selection--single,.select2-container--default.select2-container--focus .select2-selection--single{border-color:var(--brand);box-shadow:0 0 0 3px rgba(36,70,199,.15)}
 .select2-dropdown{border:1px solid #d6dcea;border-radius:10px;overflow:hidden;box-shadow:0 12px 28px rgba(21,32,54,.16);z-index:1100}
@@ -65,3 +65,9 @@ textarea.form-control,select[multiple].form-control{height:auto}
 .site-switch{position:fixed;left:10px;bottom:10px;z-index:1050;width:210px}
 .main-sidebar .site-switch{position:static;width:auto;padding:12px 10px}
 .sidebar-mini.sidebar-collapse .main-sidebar .site-switch{display:none}
+
+/* Bucu kekal bulat bila dibuka, dengan jarak antara kotak dan senarai */
+.select2-container--default.select2-container--open .select2-selection--single{border-radius:10px!important}
+.select2-container--default.select2-container--open .select2-dropdown--below{margin-top:6px;border-top:1px solid #d6dcea;border-radius:10px}
+.select2-container--default.select2-container--open .select2-dropdown--above{margin-top:-6px;border-bottom:1px solid #d6dcea;border-radius:10px}
+.form-group{position:relative}

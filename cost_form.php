@@ -94,8 +94,9 @@ if (!$fixed) {
     echo '</select>';
 }
 $input('Nama anda', 'sender', 'text', 'required maxlength="80"');
-$input('Kategori', 'category', 'text', 'required maxlength="40" list="categories"');
-echo '<datalist id="categories"><option value="Rumah"><option value="Personal"></datalist>';
+// Hanya pilihan umum: kategori dan nama bil pemilik tidak didedahkan kepada orang luar
+$choices = array_unique(array_filter(['Rumah', 'Personal', mb_substr($field('category'), 0, 40)]));
+echo '<label for="category">Kategori</label>' . cost_select('category', ['' => 'Pilih atau taip kategori'] + array_combine($choices, $choices), $field('category'), 'id="category" data-tags="1" required');
 $input('Nama bil', 'name', 'text', 'required maxlength="80"');
 $input('Jumlah (RM)', 'amount', 'number', 'required step="0.01" min="0" inputmode="decimal"');
 $input('Tarikh bil', 'date', 'date');
@@ -104,10 +105,8 @@ $input('Nota (pilihan)', 'note', 'text', 'maxlength="255"');
 echo '<div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>';
 turnstile_widget();
 echo '<button type="submit" class="btn">Hantar</button></form>';
-if (!$fixed) {
-    // Dropdown sama gaya dengan sistem (Select2)
-    $assets = './adminlte/bower_components/';
-    echo '<link rel="stylesheet" href="' . $assets . 'select2/dist/css/select2.min.css"><script src="' . $assets . 'jquery/dist/jquery.min.js"></script><script src="' . $assets . 'select2/dist/js/select2.min.js"></script>'
-        . '<script>$("#site").select2({ width: "100%", minimumResultsForSearch: 8, dropdownParent: $(".auth-card") });</script>';
-}
+// Dropdown sama gaya dengan sistem (Select2)
+$assets = './adminlte/bower_components/';
+echo '<link rel="stylesheet" href="' . $assets . 'select2/dist/css/select2.min.css"><script src="' . $assets . 'jquery/dist/jquery.min.js"></script><script src="' . $assets . 'select2/dist/js/select2.min.js"></script>'
+    . '<script>$(".auth-card select").each(function () { var tags = this.dataset.tags === "1"; $(this).select2({ width: "100%", tags: tags, minimumResultsForSearch: tags ? 0 : 8, dropdownParent: $(".auth-card") }); });</script>';
 auth_end();
