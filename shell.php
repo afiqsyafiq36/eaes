@@ -93,6 +93,8 @@ function shell_start($title, $active = '')
     global $hubung;
     $role = $_SESSION['role'];
     $name = $role === 'admin' ? ($_SESSION['uname'] ?? '') : ($_SESSION['fullname'] ?? '');
+    // Menu guna username supaya tidak terpotong; nama penuh ada dalam dropdown
+    $short = $_SESSION['uname'] ?? $name;
     $avatar = shell_avatar($hubung);
     $home = 'dashboard.php';
     $profile = $role === 'admin' ? 'editprofileadmin.php' : "profile$role.php";
@@ -115,7 +117,7 @@ function shell_start($title, $active = '')
       <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button"><span class="sr-only">Buka menu</span></a>
       <div class="navbar-custom-menu"><ul class="nav navbar-nav">
         <li class="dropdown user user-menu">
-          <a href="#" class="dropdown-toggle" data-toggle="dropdown"><img src="<?php echo eh($avatar); ?>" class="user-image js-avatar" alt="Menu akaun"> <span class="hidden-xs"><?php echo eh($name); ?></span></a>
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown"><img src="<?php echo eh($avatar); ?>" class="user-image js-avatar" alt="Menu akaun"> <span class="hidden-xs"><?php echo eh($short); ?></span></a>
           <ul class="dropdown-menu">
             <li class="user-header"><img src="<?php echo eh($avatar); ?>" class="img-circle js-avatar" alt=""><p><?php echo eh($name); ?><small><?php echo eh($_SESSION['email'] ?? ''); ?></small></p></li>
             <li class="user-footer">
@@ -130,7 +132,7 @@ function shell_start($title, $active = '')
   <aside class="main-sidebar"><section class="sidebar">
     <div class="user-panel">
       <div class="pull-left image"><img src="<?php echo eh($avatar); ?>" class="img-circle js-avatar" alt=""></div>
-      <div class="pull-left info"><p><?php echo eh($name); ?></p><i class="fa fa-circle text-success"></i> Online</div>
+      <div class="pull-left info"><p><?php echo eh($short); ?></p><i class="fa fa-circle text-success"></i> Online</div>
     </div>
     <ul class="sidebar-menu" data-widget="tree">
       <li class="header">MENU UTAMA</li>

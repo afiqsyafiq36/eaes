@@ -108,3 +108,8 @@ textarea.form-control,select[multiple].form-control{height:auto}
 .notif-item:last-child>a{border-bottom:0}
 .notif-empty{text-align:center}
 @media (max-width:767px){.navbar-nav>.notif.open>.dropdown-menu{border-radius:16px}}
+/* Nama atau emel panjang: turun baris dalam dropdown, "..." dalam sidebar */
+.navbar-nav>.user-menu>.dropdown-menu>li.user-header{height:auto;min-height:175px}
+.navbar-nav>.user-menu>.dropdown-menu>li.user-header>p{white-space:normal;word-break:break-word;line-height:1.35}
+.user-panel>.info{right:10px}
+.user-panel>.info>p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
