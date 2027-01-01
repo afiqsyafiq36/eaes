@@ -19,6 +19,9 @@ $send = function ($owner) use ($hubung) {
     }
     header('Content-Type: ' . $qr['mime']);
     header('X-Content-Type-Options: nosniff');
+    if (isset($_GET['dl'])) {
+        header('Content-Disposition: attachment; filename="qr-bayaran.' . substr($qr['mime'], 6) . '"');
+    }
     echo $qr['data'];
     exit;
 };
@@ -47,17 +50,43 @@ if ($row['status'] === 'pending' && isset($_GET['chip']) && chip_sync($hubung, $
 }
 $pending = $row['status'] === 'pending';
 $account = $pending ? chip_account($hubung, $row['owner_id']) : null;
+$hasQr = $pending && collect_has_qr($hubung, $row['owner_id']);
+// Cara bayaran dipilih pembayar; jika hanya satu disediakan, terus guna yang itu
+$method = isset($_GET['chip']) ? 'chip' : (string) (is_string($_GET['m'] ?? null) ? $_GET['m'] : '');
+if (!$account || !$hasQr) {
+    $method = $account ? 'chip' : ($hasQr ? 'qr' : '');
+} elseif ($method !== 'chip' && $method !== 'qr') {
+    $method = '';
+}
 $error = '';
-if ($account && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+if ($pending && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     csrf_check();
-    $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) {
-        $error = 'Isi email yang sah.';
-    } elseif ($url = chip_checkout($hubung, $account, $row, $email)) {
-        header('Location: ' . $url);
-        exit;
-    } else {
-        $error = 'Bayaran online tidak dapat dibuka sekarang. Cuba lagi atau guna QR.';
+    if (($_POST['action'] ?? '') === 'proof' && $hasQr) {
+        $method = 'qr';
+        $file = $_FILES['proof'] ?? null;
+        $mime = $file && $file['error'] === UPLOAD_ERR_OK && $file['size'] <= 2 * 1024 * 1024 ? (string) (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) : '';
+        $today = rbac_query($hubung, "SELECT COUNT(*) AS n FROM cost_collection_events WHERE collection_id = ? AND action = 'Bukti bayaran dihantar' AND at > ?", 'ii', (int) $row['id'], time() - 86400)[0]['n'];
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], true)) {
+            $error = 'Pilih gambar atau PDF bawah 2MB.';
+        } elseif ($today >= 5) {
+            $error = 'Had muat naik hari ini sudah dicapai. Hubungi penerima.';
+        } else {
+            rbac_query($hubung, 'REPLACE INTO cost_collect_proofs (collection_id, mime, data, at) VALUES (?, ?, ?, ?)', 'issi', (int) $row['id'], $mime, file_get_contents($file['tmp_name']), time());
+            collect_event($hubung, $row['id'], 'Bukti bayaran dihantar');
+            header('Location: pay.php?k=' . $token . '&m=qr');
+            exit;
+        }
+    } elseif ($account) {
+        $method = 'chip';
+        $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) {
+            $error = 'Isi email yang sah.';
+        } elseif ($url = chip_checkout($hubung, $account, $row, $email)) {
+            header('Location: ' . $url);
+            exit;
+        } else {
+            $error = 'Bayaran online tidak dapat dibuka sekarang. Cuba lagi atau guna cara lain.';
+        }
     }
 }
 if (isset($_GET['qr'])) {
@@ -93,21 +122,36 @@ if ($paid) {
 } elseif (!$pending) {
     echo '<div class="flash success">' . 'Kutipan ini sudah dibatalkan. Jangan buat bayaran.' . '</div>';
 } else {
-    if ($account) {
+    $self = 'pay.php?k=' . eh($token);
+    if ($account && $hasQr) {
+        echo '<span class="choice-label">Pilih cara bayaran</span><div class="choices">';
+        foreach (['chip' => 'Online (CHIP)', 'qr' => 'QR'] as $value => $label) {
+            echo '<a class="choice' . ($method === $value ? ' active' : '') . '" href="' . $self . '&amp;m=' . $value . '">' . $label . '</a>';
+        }
+        echo '</div>';
+    }
+    if ($error !== '') {
+        echo '<div class="flash error" role="alert">' . eh($error) . '</div>';
+    }
+    if ($method === 'chip') {
         if (isset($_GET['chip'])) {
             echo '<div class="flash">Bayaran belum disahkan. Jika anda sudah bayar, tunggu sebentar dan muat semula halaman ini.</div>';
         }
-        if ($error !== '') {
-            echo '<div class="flash error">' . eh($error) . '</div>';
-        }
-        echo '<form method="post" action="pay.php?k=' . eh($token) . '">' . csrf_field()
+        echo '<form method="post" action="' . $self . '&amp;m=chip">' . csrf_field()
             . '<label for="email">Email (untuk resit CHIP)</label><input id="email" type="email" name="email" maxlength="120" required autocomplete="email">'
-            . '<button class="btn">Bayar online (CHIP)</button></form>';
-    }
-    if (collect_has_qr($hubung, $row['owner_id'])) {
-    echo '<p><img src="pay.php?k=' . eh($token) . '&amp;qr=1" alt="QR bayaran" style="width:100%;max-width:300px;display:block;margin:0 auto;border-radius:12px"></p>';
-    echo '<p>Scan QR, atau simpan gambar dan buka dalam app bank. Masukkan jumlah <b>' . eh(cost_money($row['amount'])) . '</b>, kemudian hantar resit kepada penerima.</p>';
-    } elseif (!$account) {
+            . '<button class="btn">Bayar online</button></form>';
+    } elseif ($method === 'qr') {
+        echo '<p><img src="' . $self . '&amp;qr=1" alt="QR bayaran" style="width:100%;max-width:300px;display:block;margin:0 auto;border-radius:12px"></p>';
+        echo '<a class="btn ghost" href="' . $self . '&amp;qr=1&amp;dl=1" download>Muat turun QR</a>';
+        echo '<p>Scan QR, atau muat turun dan buka dalam app bank. Masukkan jumlah <b>' . eh(cost_money($row['amount'])) . '</b>, kemudian hantar bukti bayaran di bawah.</p>';
+        $proof = rbac_query($hubung, 'SELECT at FROM cost_collect_proofs WHERE collection_id = ?', 'i', (int) $row['id'])[0] ?? null;
+        if ($proof) {
+            echo '<div class="flash success">Bukti dihantar pada ' . date('j/n/Y g:i a', (int) $proof['at']) . '. Menunggu pengesahan penerima.</div>';
+        }
+        echo '<form method="post" enctype="multipart/form-data" action="' . $self . '&amp;m=qr">' . csrf_field() . '<input type="hidden" name="action" value="proof">'
+            . '<label for="proof">' . ($proof ? 'Ganti bukti' : 'Bukti bayaran') . ' (gambar atau PDF, bawah 2MB)</label><input id="proof" type="file" name="proof" accept="image/jpeg,image/png,image/webp,application/pdf" required style="padding-top:12px">'
+            . '<button class="btn">Hantar bukti</button></form>';
+    } elseif (!$account && !$hasQr) {
         echo '<div class="flash error">Penerima belum sediakan cara bayaran. Sila hubungi beliau.</div>';
     }
 }

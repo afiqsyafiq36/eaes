@@ -50,6 +50,11 @@ function notif_items($db)
     if (eaes_can('cost.collect')) {
         cost_setup($db);
         collect_generate($db);
+        $proofs = rbac_query($db, "SELECT k.id, c.name, f.at FROM cost_collect_proofs f JOIN cost_collections k ON k.id = f.collection_id JOIN cost_customers c ON c.id = k.customer_id WHERE k.owner_id = ? AND k.status = 'pending' ORDER BY f.at DESC", 'i', $owner);
+        if ($proofs) {
+            $names = array_column(array_slice($proofs, 0, 3), 'name');
+            $items[] = ['fa-file-image-o', count($proofs) . ' bukti bayaran', implode(', ', $names) . (count($proofs) > 3 ? '…' : ''), 'cost_collect.php', count($proofs), 'bukti:' . md5(json_encode([array_column($proofs, 'id'), array_column($proofs, 'at')]))];
+        }
         $rows = rbac_query($db, "SELECT k.id, c.name FROM cost_collections k JOIN cost_customers c ON c.id = k.customer_id WHERE k.owner_id = ? AND k.status = 'pending' AND k.due < ? ORDER BY k.due", 'is', $owner, date('Y-m-d'));
         if ($rows) {
             $names = array_column(array_slice($rows, 0, 3), 'name');

@@ -19,6 +19,20 @@ $select = 'SELECT k.*, c.name AS customer, c.phone FROM cost_collections k JOIN 
 $find = function ($id) use ($hubung, $user, $select) {
     return rbac_query($hubung, $select . cost_scope($hubung, $user, 'k.') . ' AND k.id = ?', 'i', (int) $id)[0] ?? null;
 };
+if (isset($_GET['proof'])) {
+    $row = $find($_GET['proof']);
+    $file = $row && collect_can_edit($hubung, $user, $row) ? (rbac_query($hubung, 'SELECT mime, data FROM cost_collect_proofs WHERE collection_id = ?', 'i', (int) $row['id'])[0] ?? null) : null;
+    if (!$file) {
+        http_response_code(404);
+        exit('Bukti tidak dijumpai.');
+    }
+    header('Content-Type: ' . $file['mime']);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: private, no-store');
+    header('Content-Disposition: inline; filename="bukti-' . (int) $row['id'] . '.' . ($file['mime'] === 'application/pdf' ? 'pdf' : substr($file['mime'], 6)) . '"');
+    echo $file['data'];
+    exit;
+}
 $customers = rbac_query($hubung, 'SELECT * FROM cost_customers WHERE ' . cost_scope($hubung, $user) . ' AND id > ? ORDER BY name', 'i', 0);
 $customers = array_column(array_filter($customers, function ($row) use ($hubung, $user) {
     return collect_can_edit($hubung, $user, $row);
@@ -118,6 +132,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit;
     } elseif ($row && $action === 'chip_check' && $row['status'] === 'pending') {
         [$message, $type] = chip_sync($hubung, $id) ? ['CHIP sahkan bayaran diterima.', 'success'] : ['CHIP belum tunjuk bayaran untuk rekod ini.', 'warning'];
+    } elseif ($row && $action === 'proof_reject' && $row['status'] === 'pending') {
+        rbac_query($hubung, 'DELETE FROM cost_collect_proofs WHERE collection_id = ?', 'i', $id);
+        collect_event($hubung, $id, 'Bukti bayaran ditolak');
+        cost_log($hubung, $user, 'Tolak bukti bayaran', $row['title'] . ' - ' . $row['customer']);
+        $message = 'Bukti ditolak. Pembayar boleh hantar semula.';
     } elseif ($row && $action === 'paid' && $row['status'] === 'pending') {
         rbac_query($hubung, "UPDATE cost_collections SET status = 'paid', paid_on = ? WHERE id = ?", 'si', date('Y-m-d'), $id);
         collect_event($hubung, $id, 'Bayaran diterima');
@@ -181,6 +200,7 @@ $rules = array_filter($rules, function ($rule) use ($hubung, $user) {
 });
 $files = array_column(rbac_query($hubung, 'SELECT f.collection_id FROM cost_collect_files f JOIN cost_collections k ON k.id = f.collection_id WHERE ' . $scope . ' AND k.id > ?', 'i', 0), 'collection_id');
 $chips = array_column(rbac_query($hubung, 'SELECT p.collection_id FROM cost_chip_purchases p JOIN cost_collections k ON k.id = p.collection_id WHERE ' . $scope . ' AND k.id > ?', 'i', 0), 'collection_id');
+$proofs = array_column(rbac_query($hubung, 'SELECT f.collection_id FROM cost_collect_proofs f JOIN cost_collections k ON k.id = f.collection_id WHERE ' . $scope . ' AND k.id > ?', 'i', 0), 'collection_id');
 $events = [];
 foreach (rbac_query($hubung, 'SELECT e.* FROM cost_collection_events e JOIN cost_collections k ON k.id = e.collection_id WHERE ' . $scope . ' AND e.id > ? ORDER BY e.id', 'i', 0) as $event) {
     $events[(int) $event['collection_id']][] = $event;
@@ -247,7 +267,14 @@ $token = csrf_field();
         <span class="label label-<?php echo $color; ?>"><?php echo COLLECT_STATUS[$state]; ?></span>
         <b><?php echo eh(cost_money($row['amount'])); ?></b>
       </div>
+      <?php if ($edit && $row['status'] === 'pending' && in_array($row['id'], $proofs)) { ?><div style="margin-top:4px"><span class="label label-info">Bukti bayaran diterima, sila sahkan</span></div><?php } ?>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+        <?php if ($edit && in_array($row['id'], $proofs)) { ?>
+          <a class="btn btn-info btn-sm" target="_blank" href="cost_collect.php?proof=<?php echo (int) $row['id']; ?>">Lihat bukti</a>
+          <?php if ($row['status'] === 'pending') { ?>
+            <form method="post"><?php echo $token; ?><input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>"><button class="btn btn-default btn-sm" name="action" value="proof_reject" data-confirm="Tolak dan buang bukti ini?">Tolak bukti</button></form>
+          <?php } ?>
+        <?php } ?>
         <?php if ($edit && $row['status'] === 'pending') { ?>
           <?php if (collect_wa_number($row['phone']) !== '') { ?>
             <form method="post" target="_blank"><?php echo $token; ?><input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>"><button class="btn btn-success btn-sm" name="action" value="remind"><i class="fa fa-whatsapp"></i> Remind</button></form>

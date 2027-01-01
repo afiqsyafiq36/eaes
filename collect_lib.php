@@ -24,6 +24,8 @@ function collect_setup($db)
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS cost_collect_rules (id INT AUTO_INCREMENT PRIMARY KEY, owner_id INT NOT NULL, customer_id INT NOT NULL,
         title VARCHAR(100) NOT NULL, amount DECIMAL(12,2) NOT NULL, due_day TINYINT NULL, made_month CHAR(7) NOT NULL, KEY (owner_id)) $options");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS cost_collect_files (collection_id INT PRIMARY KEY, mime VARCHAR(30) NOT NULL, data MEDIUMBLOB NOT NULL) $options");
+    // Bukti bayaran yang dihantar pembayar QR; pemilik sahkan sendiri
+    mysqli_query($db, "CREATE TABLE IF NOT EXISTS cost_collect_proofs (collection_id INT PRIMARY KEY, mime VARCHAR(30) NOT NULL, data MEDIUMBLOB NOT NULL, at INT NOT NULL) $options");
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS cost_payment_qr (owner_id INT PRIMARY KEY, mime VARCHAR(30) NOT NULL, data MEDIUMBLOB NOT NULL) $options");
 }
 
