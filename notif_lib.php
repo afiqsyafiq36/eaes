@@ -5,7 +5,7 @@
  * Kunci item gabungan (permohonan, bil) berubah bila isinya berubah, jadi ia kembali belum dibaca.
  */
 require_once __DIR__ . '/register_lib.php';
-require_once __DIR__ . '/cost_lib.php';
+require_once __DIR__ . '/collect_lib.php';
 
 function notif_setup($db)
 {
@@ -45,6 +45,15 @@ function notif_items($db)
             WHERE l.action = 'Daftar Google' AND l.at > ? AND " . site_where('a.site_id') . ' ORDER BY l.at DESC, l.id DESC LIMIT 5', 'i', time() - 7 * 86400);
         foreach ($rows as $row) {
             $items[] = ['fa-google', 'Akaun baharu (Google)', $row['fullname'] . ' · ' . date('j/n g:i a', (int) $row['at']), $page, 1, 'google:' . (int) $row['id']];
+        }
+    }
+    if (eaes_can('cost.collect')) {
+        cost_setup($db);
+        collect_generate($db);
+        $rows = rbac_query($db, "SELECT k.id, c.name FROM cost_collections k JOIN cost_customers c ON c.id = k.customer_id WHERE k.owner_id = ? AND k.status = 'pending' AND k.due < ? ORDER BY k.due", 'is', $owner, date('Y-m-d'));
+        if ($rows) {
+            $names = array_column(array_slice($rows, 0, 3), 'name');
+            $items[] = ['fa-money', count($rows) . ' kutipan overdue', implode(', ', $names) . (count($rows) > 3 ? '…' : ''), 'cost_collect.php?status=overdue', count($rows), 'kutip:' . md5(implode(',', array_column($rows, 'id')))];
         }
     }
     if (!eaes_can('cost.list') && !eaes_can('cost.overview') && !eaes_can('cost.logs')) {

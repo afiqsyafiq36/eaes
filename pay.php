@@ -48,11 +48,30 @@ if (isset($_GET['qr'])) {
     $send($row['owner_id']);
 }
 
+if (isset($_GET['inv'])) {
+    $file = $row['status'] !== 'cancelled' ? (rbac_query($hubung, 'SELECT mime, data FROM cost_collect_files WHERE collection_id = ?', 'i', (int) $row['id'])[0] ?? null) : null;
+    if (!$file) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: ' . $file['mime']);
+    header('X-Content-Type-Options: nosniff');
+    header('Content-Disposition: inline; filename="invois-' . (int) $row['id'] . '.' . ($file['mime'] === 'application/pdf' ? 'pdf' : substr($file['mime'], 6)) . '"');
+    echo $file['data'];
+    exit;
+}
+
 $payee = trim((string) $row['fullname']) ?: $row['username'];
-auth_start('Bayaran', cost_money($row['amount']), $row['title'] . ($row['due'] ? ' · due ' . cost_date($row['due']) : ''), 'Bayaran kepada ' . $payee);
+$paid = $row['status'] === 'paid';
+auth_start($paid ? 'Resit' : 'Bayaran', cost_money($row['amount']), $row['title'] . ($row['due'] ? ' · due ' . cost_date($row['due']) : ''), ($paid ? 'Resit RS-' . str_pad($row['id'], 6, '0', STR_PAD_LEFT) . ' · ' : 'Bayaran kepada ') . $payee);
 echo '<p>Untuk: <b>' . eh($row['customer']) . '</b>' . ($row['ref'] !== '' ? '<br>Rujukan: ' . eh($row['ref']) : '') . '</p>';
-if (!$pending) {
-    echo '<div class="flash success">' . ($row['status'] === 'paid' ? 'Bayaran ini sudah diterima. Terima kasih.' : 'Kutipan ini sudah dibatalkan. Jangan buat bayaran.') . '</div>';
+if ($row['status'] !== 'cancelled' && rbac_query($hubung, 'SELECT 1 FROM cost_collect_files WHERE collection_id = ?', 'i', (int) $row['id'])) {
+    echo '<p><a href="pay.php?k=' . eh($token) . '&amp;inv=1" target="_blank">Lihat invois</a></p>';
+}
+if ($paid) {
+    echo '<div class="flash success">Bayaran ini sudah diterima pada ' . eh(cost_date($row['paid_on'])) . '. Terima kasih.</div><button type="button" class="btn" onclick="window.print()">Cetak / simpan PDF</button>';
+} elseif (!$pending) {
+    echo '<div class="flash success">' . 'Kutipan ini sudah dibatalkan. Jangan buat bayaran.' . '</div>';
 } elseif (collect_has_qr($hubung, $row['owner_id'])) {
     echo '<p><img src="pay.php?k=' . eh($token) . '&amp;qr=1" alt="QR bayaran" style="width:100%;max-width:300px;display:block;margin:0 auto;border-radius:12px"></p>';
     echo '<p>Scan QR, atau simpan gambar dan buka dalam app bank. Masukkan jumlah <b>' . eh(cost_money($row['amount'])) . '</b>, kemudian hantar resit kepada penerima.</p>';
