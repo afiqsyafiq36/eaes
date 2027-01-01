@@ -3,6 +3,7 @@ sambung.local.php
 sambung.prod.php
 smtp_config.php
 auth_config.php
+secret_key.php
 
 # OS / editor junk
 .DS_Store

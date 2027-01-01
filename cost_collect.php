@@ -3,9 +3,15 @@
 require_once __DIR__ . '/auth.php';
 eaes_require('admin');
 require_once __DIR__ . '/sambung.php';
-require_once __DIR__ . '/collect_lib.php';
+require_once __DIR__ . '/chip_lib.php';
 $user = cost_begin($hubung);
 collect_generate($hubung);
+chip_setup($hubung);
+// Webhook disekat oleh hosting, jadi bil CHIP terkini milik pengguna disemak bila page ini dibuka
+foreach (rbac_query($hubung, "SELECT p.collection_id FROM cost_chip_purchases p JOIN cost_collections k ON k.id = p.collection_id
+    WHERE p.owner_id = ? AND k.status = 'pending' AND p.status = 'created' AND p.created_at > ? GROUP BY p.collection_id ORDER BY MAX(p.created_at) DESC LIMIT 5", 'ii', $user, time() - 3 * 86400) as $waiting) {
+    chip_sync($hubung, $waiting['collection_id']);
+}
 $post = function ($key) {
     return is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
 };
@@ -110,6 +116,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         collect_event($hubung, $id, 'Resit WhatsApp dibuka');
         header('Location: https://wa.me/' . collect_wa_number($row['phone']) . '?text=' . rawurlencode($text));
         exit;
+    } elseif ($row && $action === 'chip_check' && $row['status'] === 'pending') {
+        [$message, $type] = chip_sync($hubung, $id) ? ['CHIP sahkan bayaran diterima.', 'success'] : ['CHIP belum tunjuk bayaran untuk rekod ini.', 'warning'];
     } elseif ($row && $action === 'paid' && $row['status'] === 'pending') {
         rbac_query($hubung, "UPDATE cost_collections SET status = 'paid', paid_on = ? WHERE id = ?", 'si', date('Y-m-d'), $id);
         collect_event($hubung, $id, 'Bayaran diterima');
@@ -172,14 +180,15 @@ $rules = array_filter($rules, function ($rule) use ($hubung, $user) {
     return collect_can_edit($hubung, $user, $rule);
 });
 $files = array_column(rbac_query($hubung, 'SELECT f.collection_id FROM cost_collect_files f JOIN cost_collections k ON k.id = f.collection_id WHERE ' . $scope . ' AND k.id > ?', 'i', 0), 'collection_id');
+$chips = array_column(rbac_query($hubung, 'SELECT p.collection_id FROM cost_chip_purchases p JOIN cost_collections k ON k.id = p.collection_id WHERE ' . $scope . ' AND k.id > ?', 'i', 0), 'collection_id');
 $events = [];
 foreach (rbac_query($hubung, 'SELECT e.* FROM cost_collection_events e JOIN cost_collections k ON k.id = e.collection_id WHERE ' . $scope . ' AND e.id > ? ORDER BY e.id', 'i', 0) as $event) {
     $events[(int) $event['collection_id']][] = $event;
 }
 
 cost_start('Kutipan', 'Bayaran yang anda tunggu daripada pelanggan.', $message, $type);
-if (!collect_has_qr($hubung, $user)) {
-    echo '<div class="alert alert-warning">Anda belum upload QR bayaran.' . (eaes_can('cost.settings') ? ' <a href="settings.php?tab=bayaran">Setup sekarang</a>' : ' Minta akses Settings untuk upload.') . '</div>';
+if (!collect_has_qr($hubung, $user) && !chip_account($hubung, $user)) {
+    echo '<div class="alert alert-warning">Anda belum setup QR atau CHIP.' . (eaes_can('cost.settings') ? ' <a href="settings.php?tab=bayaran">Setup sekarang</a>' : ' Minta akses Settings untuk upload.') . '</div>';
 }
 echo '<div class="tiles">';
 foreach (['Tertunggak' => cost_money($outstanding), 'Dikutip' => cost_money($totals['paid']), 'Overdue' => cost_money($totals['overdue']), 'Kadar kutipan' => $rate . '%'] as $label => $value) {
@@ -246,6 +255,9 @@ $token = csrf_field();
           <form method="post"><?php echo $token; ?><input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>"><button class="btn btn-primary btn-sm" name="action" value="paid" data-confirm="Sahkan bayaran sudah diterima?">Terima</button></form>
           <button type="button" class="btn btn-default btn-sm js-edit" data-id="<?php echo (int) $row['id']; ?>" data-customer="<?php echo (int) $row['customer_id']; ?>" data-title="<?php echo eh($row['title']); ?>" data-amount="<?php echo eh($row['amount']); ?>" data-due="<?php echo eh(cost_date_input($row['due'])); ?>" data-ref="<?php echo eh($row['ref']); ?>">Ubah</button>
           <form method="post"><?php echo $token; ?><input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>"><button class="btn btn-default btn-sm" name="action" value="cancel" data-confirm="Batalkan kutipan ini?">Batal</button></form>
+          <?php if (in_array($row['id'], $chips)) { ?>
+            <form method="post"><?php echo $token; ?><input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>"><button class="btn btn-default btn-sm" name="action" value="chip_check">Semak CHIP</button></form>
+          <?php } ?>
         <?php } elseif ($edit) { ?>
           <form method="post"><?php echo $token; ?><input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>"><button class="btn btn-default btn-sm" name="action" value="reopen" data-confirm="Buka semula kutipan ini?">Buka semula</button></form>
         <?php } ?>

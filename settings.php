@@ -3,10 +3,11 @@
 require_once __DIR__ . '/auth.php';
 eaes_require('admin');
 require_once __DIR__ . '/sambung.php';
-require_once __DIR__ . '/collect_lib.php';
+require_once __DIR__ . '/chip_lib.php';
 $owner = cost_begin($hubung);
 cost_capture_setup($hubung);
 collect_setup($hubung);
+chip_setup($hubung);
 $tab = ($_GET['tab'] ?? '') === 'bayaran' ? 'bayaran' : 'rules';
 $sites = cost_sites($hubung, $owner);
 $post = function ($key) {
@@ -34,6 +35,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         rbac_query($hubung, 'DELETE FROM cost_payment_qr WHERE owner_id = ?', 'i', $owner);
         cost_log($hubung, $owner, 'Buang QR bayaran');
         $message = 'QR dibuang.';
+    } elseif ($action === 'chip') {
+        $brand = strtolower($post('brand_id'));
+        $secret = $post('secret');
+        $current = chip_account($hubung, $owner);
+        $secret = $secret === '' ? ($current['secret'] ?? '') : $secret;
+        $key = chip_master_key();
+        if (!preg_match('/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/', $brand) || !preg_match('/^[\x21-\x7e]{10,300}$/', $secret)) {
+            [$message, $type] = ['Isi Brand ID (format UUID) dan secret key daripada portal CHIP.', 'danger'];
+        } elseif (!$key) {
+            [$message, $type] = ['Server tidak dapat cipta kunci penyulitan, jadi secret key tidak disimpan.', 'danger'];
+        } else {
+            [$code] = chip_request($secret, 'GET', 'payment_methods/?currency=MYR&brand_id=' . $brand);
+            if ($code >= 400 && $code < 500) {
+                [$message, $type] = ['CHIP menolak Brand ID atau secret key itu. Tidak disimpan.', 'danger'];
+            } else {
+                rbac_query($hubung, 'REPLACE INTO cost_payment_chip (owner_id, brand_id, secret) VALUES (?, ?, ?)', 'iss', $owner, $brand, chip_encrypt($secret, $key));
+                cost_log($hubung, $owner, 'Simpan tetapan CHIP');
+                [$message, $type] = $code === 200 ? ['CHIP disambungkan.', 'success'] : ['Disimpan, tetapi server tidak dapat sahkan dengan CHIP sekarang.', 'warning'];
+            }
+        }
+    } elseif ($action === 'chip_delete') {
+        rbac_query($hubung, 'DELETE FROM cost_payment_chip WHERE owner_id = ?', 'i', $owner);
+        cost_log($hubung, $owner, 'Buang tetapan CHIP');
+        $message = 'CHIP diputuskan.';
     } elseif ($action === 'rule') {
         $keyword = mb_substr($post('keyword'), 0, 60);
         $category = mb_substr($post('category'), 0, 40);
@@ -107,12 +132,20 @@ cost_start('Settings', 'Tetapan modul sistem.', $message, $type);
     <form method="post" action="settings.php?tab=bayaran" style="margin-top:8px"><?php echo $token; ?><button class="btn btn-link text-danger" name="action" value="qr_delete" data-confirm="Buang QR ini?" style="padding:0">Buang QR</button></form>
   <?php } ?>
 </div>
+<?php $chip = chip_account($hubung, $owner); ?>
 <div class="card">
-  <h4>Payment gateway</h4>
-  <div style="border:2px dashed var(--line);border-radius:14px;padding:20px;text-align:center;max-width:220px">
-    <?php echo $logo ? '<img src="img/chip-logo.png" alt="CHIP" style="max-width:140px;max-height:60px">' : '<b style="font-size:26px;letter-spacing:2px">CHIP</b>'; ?>
-    <div><span class="chip">Akan datang</span></div>
-  </div>
+  <h4>Payment gateway: <?php echo $logo ? '<img src="img/chip-logo.png" alt="CHIP" style="max-height:24px">' : '<b style="letter-spacing:2px">CHIP</b>'; ?>
+    <?php if ($chip) { ?><span class="label label-success">Disambungkan</span><?php } ?></h4>
+  <p class="text-muted">Pelanggan boleh bayar guna FPX, kad atau e-wallet terus ke akaun CHIP anda. Ambil Brand ID dan secret key dari portal CHIP (bahagian Developers). Guna key mod ujian dahulu.</p>
+  <form method="post" action="settings.php?tab=bayaran" autocomplete="off">
+    <?php echo $token; ?><input type="hidden" name="action" value="chip">
+    <div class="form-group"><label>Brand ID</label><input class="form-control" name="brand_id" maxlength="36" required value="<?php echo eh($chip['brand_id'] ?? ''); ?>"></div>
+    <div class="form-group"><label>Secret key</label><input class="form-control" type="password" name="secret" maxlength="300" autocomplete="new-password"<?php echo $chip ? ' placeholder="Tersimpan. Kosongkan jika tidak tukar"' : ' required'; ?>></div>
+    <button class="btn btn-primary">Simpan</button>
+  </form>
+  <?php if ($chip) { ?>
+    <form method="post" action="settings.php?tab=bayaran" style="margin-top:8px"><?php echo $token; ?><button class="btn btn-link text-danger" name="action" value="chip_delete" data-confirm="Putuskan CHIP?" style="padding:0">Putuskan CHIP</button></form>
+  <?php } ?>
 </div>
 <?php shell_end(); exit; } ?>
 
