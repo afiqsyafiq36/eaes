@@ -3,9 +3,11 @@
 require_once __DIR__ . '/auth.php';
 eaes_require('admin');
 require_once __DIR__ . '/sambung.php';
-require_once __DIR__ . '/cost_lib.php';
+require_once __DIR__ . '/collect_lib.php';
 $owner = cost_begin($hubung);
 cost_capture_setup($hubung);
+collect_setup($hubung);
+$tab = ($_GET['tab'] ?? '') === 'bayaran' ? 'bayaran' : 'rules';
 $sites = cost_sites($hubung, $owner);
 $post = function ($key) {
     return trim((string) (is_string($_POST[$key] ?? '') ? ($_POST[$key] ?? '') : ''));
@@ -18,7 +20,21 @@ $text = '';
 $found = null;
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = $post('action');
-    if ($action === 'rule') {
+    if ($action === 'qr') {
+        $file = $_FILES['qr'] ?? null;
+        $info = $file && $file['error'] === UPLOAD_ERR_OK && $file['size'] <= 2 * 1024 * 1024 ? @getimagesize($file['tmp_name']) : false;
+        if (!$info || !in_array($info['mime'], ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            [$message, $type] = ['Pilih gambar QR (JPG, PNG atau WebP) bawah 2MB.', 'danger'];
+        } else {
+            rbac_query($hubung, 'REPLACE INTO cost_payment_qr (owner_id, mime, data) VALUES (?, ?, ?)', 'iss', $owner, $info['mime'], file_get_contents($file['tmp_name']));
+            cost_log($hubung, $owner, 'Upload QR bayaran');
+            $message = 'QR disimpan.';
+        }
+    } elseif ($action === 'qr_delete') {
+        rbac_query($hubung, 'DELETE FROM cost_payment_qr WHERE owner_id = ?', 'i', $owner);
+        cost_log($hubung, $owner, 'Buang QR bayaran');
+        $message = 'QR dibuang.';
+    } elseif ($action === 'rule') {
         $keyword = mb_substr($post('keyword'), 0, 60);
         $category = mb_substr($post('category'), 0, 40);
         $name = mb_substr($post('name'), 0, 80);
@@ -68,7 +84,37 @@ $token = '<input type="hidden" name="_csrf" value="' . eh(csrf_token()) . '">';
 
 cost_start('Settings', 'Tetapan modul sistem.', $message, $type);
 ?>
-<ul class="nav nav-tabs" style="margin-bottom:14px"><li class="active"><a href="settings.php">Cost &amp; Budget</a></li></ul>
+<ul class="nav nav-tabs" style="margin-bottom:14px">
+  <li<?php echo $tab === 'rules' ? ' class="active"' : ''; ?>><a href="settings.php">Cost &amp; Budget</a></li>
+  <li<?php echo $tab === 'bayaran' ? ' class="active"' : ''; ?>><a href="settings.php?tab=bayaran">Bayaran</a></li>
+</ul>
+
+<?php if ($tab === 'bayaran') {
+    // Logo rasmi CHIP dipaparkan jika failnya diletakkan di img/chip-logo.png
+    $logo = is_file(__DIR__ . '/img/chip-logo.png'); ?>
+<div class="card">
+  <h4>QR bayaran</h4>
+  <p class="text-muted">QR DuitNow atau bank anda. Ia dipaparkan pada link bayaran yang dihantar kepada pelanggan.</p>
+  <?php if (collect_has_qr($hubung, $owner)) { ?>
+    <p><img src="pay.php?mine=1&amp;v=<?php echo time(); ?>" alt="QR bayaran anda" style="max-width:220px;width:100%;border:1px solid var(--line);border-radius:12px"></p>
+  <?php } ?>
+  <form method="post" action="settings.php?tab=bayaran" enctype="multipart/form-data">
+    <?php echo $token; ?><input type="hidden" name="action" value="qr">
+    <div class="form-group"><input class="form-control" type="file" name="qr" accept="image/jpeg,image/png,image/webp" required aria-label="Gambar QR"></div>
+    <button class="btn btn-primary">Upload QR</button>
+  </form>
+  <?php if (collect_has_qr($hubung, $owner)) { ?>
+    <form method="post" action="settings.php?tab=bayaran" style="margin-top:8px"><?php echo $token; ?><button class="btn btn-link text-danger" name="action" value="qr_delete" data-confirm="Buang QR ini?" style="padding:0">Buang QR</button></form>
+  <?php } ?>
+</div>
+<div class="card">
+  <h4>Payment gateway</h4>
+  <div style="border:2px dashed var(--line);border-radius:14px;padding:20px;text-align:center;max-width:220px">
+    <?php echo $logo ? '<img src="img/chip-logo.png" alt="CHIP" style="max-width:140px;max-height:60px">' : '<b style="font-size:26px;letter-spacing:2px">CHIP</b>'; ?>
+    <div><span class="chip">Akan datang</span></div>
+  </div>
+</div>
+<?php shell_end(); exit; } ?>
 
 <div class="card">
   <h4>Rekod daripada notification</h4>

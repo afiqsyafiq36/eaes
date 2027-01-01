@@ -34,6 +34,8 @@ function shell_items()
         ['Cost & Budget', 'fa-money', array_merge(
             $can('cost.overview') ? [['cost_overview.php', 'Overview']] : [],
             $can('cost.list') ? [['cost_list.php', 'List']] : [],
+            $can('cost.collect') ? [['cost_collect.php', 'Kutipan']] : [],
+            $can('cost.customers') ? [['cost_customers.php', 'Pelanggan']] : [],
             $can('cost.report') ? [['cost_report.php', 'Report']] : [],
             $can('cost.logs') ? [['cost_logs.php', 'Logs']] : []
         )],

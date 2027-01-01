@@ -31,6 +31,8 @@ const EAES_USER_PERMISSIONS = [
 const EAES_COST_PERMISSIONS = [
     'cost.overview' => 'Overview',
     'cost.list' => 'List',
+    'cost.collect' => 'Kutipan',
+    'cost.customers' => 'Pelanggan',
     'cost.report' => 'Report',
     'cost.logs' => 'Logs',
     'cost.settings' => 'Settings',
@@ -53,7 +55,7 @@ const EAES_MODULES = [
     ['Pengguna', 'fa-users', ['user.view', 'user.manage', 'user.reset', 'user.delete']],
     ['Kursus', 'fa-book', ['course.view', 'course.manage']],
     ['Overview & Pejabat Maya', 'fa-building', ['office.view']],
-    ['Cost & Budget', 'fa-money', ['cost.overview', 'cost.list', 'cost.report', 'cost.logs', 'cost.settings']],
+    ['Cost & Budget', 'fa-money', ['cost.overview', 'cost.list', 'cost.collect', 'cost.customers', 'cost.report', 'cost.logs', 'cost.settings']],
     ['IoT', 'fa-wifi', ['iot.tools']],
     ['Pentadbiran', 'fa-lock', ['admin.manage', 'log.view']],
 ];
@@ -69,6 +71,7 @@ const EAES_PAGE_PERMISSION = [
     'settings' => 'cost.settings',
     'iot_tools' => 'iot.tools',
     'cost_overview' => 'cost.overview', 'cost_list' => 'cost.list', 'cost_list_datatable' => 'cost.list', 'cost_receipt' => 'cost.list',
+    'cost_collect' => 'cost.collect', 'cost_customers' => 'cost.customers',
     'cost_report' => 'cost.report', 'cost_logs' => 'cost.logs', 'cost_logs_datatable' => 'cost.logs',
     'detailuser' => 'user.view', 'fetch_user' => 'user.view',
     'addPelajar' => 'user.manage', 'addPensyarah' => 'user.manage', 'tambahPelajar' => 'user.manage',

@@ -1,0 +1,62 @@
+<?php
+// Halaman bayaran awam: hanya dengan link rahsia kutipan. ?mine=1 = pratonton QR sendiri.
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/sambung.php';
+require_once __DIR__ . '/auth_layout.php';
+require_once __DIR__ . '/collect_lib.php';
+header('Referrer-Policy: no-referrer');
+header('X-Robots-Tag: noindex, nofollow');
+header('Cache-Control: private, no-store');
+cost_setup($hubung);
+collect_setup($hubung);
+
+$send = function ($owner) use ($hubung) {
+    $qr = rbac_query($hubung, 'SELECT mime, data FROM cost_payment_qr WHERE owner_id = ?', 'i', (int) $owner)[0] ?? null;
+    if (!$qr) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: ' . $qr['mime']);
+    header('X-Content-Type-Options: nosniff');
+    echo $qr['data'];
+    exit;
+};
+if (isset($_GET['mine']) && !empty($_SESSION['role'])) {
+    $send($_SESSION['id']);
+}
+
+$token = is_string($_GET['k'] ?? null) ? $_GET['k'] : '';
+$row = preg_match('/^[a-f0-9]{48}$/', $token)
+    ? (rbac_query($hubung, 'SELECT k.*, c.name AS customer, a.username, a.fullname FROM cost_collections k JOIN cost_customers c ON c.id = k.customer_id JOIN akaun a ON a.id = k.owner_id WHERE k.token = ?', 's', $token)[0] ?? null)
+    : null;
+// Pemilik yang hilang akses: link turut mati
+if ($row && !in_array('cost.collect', rbac_admin_permissions($hubung, (int) $row['owner_id']), true)) {
+    $row = null;
+}
+if (!$row) {
+    http_response_code(404);
+    auth_start('Bayaran', 'Link tidak sah', 'Link ini tidak lengkap atau sudah tidak aktif.', 'Cost & Budget');
+    auth_end();
+    exit;
+}
+$pending = $row['status'] === 'pending';
+if (isset($_GET['qr'])) {
+    if (!$pending) {
+        http_response_code(404);
+        exit;
+    }
+    $send($row['owner_id']);
+}
+
+$payee = trim((string) $row['fullname']) ?: $row['username'];
+auth_start('Bayaran', cost_money($row['amount']), $row['title'] . ($row['due'] ? ' · due ' . cost_date($row['due']) : ''), 'Bayaran kepada ' . $payee);
+echo '<p>Untuk: <b>' . eh($row['customer']) . '</b>' . ($row['ref'] !== '' ? '<br>Rujukan: ' . eh($row['ref']) : '') . '</p>';
+if (!$pending) {
+    echo '<div class="flash success">' . ($row['status'] === 'paid' ? 'Bayaran ini sudah diterima. Terima kasih.' : 'Kutipan ini sudah dibatalkan. Jangan buat bayaran.') . '</div>';
+} elseif (collect_has_qr($hubung, $row['owner_id'])) {
+    echo '<p><img src="pay.php?k=' . eh($token) . '&amp;qr=1" alt="QR bayaran" style="width:100%;max-width:300px;display:block;margin:0 auto;border-radius:12px"></p>';
+    echo '<p>Scan QR, atau simpan gambar dan buka dalam app bank. Masukkan jumlah <b>' . eh(cost_money($row['amount'])) . '</b>, kemudian hantar resit kepada penerima.</p>';
+} else {
+    echo '<div class="flash error">Penerima belum sediakan QR. Sila hubungi beliau.</div>';
+}
+auth_end();
