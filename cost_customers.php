@@ -33,17 +33,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $name = mb_substr($post('name'), 0, 80);
         $phone = mb_substr($post('phone'), 0, 20);
         $note = mb_substr($post('note'), 0, 255);
+        $email = $post('email');
         $site = (int) $post('site');
         // Site asal rekod dibenarkan kekal walaupun pengubah bukan ahli site itu
-        if ($name === '' || ($phone !== '' && collect_wa_number($phone) === '') || ($site && !isset($sites[$site]) && $site !== (int) ($row['site_id'] ?? 0))) {
+        if ($email !== '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120)) {
+            [$message, $type] = ['Format email tidak sah.', 'danger'];
+        } elseif ($name === '' || ($phone !== '' && collect_wa_number($phone) === '') || ($site && !isset($sites[$site]) && $site !== (int) ($row['site_id'] ?? 0))) {
             [$message, $type] = ['Isi nama dan nombor WhatsApp yang sah (cth: 0123456789).', 'danger'];
         } elseif ($row) {
-            rbac_query($hubung, 'UPDATE cost_customers SET site_id = ?, name = ?, phone = ?, note = ? WHERE id = ?', 'isssi', $site, $name, $phone, $note, $id);
+            rbac_query($hubung, 'UPDATE cost_customers SET site_id = ?, name = ?, phone = ?, email = ?, note = ? WHERE id = ?', 'issssi', $site, $name, $phone, $email, $note, $id);
             rbac_query($hubung, 'UPDATE cost_collections SET site_id = ? WHERE customer_id = ?', 'ii', $site, $id);
             cost_log($hubung, $user, 'Ubah pelanggan', $name);
             $message = 'Pelanggan dikemas kini.';
         } else {
-            rbac_query($hubung, 'INSERT INTO cost_customers (owner_id, site_id, name, phone, note) VALUES (?, ?, ?, ?, ?)', 'iisss', $user, $site, $name, $phone, $note);
+            rbac_query($hubung, 'INSERT INTO cost_customers (owner_id, site_id, name, phone, email, note) VALUES (?, ?, ?, ?, ?, ?)', 'iissss', $user, $site, $name, $phone, $email, $note);
             cost_log($hubung, $user, 'Tambah pelanggan', $name);
             $message = 'Pelanggan ditambah.';
         }
@@ -59,20 +62,20 @@ $token = csrf_field();
 ?>
 <div class="card">
   <div class="title-w-btn" style="flex-wrap:wrap">
-    <button type="button" class="btn btn-primary js-edit" data-id="" data-name="" data-phone="" data-note="" data-site="0"><i class="fa fa-plus"></i> Tambah pelanggan</button>
+    <button type="button" class="btn btn-primary js-edit" data-id="" data-name="" data-phone="" data-email="" data-note="" data-site="0"><i class="fa fa-plus"></i> Tambah pelanggan</button>
     <?php if (eaes_can('cost.collect')) { ?><a class="btn btn-default btn-sm" href="cost_collect.php">Kutipan</a><?php } ?>
   </div>
-  <input class="form-control" type="search" placeholder="Cari nama atau nombor" data-filter=".customer" aria-label="Cari pelanggan">
+  <input class="form-control" type="search" placeholder="Cari nama, nombor atau email" data-filter=".customer" aria-label="Cari pelanggan">
   <?php foreach ($rows as $row) { ?>
     <div class="row-line customer">
       <div class="grow"><b><?php echo eh($row['name']); ?></b>
-        <small><?php echo eh($row['phone']); ?><?php echo isset($sites[(int) $row['site_id']]) ? ' · ' . eh($sites[(int) $row['site_id']]) : ''; ?></small>
+        <small><?php echo eh(trim($row['phone'] . ' · ' . $row['email'], ' ·')); ?><?php echo isset($sites[(int) $row['site_id']]) ? ' · ' . eh($sites[(int) $row['site_id']]) : ''; ?></small>
         <small>Dikutip <?php echo eh(cost_money($row['paid'])); ?> · Tertunggak <?php echo eh(cost_money($row['owed'])); ?></small>
         <?php if ($row['note'] !== '' && collect_can_edit($hubung, $user, $row)) { ?><small>📝 <?php echo eh($row['note']); ?></small><?php } ?>
       </div>
       <?php if (eaes_can('cost.collect')) { ?><a class="btn btn-default btn-sm" href="cost_collect.php?customer=<?php echo (int) $row['id']; ?>">Sejarah</a><?php } ?>
       <?php if (collect_can_edit($hubung, $user, $row)) { ?>
-        <button type="button" class="btn btn-default btn-sm js-edit" aria-label="Ubah" data-id="<?php echo (int) $row['id']; ?>" data-name="<?php echo eh($row['name']); ?>" data-phone="<?php echo eh($row['phone']); ?>" data-note="<?php echo eh($row['note']); ?>" data-site="<?php echo (int) $row['site_id']; ?>"><i class="fa fa-pencil"></i></button>
+        <button type="button" class="btn btn-default btn-sm js-edit" aria-label="Ubah" data-id="<?php echo (int) $row['id']; ?>" data-name="<?php echo eh($row['name']); ?>" data-phone="<?php echo eh($row['phone']); ?>" data-email="<?php echo eh($row['email']); ?>" data-note="<?php echo eh($row['note']); ?>" data-site="<?php echo (int) $row['site_id']; ?>"><i class="fa fa-pencil"></i></button>
       <?php } ?>
     </div>
   <?php } ?>
@@ -87,6 +90,7 @@ $token = csrf_field();
       <button class="sr-only" name="action" value="save" tabindex="-1">Simpan</button>
       <div class="form-group"><label>Nama</label><input class="form-control" name="name" maxlength="80" required></div>
       <div class="form-group"><label>Nombor WhatsApp</label><input class="form-control" name="phone" maxlength="20" inputmode="tel" placeholder="0123456789"></div>
+      <div class="form-group"><label>Email</label><input class="form-control" type="email" name="email" maxlength="120" placeholder="nama@contoh.com"></div>
       <div class="form-group"><label>System site</label><?php echo cost_select('site', [0 => 'Tiada (peribadi)'] + $sites, 0); ?></div>
       <div class="form-group"><label>Nota</label><textarea class="form-control" name="note" rows="2" maxlength="255"></textarea></div>
     </div>
@@ -102,7 +106,7 @@ shell_end(<<<'HTML'
 <script>
 $(document).on('click', '.js-edit', function () {
   var button = $(this), form = $('#customerModal form')[0];
-  ['id', 'name', 'phone', 'note', 'site'].forEach(function (key) { $(form.elements[key]).val(button.attr('data-' + key)).trigger('change'); });
+  ['id', 'name', 'phone', 'email', 'note', 'site'].forEach(function (key) { $(form.elements[key]).val(button.attr('data-' + key)).trigger('change'); });
   $('#customerModal .js-delete').toggle(button.attr('data-id') !== '');
   $('#customerModal').modal('show');
 });

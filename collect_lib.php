@@ -17,6 +17,9 @@ function collect_setup($db)
     $options = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS cost_customers (id INT AUTO_INCREMENT PRIMARY KEY, owner_id INT NOT NULL, site_id INT NOT NULL DEFAULT 0,
         name VARCHAR(80) NOT NULL, phone VARCHAR(20) NOT NULL DEFAULT '', note VARCHAR(255) NOT NULL DEFAULT '', KEY (owner_id), KEY (site_id)) $options");
+    if (!mysqli_num_rows(mysqli_query($db, "SHOW COLUMNS FROM cost_customers LIKE 'email'"))) {
+        mysqli_query($db, "ALTER TABLE cost_customers ADD email VARCHAR(120) NOT NULL DEFAULT '' AFTER phone");
+    }
     mysqli_query($db, "CREATE TABLE IF NOT EXISTS cost_collections (id INT AUTO_INCREMENT PRIMARY KEY, owner_id INT NOT NULL, site_id INT NOT NULL DEFAULT 0,
         customer_id INT NOT NULL, title VARCHAR(100) NOT NULL, amount DECIMAL(12,2) NOT NULL, due DATE NULL, ref VARCHAR(40) NOT NULL DEFAULT '',
         status VARCHAR(10) NOT NULL DEFAULT 'pending', paid_on DATE NULL, token CHAR(48) NOT NULL UNIQUE, KEY (owner_id), KEY (customer_id)) $options");
@@ -120,4 +123,28 @@ function collect_parse_line($line)
         return null;
     }
     return ['name' => $name, 'phone' => $phone === '' ? '' : '0' . substr($phone, 2), 'amount' => $amount, 'title' => mb_substr($clean($after), 0, 100) ?: 'Bayaran'];
+}
+
+// Draf e-mel (peringatan atau resit) untuk dibuka dalam app e-mel pengguna sendiri
+function collect_email_draft($row, $has_invoice)
+{
+    $paid = $row['status'] === 'paid';
+    $url = collect_pay_url($row['token']);
+    $amount = cost_money($row['amount']);
+    $detail = $row['title'] . ($row['ref'] !== '' ? ' (' . $row['ref'] . ')' : '');
+    $body = "Hai {$row['customer']},\n\n"
+        . ($paid ? "Bayaran $amount untuk $detail sudah diterima. Terima kasih.\n\nResit (boleh print atau simpan PDF):\n$url"
+            : "Peringatan mesra untuk bayaran $amount bagi $detail" . ($row['due'] ? ', due ' . cost_date($row['due']) : '') . ".\n\nBayar di sini:\n$url")
+        . ($has_invoice ? "\n\nInvois:\n$url&inv=1" : '') . "\n\nTerima kasih.";
+    return ['to' => $row['email'], 'su' => ($paid ? 'Resit bayaran: ' : 'Peringatan bayaran: ') . "$detail $amount", 'body' => $body];
+}
+
+function collect_mailto($draft)
+{
+    return 'mailto:' . str_replace('%40', '@', rawurlencode($draft['to'])) . '?subject=' . rawurlencode($draft['su']) . '&body=' . rawurlencode(str_replace("\n", "\r\n", $draft['body']));
+}
+
+function collect_gmail_url($draft)
+{
+    return 'https://mail.google.com/mail/?' . http_build_query(['view' => 'cm', 'fs' => 1] + $draft, '', '&', PHP_QUERY_RFC3986);
 }

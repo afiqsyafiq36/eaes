@@ -15,7 +15,7 @@ foreach (rbac_query($hubung, "SELECT p.collection_id FROM cost_chip_purchases p 
 $post = function ($key) {
     return is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
 };
-$select = 'SELECT k.*, c.name AS customer, c.phone FROM cost_collections k JOIN cost_customers c ON c.id = k.customer_id WHERE ';
+$select = 'SELECT k.*, c.name AS customer, c.phone, c.email FROM cost_collections k JOIN cost_customers c ON c.id = k.customer_id WHERE ';
 $find = function ($id) use ($hubung, $user, $select) {
     return rbac_query($hubung, $select . cost_scope($hubung, $user, 'k.') . ' AND k.id = ?', 'i', (int) $id)[0] ?? null;
 };
@@ -137,6 +137,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         collect_event($hubung, $id, 'Bukti bayaran ditolak');
         cost_log($hubung, $user, 'Tolak bukti bayaran', $row['title'] . ' - ' . $row['customer']);
         $message = 'Bukti ditolak. Pembayar boleh hantar semula.';
+    } elseif ($row && $action === 'email_log' && in_array($row['status'], ['pending', 'paid'], true)) {
+        collect_event($hubung, $row['id'], $row['status'] === 'paid' ? 'Draf email resit dibuka' : 'Draf email peringatan dibuka');
+        http_response_code(204);
+        exit;
     } elseif ($row && $action === 'paid' && $row['status'] === 'pending') {
         rbac_query($hubung, "UPDATE cost_collections SET status = 'paid', paid_on = ? WHERE id = ?", 'si', date('Y-m-d'), $id);
         collect_event($hubung, $id, 'Bayaran diterima');
@@ -188,9 +192,9 @@ if (($_GET['export'] ?? '') === 'csv') {
         return preg_match('/^[=+\-@\t\r]/', (string) $value) ? "'" . $value : (string) $value;
     };
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['Pelanggan', 'No Telefon', 'Tujuan', 'Rujukan', 'Jumlah', 'Due Date', 'Status', 'Tarikh Bayar'], ',', '"', '');
+    fputcsv($out, ['Pelanggan', 'No Telefon', 'Email', 'Tujuan', 'Rujukan', 'Jumlah', 'Due Date', 'Status', 'Tarikh Bayar'], ',', '"', '');
     foreach ($rows as $row) {
-        fputcsv($out, array_map($safe, [$row['customer'], $row['phone'], $row['title'], $row['ref'], $row['amount'], $row['due'], COLLECT_STATUS[collect_status($row)], $row['paid_on']]), ',', '"', '');
+        fputcsv($out, array_map($safe, [$row['customer'], $row['phone'], $row['email'], $row['title'], $row['ref'], $row['amount'], $row['due'], COLLECT_STATUS[collect_status($row)], $row['paid_on']]), ',', '"', '');
     }
     exit;
 }
@@ -288,6 +292,10 @@ $token = csrf_field();
         <?php } elseif ($edit) { ?>
           <form method="post"><?php echo $token; ?><input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>"><button class="btn btn-default btn-sm" name="action" value="reopen" data-confirm="Buka semula kutipan ini?">Buka semula</button></form>
         <?php } ?>
+        <?php if ($edit && $row['email'] !== '' && in_array($row['status'], ['pending', 'paid'], true)) {
+            $draft = collect_email_draft($row, (bool) rbac_query($hubung, 'SELECT 1 FROM cost_collect_files WHERE collection_id = ?', 'i', (int) $row['id'])); ?>
+          <a class="btn btn-info btn-sm js-email" href="<?php echo eh(collect_mailto($draft)); ?>" data-gmail="<?php echo eh(collect_gmail_url($draft)); ?>" data-id="<?php echo (int) $row['id']; ?>"><i class="fa fa-envelope"></i> <?php echo $row['status'] === 'paid' ? 'Email resit' : 'Email'; ?></a>
+        <?php } ?>
         <?php if ($edit && $row['status'] === 'paid' && collect_wa_number($row['phone']) !== '') { ?>
           <form method="post" target="_blank"><?php echo $token; ?><input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>"><button class="btn btn-success btn-sm" name="action" value="receipt"><i class="fa fa-whatsapp"></i> Hantar resit</button></form>
         <?php } ?>
@@ -350,6 +358,12 @@ $(document).on('click', '.js-edit', function () {
   form.elements.repeat.checked = false;
   $('#collectModal .js-repeat').toggle(button.attr('data-id') === '');
   $('#collectModal').modal('show');
+});
+// Telefon: app email (mailto). Komputer: Gmail dalam tab baru.
+$(document).on('click', '.js-email', function () {
+  var link = $(this);
+  $.post('cost_collect.php', { action: 'email_log', id: link.data('id'), _csrf: $('[name=_csrf]').val() });
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) { link.attr({ href: link.data('gmail'), target: '_blank', rel: 'noopener' }); }
 });
 </script>
 HTML
